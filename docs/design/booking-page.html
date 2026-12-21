@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Pick a Target</title>
+<meta name="claude:search" content="Clickable mock-up of a one-page booking screen for an indoor archery range, with a clean light or dark look, a cobalt blue band behind the app name and your details, and a week grid where each hour shows 8 small bars, one for each half-target, red when booked. Enter your name and email at the top, pick hours, press Book once and a pop-up confirms each hour. Bookings are invented and nothing is booked. Also known as a booking grid, timetable or availability board.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --brand:#2343d6;
+  --band:light-dark(var(--brand),color-mix(in srgb,var(--brand) 55%,#05060a));
+  --band-ink:#ffffff;
+  --page:light-dark(color-mix(in srgb,var(--brand) 7%,#f7f8fa),color-mix(in srgb,var(--brand) 9%,#0c0d10));
+  --bg:light-dark(#ffffff,color-mix(in srgb,var(--brand) 7%,#16181c));
+  --ink:light-dark(#14171b,#f1f3f5);
+  --soft:light-dark(#5b646e,#a7afb8);
+  --line:light-dark(#e2e6ea,#2b3036);
+  --panel:var(--page);
+  --field:light-dark(color-mix(in srgb,var(--brand) 6%,#eef0f3),color-mix(in srgb,var(--brand) 12%,#23262c));
+  --thumb:light-dark(#ffffff,#343a41);
+  --cell:light-dark(color-mix(in srgb,var(--brand) 5%,#eff1f4),color-mix(in srgb,var(--brand) 9%,#202328));
+  --cell-hover:light-dark(color-mix(in srgb,var(--brand) 14%,#ffffff),color-mix(in srgb,var(--brand) 25%,#202328));
+  --slot:light-dark(#c9d0d8,#454c55);
+  --booked:light-dark(#dc2f3d,#e5484d);
+  --booked-line:light-dark(#b51f2c,#b8323b);
+  --mine:#ffd23f;
+  --mine-ink:#15171a;
+  --ok:light-dark(#146c37,#5fd08f);
+  --bad:light-dark(#c2202f,#ff8f99);
+  --unsure:light-dark(#855000,#f2b84b);
+  --full:light-dark(#dc2f3d,#cf3339);
+  --act:var(--brand);
+  --act-ink:#ffffff;
+  /* The same blue for text and outlines. Lighter in dark mode, so it can be read. */
+  --act-line:light-dark(var(--brand),#a3b2ff);
+  --shadow:0 1px 2px rgb(16 24 32/.08),0 2px 8px rgb(16 24 32/.06);
+  --head:"Outfit",system-ui,sans-serif;
+  --side:max(16px,2.5vw);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--act-line);outline-offset:2px}
+h1,h2,p{margin:0}
+.wrap{max-width:1440px;margin:0 auto;width:100%}
+
+/* The app bar: name on the left, day or week on the right */
+.top{background:var(--band);color:var(--band-ink);padding:14px var(--side) 6px}
+.top .wrap{display:flex;gap:10px 20px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{flex:none;width:34px;height:34px;display:block}
+.top h1{font:700 25px/1 var(--head);letter-spacing:-.01em;white-space:nowrap}
+.toggle{display:flex;background:color-mix(in srgb,var(--band-ink) 16%,transparent);border-radius:12px;padding:4px;gap:2px}
+.toggle button{background:none;border:0;border-radius:9px;min-height:38px;padding:0 18px;font-weight:600;color:var(--band-ink)}
+.toggle button[aria-pressed=true]{background:#ffffff;color:#14171b;box-shadow:var(--shadow)}
+
+/* Your details: the only thing anyone types */
+.me{background:var(--band);padding:12px var(--side) 18px}
+.me .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 10px}
+.me label{display:block;font-size:13px;font-weight:500;color:color-mix(in srgb,var(--band-ink) 80%,transparent)}
+select{background:var(--field);border:1px solid transparent;border-radius:10px;color:var(--ink);font-size:16px}
+.me input,.me select{background:light-dark(#ffffff,rgb(255 255 255/.12));border:1px solid transparent;border-radius:10px;color:light-dark(#14171b,#ffffff);font-size:16px}
+.me input{display:block;width:100%;height:44px;margin-top:3px;padding:0 12px}
+.me input:focus{border-color:var(--band-ink)}
+.me :focus-visible{outline-color:var(--band-ink)}
+.me input[aria-invalid=true]{border:2px solid var(--booked);box-shadow:0 0 0 2px #ffffff}
+.me .wrap > label{grid-column:span 3}
+.me .wrap > .mail{grid-column:span 4}
+.me .wrap > .target{grid-column:span 2}
+.me select{display:block;width:100%;margin-top:3px}
+select{min-height:44px;padding:0 10px}
+
+main{padding:16px var(--side) 18px;flex:1}
+.sheet{background:var(--bg);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.days{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.days button{background:var(--field);border:1px solid transparent;border-radius:10px;padding:6px 0;min-height:52px;font:500 13px/1.2 Inter,sans-serif;color:var(--soft)}
+.days button b{display:block;font:600 19px/1.1 var(--head);color:var(--ink)}
+.days button[aria-pressed=true],.days button[aria-pressed=true] b{background:var(--act);color:var(--act-ink);border-color:var(--act)}
+.under{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
+/* In week view the key needs more room, so it gets its own row under the heading. */
+.under.stacked{flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:14px}
+.under h2{font:600 22px/1.1 var(--head);letter-spacing:-.01em}
+.key{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:14px;color:var(--soft)}
+.key span{display:flex;gap:7px;align-items:center}
+.key i{width:16px;height:16px;border-radius:5px;display:block}
+.key i.slot{width:6px;border-radius:2px;background:var(--slot)}
+.key i.slot.booked{background:var(--booked)}
+.key .legend{flex-basis:100%;gap:14px}
+.key .targets{gap:7px;flex:none}
+.key .words,.key .words span{display:block}
+.key .words{line-height:1.4}
+.key .pair{flex:none;flex-direction:column;gap:4px}
+.key .pair .bars{width:26px;height:22px;margin:0;padding:0;gap:2px}
+.key .bars i{width:auto;height:22px;border-radius:2px;background:var(--slot)}
+.key .bars i.booked{background:var(--booked)}
+.key .pair b{font:600 14px/1 var(--head);color:var(--ink)}
+.saved{margin-top:14px;font-size:14px;color:var(--soft);text-align:center}
+.saved button{background:none;border:0;min-height:44px;padding:0 6px;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.foot .tools{display:flex;gap:8px;align-items:center;flex:none}
+.foot select{background:var(--field);color:var(--ink);font-size:14px}
+.foot{margin-top:16px;border-top:1px dashed var(--slot);padding-top:14px;font-size:13px;color:var(--soft);display:flex;gap:12px;align-items:center;justify-content:space-between}
+.foot button{flex:none;background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;color:var(--ink)}
+
+/* Add hours by day and time */
+.ask{background:var(--bg);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.ask h3{font:600 18px/1.2 var(--head);margin:0 0 10px}
+.ask .days{margin-bottom:12px}
+.ask .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ask label{display:flex;align-items:center;gap:8px;color:var(--soft)}
+.ask select{background:var(--field)}
+.add{background:none;color:var(--act-line);border:1.5px solid var(--act-line);border-radius:10px;min-height:44px;padding:0 18px;font-weight:600;white-space:nowrap}
+.add:disabled{border-color:var(--line);color:var(--soft);cursor:default}
+.said{margin-top:10px;font-size:15px}
+.said:empty{display:none}
+
+/* One hour on one target */
+.c,.key i{background:var(--cell)}
+.c{-webkit-tap-highlight-color:transparent;border:0;border-radius:7px;padding:0;height:var(--h,34px);font:600 15px/1 var(--head);user-select:none}
+.c.free:hover{background:var(--cell-hover);box-shadow:inset 0 0 0 2px var(--act-line)}
+.booked,.key .booked{background:repeating-linear-gradient(135deg,var(--booked) 0 6px,var(--booked-line) 6px 8px)}
+/* Past hours: a faint fill with no edge, so they do not look like empty fields */
+.past,.key .past{background:color-mix(in srgb,var(--cell) 45%,transparent)}
+.c.booked,.c.past{cursor:default}
+.c.mine,.key .mine{background:var(--mine);color:var(--mine-ink)}
+.hr{font:500 14px/1 Inter,sans-serif;color:var(--soft);display:flex;align-items:center;font-variant-numeric:tabular-nums}
+.n{font:600 14px/1 var(--head);display:flex;align-items:center;justify-content:center;color:var(--soft);font-variant-numeric:tabular-nums}
+.n.lots{color:var(--bad)}
+.hd{font:600 15px/1.1 var(--head);text-align:center;align-self:end;padding-bottom:4px}
+
+/* Day: hours down, the 8 half-targets across */
+.board{display:grid;grid-template-columns:42px repeat(8,minmax(0,1fr)) 20px;gap:2px 3px}
+.board .a{margin-left:5px}
+.count b{display:none;font-weight:600}
+.count i{display:block;width:14px;height:14px;border-radius:4px;margin:auto}
+.board .face{grid-column:span 2;justify-self:center;width:min(56px,100%);margin-left:5px}
+.board .face svg{display:block;width:100%}
+
+/* Week: days across, hours down. A day heading opens that day. */
+.heat{display:grid;grid-template-columns:40px repeat(8,minmax(0,1fr));gap:4px}
+.heat .hd{border:0;background:none;border-radius:8px;color:var(--soft);min-height:44px;padding:0 0 5px;font:500 13px/1.2 Inter,sans-serif}
+.heat .hd b{display:block;font:600 19px/1.1 var(--head);color:var(--ink);text-decoration:underline;text-decoration-color:var(--slot);text-underline-offset:4px;text-decoration-thickness:2px}
+.heat .hd:hover{background:var(--cell)}
+.heat .c{--h:36px;font-size:15px}
+.heat .c.full{background:var(--full);color:#fff;cursor:default}
+/* Target bars: one bar for each half-target, in pairs, grey when free and red when booked */
+.bars{display:flex;height:16px;width:min(100%,104px);margin:auto;padding:0 3px;gap:1px;pointer-events:none}
+.bars i{flex:1;background:var(--slot);border-radius:2px}
+.bars i:nth-child(2n):not(:last-child){margin-right:3px}
+.bars i.booked{background:var(--booked)}
+
+/* While the bookings load, and when some or all of them cannot be read */
+.c.loading{background:var(--cell);cursor:default;animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+.c.unknown{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--soft);cursor:default}
+.problem{max-width:480px;margin:0 auto;padding:40px 12px 48px;text-align:center}
+.problem h3{font:600 22px/1.2 var(--head);margin:0 0 8px}
+.problem p{color:var(--soft);margin-bottom:20px}
+.problem .choices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.problem a{display:flex;align-items:center;text-decoration:none}
+.part{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--field);border-radius:12px;padding:8px 8px 8px 14px;margin-bottom:12px}
+
+/* What you picked, and the one button */
+.dock{position:sticky;bottom:0;z-index:3;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgb(16 24 32/.07);padding:10px var(--side) 12px}
+.dock .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px;min-height:44px;align-items:center}
+.chip{flex:none;display:flex;align-items:center;background:var(--mine);color:var(--mine-ink);border-radius:999px;font:600 15px/1 var(--head);padding-left:14px;white-space:nowrap}
+.chip button{border:0;background:none;width:40px;height:40px;font-size:22px;color:inherit}
+.hint{color:var(--soft)}
+.picked{display:flex;align-items:center;gap:8px}
+.picked .chips{flex:1}
+.clear{flex:none;background:none;border:0;border-radius:10px;min-height:44px;padding:0 12px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.clear[hidden],.saved[hidden]{display:none}
+.go{background:var(--act);color:var(--act-ink);border:0;border-radius:12px;min-height:50px;padding:0 28px;font-weight:600;font-size:17px;white-space:nowrap}
+.go:disabled{background:var(--field);color:var(--soft);cursor:default}
+.note{font-size:15px}
+.note.error{color:var(--bad);font-weight:600}
+.note:empty{display:none}
+
+/* The pop-up that books each hour and says how it went */
+dialog{border:0;border-radius:20px;padding:24px;width:min(420px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 24px 64px rgb(0 0 0/.3)}
+dialog::backdrop{background:rgb(10 12 14/.55);backdrop-filter:blur(2px)}
+dialog h2{font:600 26px/1.1 var(--head);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.tick{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ok);color:var(--bg);display:grid;place-items:center;font-size:20px}
+.tick:empty{display:none}
+dialog ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px;max-height:50vh;overflow-y:auto}
+dialog li{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;background:var(--page);border:1px solid transparent;border-radius:12px;font:500 16px/1.2 var(--head)}
+dialog li span:last-child{color:var(--soft);white-space:nowrap}
+dialog li.ok span:last-child{color:var(--ok);font-weight:600}
+dialog li.bad{border-color:var(--bad)}
+dialog li.bad span:last-child{color:var(--bad);font-weight:600}
+dialog li.unsure{border-color:var(--unsure)}
+dialog li.unsure span:last-child{color:var(--unsure);font-weight:600}
+dialog p + p{margin-top:-8px}
+dialog p{margin-bottom:18px;color:var(--soft)}
+dialog .go{width:100%}
+dialog .go[hidden]{display:none}
+
+@media(max-width:599px){
+  .sheet{padding:10px 8px;border-radius:14px}
+  .ask{padding:14px 12px}
+  .key .legend{gap:12px}
+  .key .targets{gap:5px}
+  .key .pair .bars{width:22px}
+  .key .words{font-size:13px}
+  .ask .row .add{flex:1 1 100%}
+  .top h1{font-size:22px}
+  .brand{gap:8px}
+  .brand svg{width:30px;height:30px}
+  .toggle button{padding:0 12px}
+  main{padding-inline:8px}
+  .sheet{padding:12px 6px}
+  .under{padding-inline:6px}
+  .foot{padding-inline:8px;flex-direction:column;align-items:stretch}
+  .foot .tools select{flex:1}
+  dialog{padding:20px 16px}
+  dialog li{padding:11px 12px}
+  .heat{grid-template-columns:41px repeat(8,minmax(0,1fr));gap:3px}
+  .heat .c{--h:38px}
+  /* Two rows of two pairs: targets 1 and 2 above, 3 and 4 below. The key has the same shape. */
+  .heat .bars{display:grid;grid-template-columns:1fr 1fr 3px 1fr 1fr;gap:3px 1px;width:100%;height:30px;padding:0 3px}
+  .heat .bars i:nth-child(2n):not(:last-child){margin:0}
+  .heat .bars i:nth-child(4n+3){grid-column:4}
+  .heat .bars i:nth-child(4n+4){grid-column:5}
+  .key .targets{display:grid;grid-template-columns:auto auto;gap:6px 8px}
+  .key .pair .bars,.key .pair .bars i{height:16px}
+}
+@media(min-width:600px){
+  .key .legend{flex-basis:auto;padding-right:20px;border-right:1px solid var(--line)}
+  .dock .wrap{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .note{grid-column:1/-1}
+}
+@media(min-width:840px){
+  .days button{min-height:42px;padding:0}
+  .days button b{display:inline;font-size:18px;margin-left:5px}
+  .board{--h:clamp(21px,calc((100vh - 560px)/16),38px);grid-template-columns:60px repeat(8,minmax(0,1fr)) 70px}
+  .board .count b{display:inline}
+  .board .count i{display:none}
+  .board .face{width:32px}
+  .sheet{padding:12px 14px}
+  .heat .c{--h:clamp(22px,calc((100vh - 436px)/16),38px)}
+  .heat{grid-template-columns:60px repeat(8,minmax(0,1fr))}
+}
+@media(min-width:1024px){
+  /* Wide enough for the date and the whole key on one line: the key goes to the far right. */
+  .under.stacked{flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .under.stacked .key{flex-wrap:nowrap;margin-left:auto}
+  .me{padding-top:12px}
+  .days{margin-bottom:10px}
+  .me .wrap{grid-template-columns:minmax(0,250px) minmax(0,250px) minmax(0,380px) auto;gap:8px 20px}
+  .me label{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:14px}
+  .me input{margin:0;height:42px;flex:1}
+  .me .wrap > label,.me .wrap > .mail,.me .wrap > .target{grid-column:auto}
+  .me select{width:auto;margin:0;min-height:42px}
+  .ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;align-items:end}
+  .ask h3,.said{grid-column:1/-1}
+  .ask .days{margin-bottom:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="-31 -31 62 62" aria-hidden="true"><circle r="30" fill="#fff" stroke="#15171a" stroke-width="1.5"/><circle r="24" fill="#15171a"/><circle r="18" fill="#1c9ad6"/><circle r="12" fill="#d62839"/><circle r="6" fill="#ffd400"/></svg><h1 id="appname">Pick a Target</h1></div>
+    <div class="toggle" id="views"></div>
+  </div>
+</header>
+<section class="me" aria-label="Your details">
+  <div class="wrap">
+    <label for="fname">First name<input id="fname" autocomplete="given-name" value="Robin"></label>
+    <label for="lname">Last name<input id="lname" autocomplete="family-name" value="Sample"></label>
+    <label class="mail" for="email">Email<input id="email" type="email" autocomplete="email" value="robin@example.com"></label>
+    <label class="target" for="first">Your target<select id="first"></select></label>
+  </div>
+</section>
+<main>
+  <div class="wrap">
+    <div class="days" id="days"></div>
+    <section class="ask" id="ask" aria-labelledby="ask-title">
+      <h3 id="ask-title">Add hours by day and time</h3>
+      <div class="days" id="askdays" role="group" aria-label="Days"></div>
+      <div class="row">
+        <label for="from">From <select id="from"></select></label>
+        <label for="to">to <select id="to"></select></label>
+        <button class="add" id="add">Add these hours</button>
+      </div>
+      <p class="said" id="said" role="status"></p>
+    </section>
+    <section class="sheet">
+    <div class="under">
+      <h2 id="heading"></h2>
+      <div class="key" id="key"></div>
+    </div>
+    <div id="stage"></div>
+    </section>
+    <p class="saved" id="saved">Your details are saved on this device only. <button id="forget">Forget me</button></p>
+    <!-- For the mock-up only. Not part of the app. -->
+    <div class="foot"><p>Mock-up only. The bookings shown are invented, and nothing is sent to Picktime.</p>
+      <div class="tools"><select id="scene" aria-label="Screen to show"></select><button id="again">Start again</button></div></div>
+  </div>
+</main>
+<div class="dock">
+  <div class="wrap">
+    <div class="picked"><div class="chips" id="chips"></div><button class="clear" id="clear" aria-label="Clear all your picks">Clear</button></div>
+    <button class="go" id="go"></button>
+    <p class="note" id="note" role="status"></p>
+  </div>
+</div>
+<dialog id="pop" aria-labelledby="pop-title">
+  <h2 id="pop-title" aria-live="polite"><span class="tick" id="tick" aria-hidden="true"></span><span id="pop-text"></span></h2>
+  <ul id="pop-list"></ul>
+  <div id="pop-note"></div>
+  <button class="go" id="pop-done">Done</button>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const FACES = ['1a', '1b', '2a', '2b', '3a', '3b', '4a', '4b'];
+const HOURS = Array.from({ length: 16 }, (_, i) => i + 7);
+const DAYS = [['Sun', 20], ['Mon', 21], ['Tue', 22], ['Wed', 23], ['Thu', 24], ['Fri', 25], ['Sat', 26], ['Sun', 27]];
+const CELLS = { a: 'Target bars' };
+const clock = h => String(h).padStart(2, '0') + ':00';
+const key = (d, f, h) => `${d}|${f}|${h}`;
+const split = k => { const [d, f, h] = k.split('|'); return { d: +d, f, h: +h }; };
+const plural = n => `${n} ${n === 1 ? 'hour' : 'hours'}`;
+const listWords = words => words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0];
+
+// Bookings: the real ones read on Sunday 20 December, plus invented ones to show a busy week.
+function startingBookings() {
+  const set = new Set();
+  const add = (d, faces, hours) => faces.forEach(f => hours.forEach(h => set.add(key(d, f, h))));
+  add(1, ['1a'], [13]);
+  add(2, ['2b'], [17, 18, 19]);
+  add(4, FACES, [18, 19, 20, 21]);
+  add(4, ['2b'], [17]);
+  add(5, ['2b'], [17, 18, 19]);
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  DAYS.forEach((_, d) => FACES.forEach(f => {
+    for (const [from, spread, chance] of [[9, 4, .45], [16, 4, .75]]) {
+      if (random() > chance) continue;
+      const start = from + Math.floor(random() * spread);
+      const length = 1 + Math.floor(random() * 3);
+      add(d, [f], Array.from({ length }, (_, i) => start + i));
+    }
+  }));
+  [17, 18, 19].forEach(h => set.delete(key(2, '3a', h)));
+  return set;
+}
+let taken = startingBookings();
+
+// Mock-up switches in the address: ?taken makes the second hour fail, ?fast skips the wait.
+const SECONDS_PER_HOUR = location.search.includes('fast') ? 0.05 : 0.9;
+const SCENES = {
+  normal: 'Normal week', new: 'First visit', loading: 'Loading', down: 'Picktime is down',
+  part: 'One day missing', taken: 'One hour taken', mixed: 'Mixed results',
+};
+let scene = Object.keys(SCENES).find(s => new URLSearchParams(location.search).has(s)) || 'normal';
+const LOAD_SECONDS = location.search.includes('fast') ? 0 : 1.5;
+// What Picktime answers for each hour, in the order booked. Every other hour is booked.
+const ANSWERS = { taken: ['ok', 'taken'], mixed: ['ok', 'taken', 'refused', 'unsure'] };
+
+const state = { view: 'week', cell: 'a', day: 2, picks: new Set(), askDays: new Set(), error: '', load: 'ready', unread: new Set() };
+const isPast = (d, h) => d === 0 && h < 20;
+const status = (d, f, h) => isPast(d, h) ? 'past' : state.unread.has(d) ? 'unknown' : taken.has(key(d, f, h)) ? 'booked' : state.picks.has(key(d, f, h)) ? 'mine' : 'free';
+const countBooked = (d, h) => FACES.filter(f => taken.has(key(d, f, h))).length;
+const picksAt = (d, h) => FACES.filter(f => state.picks.has(key(d, f, h)));
+const longDay = d => `${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][d]} ${DAYS[d][1]} December`;
+
+const cell = (d, f, h, extra = '') => `<button class="c ${extra}" data-k="${key(d, f, h)}"></button>`;
+const bookedCount = (d, h) => isPast(d, h) ? '<span class="n"></span>' : `<span class="n ${countBooked(d, h) > 5 ? 'lots' : ''}">${countBooked(d, h)}</span>`;
+const RINGS = [[30, '#fff'], [24, '#15171a'], [18, '#1c9ad6'], [12, '#d62839'], [6, '#ffd400']];
+const roundel = t => `<svg viewBox="-31 -31 62 62" role="img" aria-label="Target ${t}">${RINGS.map(([r, c]) => `<circle r="${r}" fill="${c}" stroke="#15171a" stroke-width=".8"/>`).join('')}<path d="M0-31V31" stroke="var(--bg)" stroke-width="5"/></svg>`;
+const bars = (d, h) => `<span class="bars">${FACES.map(f => `<i class="${taken.has(key(d, f, h)) ? 'booked' : ''}"></i>`).join('')}</span>`;
+
+
+const PICKTIME = 'https://www.picktime.com/thwac';
+const problem = (title, words) => `<div class="problem" role="alert"><h3>${title}</h3><p>${words}</p><div class="choices"><button class="go" data-retry>Try again</button><a class="add" href="${PICKTIME}" target="_blank" rel="noopener">Open Picktime</a></div></div>`;
+const isDown = () => problem('Picktime isn’t answering', 'This page can’t show what’s free or book anything without it. Try again in a minute.');
+const didNotLoad = d => problem(`${DAYS[d].join(' ')} didn’t load`, 'Try again, or pick another day.');
+
+function board(d) {
+  if (state.unread.has(d)) return didNotLoad(d);
+  const faces = `<span></span>${[1, 2, 3, 4].map(t => `<div class="face">${roundel(t)}</div>`).join('')}<span></span>`;
+  const heads = `<span></span>${FACES.map(f => `<span class="hd ${f[1]}">${f}</span>`).join('')}<span class="hd count"><b>Booked</b><i class="booked" role="img" aria-label="Booked"></i></span>`;
+  const rows = HOURS.map(h => `<span class="hr">${clock(h)}</span>${FACES.map(f => cell(d, f, h, f[1])).join('')}${bookedCount(d, h)}`).join('');
+  return `<div class="board">${faces}${heads}${rows}</div>`;
+}
+function week() {
+  const heads = DAYS.map(([name, date], d) => `<button class="hd" data-open="${d}" aria-label="Open ${longDay(d)}">${name}<b>${date}</b></button>`).join('');
+  const rows = HOURS.map(h => `<span class="hr">${clock(h)}</span>${DAYS.map((_, d) => `<button class="c" data-h="${d}|${h}"></button>`).join('')}`).join('');
+  const part = state.unread.size ? `<div class="part" role="alert"><span>${listWords([...state.unread].map(d => DAYS[d].join(' ')))} didn’t load, so you can’t pick those hours yet.</span><button class="add" data-retry>Try again</button></div>` : '';
+  return `${part}<div class="heat"><span></span>${heads}${rows}</div>`;
+}
+
+// Colours every hour from the current state, without rebuilding the page under the pointer.
+function paint() {
+  if (state.load === 'loading') {
+    document.querySelectorAll('[data-k],[data-h]').forEach(el => {
+      const [d, h] = el.dataset.h ? el.dataset.h.split('|').map(Number) : [split(el.dataset.k).d, split(el.dataset.k).h];
+      el.classList.add(isPast(d, h) ? 'past' : 'loading');
+      el.disabled = true;
+      el.setAttribute('aria-label', `${longDay(d)}, ${clock(h)}, loading`);
+    });
+    document.querySelectorAll('.board .n').forEach(el => { el.textContent = ''; });
+    dock();
+    return;
+  }
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const { d, f, h } = split(el.dataset.k);
+    const s = status(d, f, h);
+    el.classList.remove('free', 'booked', 'mine', 'past');
+    el.classList.add(s);
+    el.disabled = s === 'booked' || s === 'past';
+    el.setAttribute('aria-pressed', s === 'mine');
+    el.setAttribute('aria-label', `Target ${f}, ${longDay(d)}, ${clock(h)}, ${{ free: 'free', booked: 'booked', mine: 'your pick', past: 'past' }[s]}`);
+  });
+  document.querySelectorAll('[data-h]').forEach(el => {
+    const [d, h] = el.dataset.h.split('|').map(Number);
+    const mine = picksAt(d, h);
+    const free = 8 - countBooked(d, h);
+    const s = isPast(d, h) ? 'past' : state.unread.has(d) ? 'unknown' : mine.length ? 'mine' : free ? 'free' : 'full';
+    el.classList.remove('free', 'full', 'mine', 'past', 'unknown');
+    el.classList.add(s);
+    el.style.setProperty('--b', 8 - free);
+    if (s === 'free') el.innerHTML = bars(d, h);
+    else el.textContent = { past: '', mine: mine.join(' '), free, full: 'Full', unknown: '?' }[s];
+    el.disabled = s === 'past' || s === 'full' || s === 'unknown';
+    el.setAttribute('aria-pressed', s === 'mine');
+    const freeNames = FACES.filter(f => !taken.has(key(d, f, h))).join(', ');
+    el.title = s === 'free' ? `Free: ${freeNames}` : '';
+    el.setAttribute('aria-label', `${longDay(d)}, ${clock(h)}, ${s === 'mine' ? 'your pick, target ' + mine.join(' ') : s === 'free' ? 'free targets ' + freeNames : s === 'unknown' ? 'not loaded' : s}`);
+  });
+  dock();
+}
+
+// Picked hours in time order, with back-to-back hours on one target joined into one run.
+const pickedHours = () => [...state.picks].map(split).sort((a, b) => a.d - b.d || a.h - b.h || a.f.localeCompare(b.f));
+function runs() {
+  const list = [];
+  for (const { d, f, h } of [...state.picks].map(split).sort((a, b) => a.d - b.d || a.f.localeCompare(b.f) || a.h - b.h)) {
+    const last = list[list.length - 1];
+    if (last && last.d === d && last.f === f && last.to === h) last.to = h + 1;
+    else list.push({ d, f, from: h, to: h + 1 });
+  }
+  return list.sort((a, b) => a.d - b.d || a.from - b.from);
+}
+function dock() {
+  const list = runs();
+  const total = state.picks.size;
+  $('chips').innerHTML = list.length
+    ? list.map((r, i) => `<span class="chip">${DAYS[r.d].join(' ')}, ${r.f}, ${clock(r.from)} to ${clock(r.to)}<button data-drop="${i}" aria-label="Remove ${longDay(r.d)}, target ${r.f}">×</button></span>`).join('')
+    : `<span class="hint">${{ ready: 'Pick the hours you want.', loading: 'Loading this week’s bookings…', down: 'Booking isn’t possible right now.' }[state.load]}</span>`;
+  $('clear').hidden = !total;
+  $('go').textContent = total ? `Book ${plural(total)}` : 'Book';
+  $('go').disabled = !total;
+  const long = DAYS.findIndex((_, d) => HOURS.some(h => [0, 1, 2, 3].every(step => picksAt(d, h + step).length)));
+  const warning = long < 0 ? '' : `${longDay(long)} has more than 3 hours in a row. The club asks for 3-hour blocks. You can still book.`;
+  $('note').textContent = state.error || warning;
+  $('note').classList.toggle('error', !!state.error);
+}
+
+const buttons = (entries, current, name) => entries.map(([id, label]) => `<button data-${name}="${id}" aria-pressed="${id === String(current)}">${label}</button>`).join('');
+const KEYS = {
+  board: '<span><i></i>Free</span><span><i class="booked"></i>Booked</span><span><i class="mine"></i>Your pick</span><span><i class="past"></i>Past</span>',
+  a: () => `<span class="legend"><span class="targets" aria-hidden="true">${[1, 2, 3, 4].map(t => `<span class="pair"><span class="bars"><i class="${t === 3 ? 'booked' : ''}"></i><i></i></span><b>${t}</b></span>`).join('')}</span><span class="words"><span>Each pair of bars is one target.</span><span>Left bar a, right bar b.</span></span></span><span><i class="slot"></i>Free</span><span><i class="slot booked"></i>Booked, like 3a here</span><span><i class="mine"></i>Your pick</span>`,
+};
+function draw() {
+  const week = state.view === 'week';
+  $('views').innerHTML = buttons([['day', 'Day'], ['week', 'Week']], state.view, 'view');
+  $('days').innerHTML = buttons(DAYS.map(([name, date], d) => [String(d), `${name}<b>${date}</b>`]), state.day, 'day');
+  $('days').style.display = week ? 'none' : '';
+  const down = state.load === 'down';
+  $('ask').style.display = week && !down ? '' : 'none';
+  $('heading').textContent = week ? '20 to 27 December' : longDay(state.day);
+  $('key').style.display = down ? 'none' : '';
+  $('key').innerHTML = week ? KEYS[state.cell]() : KEYS.board;
+  $('key').parentElement.classList.toggle('stacked', week);
+  $('stage').innerHTML = down ? isDown() : week ? weekGrid() : board(state.day);
+  $('stage').dataset.shown = week ? `week-${state.cell}` : 'day';
+  drawAsk();
+  paint();
+}
+const weekGrid = week;
+
+// Week style 3: pick days, a from and a to time, and add those hours in one go.
+function drawAsk() {
+  $('askdays').innerHTML = DAYS.map(([name, date], d) => `<button data-ask="${d}" aria-pressed="${state.askDays.has(d)}">${name}<b>${date}</b></button>`).join('');
+  $('add').disabled = !state.askDays.size || state.load !== 'ready';
+}
+// With no preferred target, equally free targets are tried in a random order, so new archers are spread out.
+const ANY = 'Any';
+const shuffled = () => FACES.map(f => [Math.random(), f]).sort((a, b) => a[0] - b[0]).map(([, f]) => f);
+function addHours() {
+  const from = +$('from').value;
+  const to = +$('to').value;
+  const preferred = $('first').value;
+  const order = preferred === ANY ? shuffled() : [preferred, ...FACES.filter(f => f !== preferred)];
+  const notes = [];
+  let added = 0;
+  for (const d of [...state.askDays].sort((a, b) => a - b)) {
+    if (state.unread.has(d)) { notes.push(`${DAYS[d].join(' ')} didn’t load.`); continue; }
+    const hours = HOURS.filter(h => h >= from && h < to);
+    const past = hours.filter(h => isPast(d, h));
+    const open = hours.filter(h => !isPast(d, h) && !picksAt(d, h).length);
+    const full = open.filter(h => countBooked(d, h) === 8);
+    const wanted = open.filter(h => !full.includes(h));
+    // One target for the whole time where possible: the preferred one, else the one free for most of it.
+    const freeFor = f => wanted.filter(h => status(d, f, h) === 'free').length;
+    const best = order.reduce((a, b) => freeFor(b) > freeFor(a) ? b : a);
+    const used = new Set();
+    for (const h of wanted) {
+      const face = status(d, best, h) === 'free' ? best : autoFace(d, h);
+      state.picks.add(key(d, face, h));
+      used.add(face);
+      added++;
+    }
+    const bits = [];
+    if (used.size && preferred !== ANY && !used.has(preferred)) bits.push(`on ${listWords([...used])}, as ${preferred} is booked`);
+    else if (used.size > 1) bits.push(`on ${listWords([...used])}`);
+    if (full.length) bits.push(`${listWords(full.map(clock))} ${full.length === 1 ? 'is' : 'are'} full`);
+    if (past.length) bits.push(`${listWords(past.map(clock))} ${past.length === 1 ? 'has' : 'have'} passed`);
+    if (bits.length) notes.push(`${DAYS[d].join(' ')}: ${bits.join(', ')}.`);
+  }
+  state.askDays.clear();
+  $('said').textContent = [added ? `Added ${plural(added)}.` : 'Nothing added.', ...notes].join(' ');
+  drawAsk();
+  paint();
+}
+$('from').innerHTML = HOURS.map(h => `<option value="${h}" ${h === 17 ? 'selected' : ''}>${clock(h)}</option>`).join('');
+$('to').innerHTML = HOURS.map(h => `<option value="${h + 1}" ${h + 1 === 20 ? 'selected' : ''}>${clock(h + 1)}</option>`).join('');
+$('from').addEventListener('change', () => { if (+$('to').value <= +$('from').value) $('to').value = +$('from').value + 1; });
+$('to').addEventListener('change', () => { if (+$('from').value >= +$('to').value) $('from').value = +$('to').value - 1; });
+$('askdays').addEventListener('click', e => {
+  const b = e.target.closest('[data-ask]');
+  if (!b) return;
+  const d = +b.dataset.ask;
+  state.askDays.has(d) ? state.askDays.delete(d) : state.askDays.add(d);
+  drawAsk();
+});
+$('add').addEventListener('click', addHours);
+
+// Picking an hour in the week grid: keep one target for the whole run when possible.
+// After the hours next to it and the preferred target, try the target that is free for longest around this hour.
+function autoFace(d, h) {
+  const near = [...picksAt(d, h - 1), ...picksAt(d, h + 1)];
+  const freeAround = f => [-2, -1, 1, 2].filter(step => status(d, f, h + step) === 'free').length;
+  const others = ($('first').value === ANY ? shuffled() : [...FACES]).sort((a, b) => freeAround(b) - freeAround(a));
+  const order = [...near, $('first').value, ...others];
+  return order.find(f => status(d, f, h) === 'free');
+}
+function apply(el, on) {
+  if (el.disabled) return;
+  if (el.dataset.k) state.picks[on ? 'add' : 'delete'](el.dataset.k);
+  if (el.dataset.h) {
+    const [d, h] = el.dataset.h.split('|').map(Number);
+    const current = picksAt(d, h);
+    if (!on) current.forEach(f => state.picks.delete(key(d, f, h)));
+    else if (!current.length) state.picks.add(key(d, autoFace(d, h), h));
+  }
+  paint();
+}
+
+// A mouse drags over hours. A finger taps them, so the page still scrolls on a phone.
+let dragOn = null;
+let handledByMouse = false;
+const pickable = e => e.target.closest('[data-k],[data-h]');
+$('stage').addEventListener('pointerdown', e => {
+  const el = pickable(e);
+  handledByMouse = false;
+  if (!el || e.pointerType !== 'mouse' || e.button !== 0) return;
+  dragOn = el.getAttribute('aria-pressed') !== 'true';
+  handledByMouse = true;
+  apply(el, dragOn);
+});
+$('stage').addEventListener('pointerover', e => { const el = pickable(e); if (el && dragOn !== null) apply(el, dragOn); });
+addEventListener('pointerup', () => { dragOn = null; });
+$('stage').addEventListener('click', e => {
+  const open = e.target.closest('[data-open]');
+  if (open) { state.day = +open.dataset.open; show('day'); return; }
+  const el = pickable(e);
+  if (el && !(handledByMouse && e.detail > 0)) apply(el, el.getAttribute('aria-pressed') !== 'true');
+  handledByMouse = false;
+});
+
+// Your details must be filled in before anything is booked.
+const FIELDS = [
+  ['fname', 'first name', v => v.trim() !== ''],
+  ['lname', 'last name', v => v.trim() !== ''],
+  ['email', 'email address', v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim())],
+];
+const missing = () => FIELDS.filter(([id, , ok]) => !ok($(id).value));
+function checkDetails() {
+  const bad = missing();
+  FIELDS.forEach(([id]) => $(id).setAttribute('aria-invalid', bad.some(([b]) => b === id)));
+  if (!bad.length) return true;
+  state.error = `Add your ${listWords(bad.map(([, name]) => name))} at the top, then press Book again.`;
+  dock();
+  $(bad[0][0]).focus();
+  return false;
+}
+document.querySelector('.me').addEventListener('input', e => {
+  const field = FIELDS.find(([id]) => id === e.target.id);
+  if (field && field[2](e.target.value)) e.target.setAttribute('aria-invalid', 'false');
+  if (state.error && !missing().length) { state.error = ''; dock(); }
+});
+
+// Book every picked hour, one at a time, and show each result in the pop-up.
+const wait = seconds => new Promise(done => setTimeout(done, seconds * 1000));
+let booking = false;
+let tried = [];
+let finished = false;
+async function book() {
+  if (!checkDetails()) return;
+  tried = pickedHours();
+  $('tick').textContent = '';
+  $('pop-text').textContent = `Booking ${plural(tried.length)}`;
+  $('pop-list').innerHTML = tried.map(({ d, f, h }) => `<li><span>${DAYS[d].join(' ')} Dec, ${f}, ${clock(h)}</span><span>Waiting</span></li>`).join('');
+  $('pop-note').innerHTML = '<p>Keep this page open. Each hour takes a few seconds.</p>';
+  $('pop-done').hidden = true;
+  booking = true;
+  $('pop').showModal();
+
+  const rows = $('pop-list').children;
+  let booked = 0;
+  const answers = [];
+  for (let i = 0; i < tried.length; i++) {
+    rows[i].lastChild.textContent = 'Booking…';
+    rows[i].scrollIntoView({ block: 'nearest' });
+    await wait(SECONDS_PER_HOUR);
+    const answer = (ANSWERS[scene] || [])[i] || 'ok';
+    answers.push(answer);
+    rows[i].classList.add({ ok: 'ok', unsure: 'unsure' }[answer] || 'bad');
+    rows[i].lastChild.textContent = { ok: 'Booked', taken: 'Taken', refused: 'Not booked', unsure: 'Check email' }[answer];
+    if (answer === 'ok') booked++;
+  }
+  booking = false;
+
+  const all = booked === tried.length;
+  $('tick').textContent = all ? '✓' : '';
+  $('pop-text').textContent = all ? 'You’re booked' : booked ? `${booked} of ${plural(tried.length)} booked` : answers.includes('unsure') ? 'Check your email' : 'Nothing was booked';
+  const lines = [
+    [all, `Booked for ${$('fname').value.trim()} ${$('lname').value.trim()}. Picktime sends an email for each hour. To cancel, use that email.`],
+    [answers.includes('taken'), 'Taken: someone else booked it first. Pick another hour if you need one.'],
+    [answers.includes('refused'), 'Not booked: Picktime refused it. Try again later, or book it on Picktime.'],
+    [answers.includes('unsure'), 'Check email: we got no answer, so it may be booked. Look for Picktime’s email before you try again.'],
+  ].filter(([show]) => show);
+  $('pop-note').replaceChildren(...lines.map(([, words]) => Object.assign(document.createElement('p'), { textContent: words })));
+  tried = tried.filter((_, i) => answers[i] !== 'refused');
+  finished = true;
+  remember(true);
+  $('pop-done').hidden = false;
+  $('pop-done').focus();
+}
+$('pop').addEventListener('cancel', e => { if (booking) e.preventDefault(); });
+// Closing the pop-up reloads the bookings, so the page shows the hours just taken.
+function refresh() {
+  if (!finished) return;
+  finished = false;
+  tried.forEach(({ d, f, h }) => taken.add(key(d, f, h)));
+  tried = [];
+  state.picks.clear();
+  $('said').textContent = '';
+  draw();
+}
+$('pop-done').addEventListener('click', () => { refresh(); $('pop').close(); });
+$('pop').addEventListener('close', refresh);
+
+// The mock-up only pretends to save details. The real app keeps them in the browser.
+const remember = on => { $('saved').hidden = !on; };
+function setDetails(first, last, email, target) {
+  $('fname').value = first; $('lname').value = last; $('email').value = email; $('first').value = target;
+  FIELDS.forEach(([id]) => $(id).setAttribute('aria-invalid', 'false'));
+  state.error = '';
+  remember(!!first);
+}
+let loads = 0;
+async function load(after) {
+  const mine = ++loads;
+  state.load = 'loading';
+  state.unread.clear();
+  if (LOAD_SECONDS || scene === 'loading') draw();
+  if (scene === 'loading') return;
+  if (LOAD_SECONDS) await wait(LOAD_SECONDS);
+  if (mine !== loads) return;
+  state.load = after === 'down' ? 'down' : 'ready';
+  if (after === 'part') state.unread.add(3);
+  draw();
+}
+function start() {
+  taken = startingBookings();
+  state.picks.clear();
+  state.askDays.clear();
+  $('said').textContent = '';
+  $('from').value = 17;
+  $('to').value = 20;
+  if (scene === 'new') setDetails('', '', '', ANY); else setDetails('Robin', 'Sample', 'robin@example.com', '2b');
+  $('scene').value = scene;
+  load(scene);
+}
+$('scene').innerHTML = Object.entries(SCENES).map(([id, label]) => `<option value="${id}">${label}</option>`).join('');
+$('scene').addEventListener('change', () => { scene = $('scene').value; start(); scrollTo(0, 0); });
+$('forget').addEventListener('click', () => { setDetails('', '', '', ANY); draw(); $('fname').focus(); });
+$('clear').addEventListener('click', () => { state.picks.clear(); state.error = ''; $('said').textContent = ''; paint(); });
+
+const show = view => { state.view = view; location.hash = `${view}-${state.cell}`; draw(); };
+const readHash = () => {
+  const [view, style] = location.hash.slice(1).split('-');
+  if (view === 'day' || view === 'week') state.view = view;
+  if (CELLS[style]) state.cell = style;
+  draw();
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.view) show(b.dataset.view);
+  if (b.id === 'again') start();
+  if ('retry' in b.dataset) load();
+  if (b.dataset.day) { state.day = +b.dataset.day; draw(); }
+  if (b.dataset.drop) {
+    const r = runs()[+b.dataset.drop];
+    for (let h = r.from; h < r.to; h++) state.picks.delete(key(r.d, r.f, h));
+    paint();
+  }
+});
+$('go').addEventListener('click', book);
+
+$('first').innerHTML = [ANY, ...FACES].map(f => `<option>${f}</option>`).join('');
+$('first').addEventListener('change', draw);
+addEventListener('hashchange', readHash);
+start();
+readHash();
+}
+</script>
+</body>
+</html>
