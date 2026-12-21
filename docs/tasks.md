@@ -1,0 +1,261 @@
+# Pick a Target: Tasks
+
+> **What this document is for:** It answers *what do we do next?* It splits the approved design into small, verifiable steps and tracks progress against them.
+
+Last updated: 2026-12-21
+
+"Test 5" means row 5 of the test table in plan 7.2. "Check A" means row A of the hand checks below it.
+
+No task makes a real booking, except T18 and T19, where the owner makes it.
+
+---
+
+## Phase 1: A bare version online
+
+Goal: a plain page on Azure shows the real free hours. We know that Azure can run this app free and fast enough, before the real page is built.
+
+- [ ] **T1: Create the repository**
+  - Refs: plan 6 (Repository), plan 8.1
+  - Depends on: —
+  - Done when:
+    - Plan 8.1 states the GitHub Actions allowance.
+    - A public repository `pick-a-target` exists on GitHub, with a `README.md` and a `.gitignore` that ignores `local.settings.json`.
+    - The approved spec, plan, tasks and design are on `main`, through one pull request.
+    - "Automatically delete head branches" and Dependabot alerts are on.
+    - A ruleset protects `main`: a pull request is required, and force pushes and deletion are blocked, with no bypass.
+  - Verify: `gh repo view --json visibility,deleteBranchOnMerge,defaultBranchRef` and `gh api repos/{owner}/{repo}/rulesets`
+  - Notes:
+    - The first commit went straight to `main`, because an empty repository cannot take a pull request.
+    - Evidence: pull request #1.
+
+- [ ] **T2: Read the week from Picktime in the API**
+  - Refs: spec 5.1, 5.4, 6.1 rules 1 to 6, 6.8 (midnight, clocks); plan 2, 3.1, 3.2, 3.3 (Read the week), 4.1
+  - Depends on: T1
+  - Done when:
+    - The solution, the two API projects and the two test projects exist, as plan 3.1 shows.
+    - `GET /api/week` returns the 8 days in the form in plan 3.3. It has no `fresh` and no shared copy yet.
+    - The app does not start without `Picktime__BaseUrl`.
+    - An unexpected error returns Problem Details with a general message.
+    - Tests 1, 5, 6 and 9 pass.
+  - Verify: `dotnet test`
+  - Notes:
+
+- [ ] **T3: Make a bare page and a fake Picktime**
+  - Refs: plan 1.1, 2, 3.1, 7.1
+  - Depends on: T2
+  - Done when:
+    - The Vite, React and TypeScript project exists, with lint, format, type check and unit tests.
+    - The page lists the free hours of each day as plain text, or says that Picktime is not answering.
+    - The fake Picktime answers both calls in spec 5, with free, taken, refused and slow answers.
+    - One command starts the page, the API and the fake Picktime on a new clone, with the example settings file. The README gives it.
+  - Verify: `npm run check` and `npm run build` in `src/web`
+  - Notes: The bare page does not follow the design. Phase 3 replaces it.
+
+- [ ] **T4: Test every pull request, and deploy `main`**
+  - Refs: plan 6 (Page headers, Search engines, Repository, Dependencies), 8.2; spec 6.7 (Access)
+  - Depends on: T3
+  - Done when:
+    - The `checks` job runs on every pull request and every push to `main`. It fails on a known high vulnerability.
+    - The `deploy` job runs on a push to `main` only, and sends the build that was tested. A pull request never deploys.
+    - `staticwebapp.config.json` sets the .NET version and the response headers in plan 6.
+    - `checks` must pass before a merge into `main`. A second ruleset gives `release/` branches the same protection, but lets a finished one be deleted.
+  - Verify: `gh run list --limit 1` shows that `checks` passed on the pull request
+  - Notes: The deploy job skips itself until T5 adds the deployment token.
+
+- [ ] **T5: Create the Azure resources and deploy the bare version**
+  - Refs: plan 2, 3.2, 5, 6, 7.2 (check B), 8.1, 8.2; spec 6.7 (Cost, Access, Fault finding)
+  - Depends on: T4
+  - Done when:
+    - The owner has made the resource group, the £1 budget, the Static Web App (Free) and Application Insights in the portal, one part at a time. The deployment source is **Other**.
+    - The owner has set `Picktime__BaseUrl` in Azure, and copied the deployment token to the GitHub secret in plan 2.
+    - The daily cap of 0.05 GB is on both Application Insights and its workspace.
+    - The bare page is online, and shows the same free hours as Picktime for one day.
+    - The page and the API both send `X-Robots-Tag: noindex, nofollow`.
+    - Plan 2 names the setting that Azure added for Application Insights.
+    - A log line for a week read, with its fields in plan 5, shows in Application Insights.
+    - A temporary function is online. It returns only the caller's own headers, for check B.
+  - Verify: `az staticwebapp show` gives the Free plan, and `curl -s -D - -o /dev/null` on the page and on `/api/week` shows the headers
+  - Notes: Before the first deployment, run `/review-plan` again if the spec or plan has changed. The deployment log is public: check whether it shows the site's address, and tell the owner.
+
+- [ ] **T6: Measure the bare version, and decide**
+  - Refs: spec 6.7 (Speed, Fair use); plan 7.2 (checks A, B and F), 9 (risks 1 and 3)
+  - Depends on: T5
+  - Done when:
+    - Check A is done, and the 10 times are in the pull request.
+    - Check B is done, and the temporary function is removed.
+    - Plan 6 says which header holds the address, whether it has a port, and how a false one is refused.
+    - The owner has decided what to do if the first visit takes more than 5 seconds. The spec or plan records the decision.
+    - Cost analysis shows £0, one week after T5.
+  - Verify: the owner reads the 10 times and the cost page
+  - Notes: The cost check can wait for its week while T7 starts. This task stays unticked until then.
+
+---
+
+## Phase 2: The API
+
+Goal: the API can share reads, book one hour safely, and refuse too much use.
+
+Base branch: `release/booking-page`
+
+- [ ] **T7: Share the week between archers**
+  - Refs: spec 6.4 rule 4, 6.7 (Freshness, Load on Picktime); plan 3.3 (`fresh`), 3.5 (Sharing the reads, Fresh days, Fresh reads)
+  - Depends on: T5, and check B from T6
+  - Done when:
+    - The branch `release/booking-page` exists on GitHub, made from `main`.
+    - Archers in the same 45 seconds share one set of reads. A failed day is not kept.
+    - `fresh` always starts a new read, and has its limit.
+    - Tests 7, 8 and 8a pass.
+  - Verify: `dotnet test`
+  - Notes:
+
+- [ ] **T8: Book one hour, with its limit**
+  - Refs: spec 5.2, 5.3, 6.4 rule 3, 6.5, 6.7 (Privacy, Security, Fair use, Fault finding); plan 2, 3.3 (Book one hour), 4.2, 5, 6
+  - Depends on: T7
+  - Done when:
+    - `POST /api/bookings` returns each answer in plan 3.3 and 4.2.
+    - A booking is never sent to Picktime twice.
+    - The app does not start without a token.
+    - Each booking writes one log line with the fields in plan 5, and no personal details.
+    - The README holds the saved query for failed bookings, and how to replace the token.
+    - Tests 2, 3, 4, 10, 11, 12 and 13 pass.
+  - Verify: `dotnet test`
+  - Notes: Tests and local runs use the fake Picktime only.
+
+---
+
+## Phase 3: The page
+
+Goal: an archer can do everything in the design, against the fake Picktime.
+
+Base branch: `release/booking-page`
+
+- [ ] **T9: Write the picking rules**
+  - Refs: spec 6.3, 6.6; design 6; plan 3.1 (`src/booking`)
+  - Depends on: T7
+  - Done when:
+    - Plain TypeScript functions choose the half-target, join hours into runs, add hours by day and time, and find more than 3 hours in a row.
+    - Tests 14, 15 and 16 pass.
+  - Verify: `npm run check` in `src/web`
+  - Notes:
+
+- [ ] **T10: Build the page frame and your details**
+  - Refs: spec 6.2, 6.7 (Privacy, Appearance); design 4, 7 (Your saved details), 8, 9; plan 3.3 (Saved in the browser), 3.5 (Fonts, Styling), 7.1, 8.2
+  - Depends on: T7
+  - Done when:
+    - The band, the details, the cards and the Book bar match the design in light and dark. The fonts come from the site itself.
+    - Saved details fill in on the next visit, and **Forget me** clears them. The page works when saving is refused.
+    - The `e2e` job runs the browser tests on every pull request, as plan 7.1 says. Both rulesets require it.
+    - Test 22 passes, except its part about saving after a booking.
+  - Verify: `npm run check` and `npm run e2e` in `src/web`
+  - Notes:
+
+- [ ] **T11: Show the week**
+  - Refs: spec 6.1, 6.7 (Speed, Phones, Accessibility); design 5 (Week view, The key), 7 (While it loads), 9; plan 3.5 (Refresh), 4.3
+  - Depends on: T10
+  - Done when:
+    - Week view and its key match the design at its 7 widths, in light and dark.
+    - Loading, Picktime down and one day missing match the design. A failed later read keeps the old week on screen.
+    - Tests 21, 23, 26 and 30 pass. Test 25 passes for week view.
+  - Verify: `npm run check` and `npm run e2e` in `src/web`
+  - Notes:
+
+- [ ] **T12: Show one day**
+  - Refs: spec 6.1 rule 8; design 5 (Day view, The key), 9
+  - Depends on: T11
+  - Done when:
+    - Day view, its day buttons and the **Day** and **Week** switch match the design at its 7 widths, in light and dark.
+    - Pressing a day heading in week view opens that day.
+    - Test 25 passes for day view.
+  - Verify: `npm run check` and `npm run e2e` in `src/web`
+  - Notes:
+
+- [ ] **T13: Pick hours in the grid**
+  - Refs: spec 6.3; design 6 (In the grid, Your picks in the Book bar, The club's 3-hour limit)
+  - Depends on: T9, T12
+  - Done when:
+    - Dragging with a mouse, tapping with a finger and using the keyboard all pick and unpick. The page still scrolls by touch.
+    - Picks are the same in both views.
+    - The Book bar shows the chips, **Clear**, the count and the 3-hour warning.
+    - Tests 28, 29 and 31 pass.
+  - Verify: `npm run check` and `npm run e2e` in `src/web`
+  - Notes:
+
+- [ ] **T14: Add hours by day and time**
+  - Refs: spec 6.3, 6.6; design 6 (With "Add hours by day and time")
+  - Depends on: T13
+  - Done when:
+    - The card matches the design at its 7 widths.
+    - The picking and the warning in the first six rows of spec 6.6 work in the browser, with the messages in the design.
+  - Verify: `npm run check` and `npm run e2e` in `src/web`
+  - Notes:
+
+- [ ] **T15: Book the picks**
+  - Refs: spec 6.1 rule 7, 6.2 rules 2 and 3, 6.4, 6.5, 6.8; design 7; plan 3.3 (Book one hour), 3.5 (One hour in each booking call), 4.2, 4.3
+  - Depends on: T8, T14
+  - Done when:
+    - Missing or wrong details book nothing, and show what to fix.
+    - The pop-up shows each hour's result as it arrives, and every ending in the design. The fair-use words show for a 429.
+    - **Done** clears the picks and shows the new bookings.
+    - Coming back after a minute reads again, and names each pick that has gone.
+    - Details are remembered after a booking, as spec 6.2 rule 3 says.
+    - Tests 17, 18, 19, 20, 22 and 32 pass.
+  - Verify: `npm run check` and `npm run e2e` in `src/web`
+  - Notes:
+
+- [ ] **T16: Check the whole app together**
+  - Refs: spec 6.6, 6.7 (Accessibility, Browsers); plan 2, 7.1, 7.2
+  - Depends on: T15
+  - Done when:
+    - Tests 24 and 27 pass, in CI too, and every other test in plan 7.2 still passes.
+    - Each picture in the design has been compared with the built page, and each difference is listed for the owner.
+    - The owner has signed off the look.
+  - Verify: `dotnet test`, then `npm run check` and `npm run e2e` in `src/web`
+  - Notes:
+
+---
+
+## Phase 4: Go live
+
+Goal: the owner and their friend book with it.
+
+- [ ] **T17: Put the full app online**
+  - Refs: plan 2, 6 (Dependencies), 7.2 (check A), 8.2; spec 5.3, 6.7 (Speed)
+  - Depends on: T6, T16
+  - Done when:
+    - The owner has added the token in the portal, before the merge.
+    - `release/booking-page` is merged into `main`, and the live site shows the full page.
+    - `dependabot.yml` is on `main`, and Dependabot security updates are on.
+    - Check A is done again on the full app, and meets the speed that T6 settled.
+  - Verify: `gh run list --branch main --limit 1` shows that `deploy` passed, and `/api/week` answers 200
+  - Notes: Before the merge, run `/review-plan` again if the spec or plan has changed.
+
+- [ ] **T18: Compare with Picktime, and make one real booking**
+  - Refs: spec 9; plan 5, 7.2 (checks C and D)
+  - Depends on: T17
+  - Done when:
+    - Check C shows no difference.
+    - The owner has booked one hour, received its email, seen its log line, and cancelled it from the email.
+    - The log line holds no name, email, address or token.
+  - Verify: the owner confirms each part of check D
+  - Notes:
+
+- [ ] **T19: Try it on real phones, then share it**
+  - Refs: spec 6.7 (Phones, Browsers), 9; plan 7.2 (check E)
+  - Depends on: T18
+  - Done when:
+    - The owner and their friend have each booked from their own phone. One phone is an iPhone with Safari.
+    - One press of **Book** has booked 3 sessions on 3 different days.
+    - Each hour shown as Booked is on Picktime, and its email arrived.
+    - Each problem they found is fixed, or is a new task.
+    - The README is true, and says how to run, deploy and look after the app.
+  - Verify: the owner confirms each item
+  - Notes: These are real bookings. The owner and their friend choose hours that they want, or cancel them. If neither has an iPhone, the owner asks another archer.
+
+- [ ] **T20: Check the first month's cost**
+  - Refs: spec 6.7 (Cost), 9; plan 7.2 (check F), 8.1
+  - Depends on: T19
+  - Done when:
+    - One month after T17, cost analysis shows £0 for the resource group.
+    - The API's use is compared with the estimate in plan 8.1.
+  - Verify: the owner reads the cost page
+  - Notes:
