@@ -14,7 +14,7 @@ No task makes a real booking, except T18 and T19, where the owner makes it.
 
 Goal: a plain page on Azure shows the real free hours. We know that Azure can run this app free and fast enough, before the real page is built.
 
-- [ ] **T1: Create the repository**
+- [x] **T1: Create the repository**
   - Refs: plan 6 (Repository), plan 8.1
   - Depends on: —
   - Done when:
