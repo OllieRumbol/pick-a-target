@@ -1,0 +1,34 @@
+# Secrets and local settings
+local.settings.json
+.env
+.env.*
+
+# Node.js
+node_modules/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# .NET
+bin/
+obj/
+*.user
+
+# Test output
+TestResults/
+coverage/
+playwright-report/
+test-results/
+
+# Editors
+.vs/
+.vscode/
+.idea/
+
+# Local Claude Code settings
+/.claude/
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db
