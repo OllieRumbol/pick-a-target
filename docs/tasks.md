@@ -39,6 +39,12 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - Tests 1, 5, 6 and 9 pass.
   - Verify: `dotnet test`
   - Notes:
+    - Internal change (plan 3.2): the one more try is a 2-try loop in `PicktimeClient`, not a retry handler on the read client. A standard handler tries only network errors and 5xx, 3 times. Plan 4.1 needs exactly one more try, also for `status: false` and a body that cannot be read. Behaviour is as plan 4.1 says.
+    - Decision for T7: `WeekReader` reads 8 days in parallel through one `PicktimeClient` singleton, which holds the limit of 16 reads for the whole app. The 5 s of a read start when it gets a slot.
+    - Carried to T5: the API itself must send `X-Robots-Tag: noindex, nofollow` and `Cache-Control: no-store` (plan 6). T2 sends neither. No `Done when` item names `Cache-Control`.
+    - Carried to T5: the HTTP client logs 4 lines for each read (the query is hidden as `?*`), so 256 for each week. Before every line goes to Application Insights, filter `System.Net.Http.HttpClient` to Warning, or the 0.05 GB daily cap in plan 8.1 can be reached.
+    - Carried to T5: ASP.NET Core integration (`ConfigureFunctionsWebApplication`) is not proven under the Static Web App's own Functions. If it fails there, use the built-in `HttpRequestData` model.
+    - Differences: spec 5.1, 5.4, 6.1, 6.8 and plan 2, 3.1, 3.3, 4.1, 5: none. Plan 3.2: the internal change above. No owner answer is needed.
 
 - [ ] **T3: Make a bare page and a fake Picktime**
   - Refs: plan 1.1, 2, 3.1, 7.1
