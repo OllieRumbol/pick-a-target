@@ -28,7 +28,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - The first commit went straight to `main`, because an empty repository cannot take a pull request.
     - Evidence: pull request #1.
 
-- [ ] **T2: Read the week from Picktime in the API**
+- [x] **T2: Read the week from Picktime in the API**
   - Refs: spec 5.1, 5.4, 6.1 rules 1 to 6, 6.8 (midnight, clocks); plan 2, 3.1, 3.2, 3.3 (Read the week), 4.1
   - Depends on: T1
   - Done when:
@@ -39,6 +39,11 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - Tests 1, 5, 6 and 9 pass.
   - Verify: `dotnet test`
   - Notes:
+    - Internal change (plan 3.2, updated): the one more try is a 2-try loop in `PicktimeClient`. The read client has no retry handler: the standard one tries 3 more times with waits, and not on `status: false` or a body that cannot be read.
+    - For T7: one `PicktimeClient` singleton holds the limit of 16 reads for the whole app. The 5 s of a read start when it gets a slot.
+    - Carried to T5: the API sends neither `X-Robots-Tag: noindex, nofollow` nor `Cache-Control: no-store` (plan 6). The HTTP client logs 256 lines for each week, so filter `System.Net.Http.HttpClient` to Warning before every line goes to Application Insights.
+    - Carried to T5: the telemetry setup in plan 3.2 is not copied yet, only sampling off in `host.json`. ASP.NET Core integration is not proven in the Static Web App's own Functions. The fallback is the built-in `HttpRequestData` model.
+    - Evidence: pull request #2.
 
 - [ ] **T3: Make a bare page and a fake Picktime**
   - Refs: plan 1.1, 2, 3.1, 7.1

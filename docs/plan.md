@@ -90,7 +90,7 @@ The pattern is copied by hand. The projects do not share code, and PicktimeAutom
 
 * `PicktimeAutomation.Services/PicktimeApiService.cs`: how it builds the read, and how it sorts the booking answers.
 * `PicktimeAutomation.Services/BookingPayload.cs`: the exact field names of a booking.
-* `PicktimeAutomation.Services/ServiceCollectionExtensions.cs`: two HTTP clients, so that the retry on reads can never reach a booking.
+* `PicktimeAutomation.Services/ServiceCollectionExtensions.cs`: two HTTP clients, one for reads and one for bookings. Here the one more try for a read is in `PicktimeClient` itself, not a handler on the read client, so it can never reach a booking.
 * `PicktimeAutomation.AzureFunctions/Extensions/TelemetryExtensions.cs` and `host.json`: how it sends every log line to Application Insights.
 * `portfolio`: ESLint, Prettier, TypeScript, Vitest and Playwright setup, `ci.yml` and `dependabot.yml`.
 * `docs/design/booking-page.html`: the look, and the rules for choosing a half-target. It is a reference, as spec section 4 says. Its styles are carried over. Its script is written again as tested TypeScript.
