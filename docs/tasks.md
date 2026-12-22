@@ -96,7 +96,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - One worker middleware sets `X-Robots-Tag`, `Cache-Control` and `nosniff` on every API answer, errors included. It runs before the error middleware, so that the error answer has them too. T6 removes `/api/headers`, `HeadersFunction` and its test.
     - The deploy job fails, and does not deploy, when the token is set and `SITE_HOST_NAME` is not. So the address can never be printed without the mask.
     - The log setup runs only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set. Locally, the host prints the worker's logs.
-    - Checkpoint, 2026-12-22: the code is committed and its tests pass. The resource group and the budget are made. The owner is making the Static Web App (Part 3 of 6). Next: the budget, the Static Web App, Application Insights, the setting, the secrets, then the reviews.
+    - Checkpoint, 2026-12-22: the code is committed and its tests pass. The resource group, the budget and the Static Web App are made. The portal turns on Application Insights only for an app with at least one function, so it is turned on after the first deploy, with its daily caps. Next: `Picktime__BaseUrl`, the two secrets, the reviews, then the merge. Next: the budget, the Static Web App, Application Insights, the setting, the secrets, then the reviews.
     - Differences:
 
       | Source | Old | New | Owner's answer |
