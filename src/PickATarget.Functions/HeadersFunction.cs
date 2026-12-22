@@ -4,12 +4,13 @@ using Microsoft.Azure.Functions.Worker;
 namespace PickATarget.Functions;
 
 /// <summary>
-/// Temporary. <c>GET /api/headers</c> shows which header holds the visitor's address, for check B
+/// Temporary. <c>GET /api/headers</c> shows where the visitor's address is, for check B
 /// (plan section 7.2, test 35). It is removed after check B.
 /// </summary>
 /// <remarks>
-/// Azure adds its own access tokens to each request, in Authorization and X-MS-AUTH-TOKEN. So only the headers
-/// that can hold the visitor's address are returned with a value. The others are returned by name only.
+/// Azure adds its own access tokens to each request, in Authorization and X-MS-AUTH-TOKEN. So only the three
+/// address headers are returned with a value. The others are returned by name only.
+/// ASP.NET Core can move the address from X-Forwarded-For to the connection, so that address is returned too.
 /// The answer is JSON, so a browser never runs what it echoes. The function has no logger, because a header
 /// can hold the visitor's address, which plan section 5 does not allow in the log.
 /// </remarks>
@@ -30,6 +31,8 @@ public static class HeadersFunction
             .Except(AddressHeaders, StringComparer.OrdinalIgnoreCase)
             .Order(StringComparer.OrdinalIgnoreCase);
 
-        return Results.Json(new { addressHeaders, otherHeaderNames });
+        var connectionAddress = request.HttpContext.Connection.RemoteIpAddress?.ToString();
+
+        return Results.Json(new { connectionAddress, addressHeaders, otherHeaderNames });
     }
 }

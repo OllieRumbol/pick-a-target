@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Testing;
@@ -6,8 +7,8 @@ using PickATarget.Functions.Middleware;
 namespace PickATarget.Functions.Tests;
 
 /// <summary>
-/// Test 35 in plan section 7.2: the temporary function for check B returns the values of only the three headers
-/// that can hold the visitor's address, and only the names of the others, as JSON with nosniff and no-store,
+/// Test 35 in plan section 7.2: the temporary function for check B returns the connection's address, the values
+/// of only the three address headers, and only the names of the others, as JSON with nosniff and no-store,
 /// and logs nothing.
 /// </summary>
 [TestClass]
@@ -15,11 +16,13 @@ public sealed class HeadersFunctionTests
 {
     // Invented, from the range kept for documentation (RFC 5737).
     private const string VisitorAddress = "203.0.113.7";
+    private const string ConnectionAddress = "198.51.100.4";
 
     [TestMethod]
     public async Task Run_ThroughTheMiddleware_ReturnsOnlyTheAddressValuesAndTheOtherNames()
     {
         var httpContext = TestHttp.CreateContext();
+        httpContext.Connection.RemoteIpAddress = IPAddress.Parse(ConnectionAddress);
         // Lower case, because header names match in any case.
         httpContext.Request.Headers["client-ip"] = VisitorAddress;
         httpContext.Request.Headers["X-Original-For"] = VisitorAddress;
@@ -39,6 +42,8 @@ public sealed class HeadersFunctionTests
 
         var body = TestHttp.ReadBody(httpContext);
         using var json = JsonDocument.Parse(body);
+        Assert.AreEqual(ConnectionAddress, json.RootElement.GetProperty("connectionAddress").GetString());
+
         var addressHeaders = json.RootElement.GetProperty("addressHeaders").EnumerateObject().ToList();
         CollectionAssert.AreEquivalent(
             new[] { "CLIENT-IP", "X-Original-For", "X-Forwarded-For" },

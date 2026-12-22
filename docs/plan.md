@@ -294,14 +294,14 @@ Application Insights, turned on for the Static Web App. The functions write with
 | 32 | An hour that has started shows its own words. A name of 51 characters cannot be typed | 6.2.2, 6.8 | The archer is told to try again when that cannot work |
 | 33 | A caller that stops ends the read of a day, unless another caller is waiting for that day | 6.7 | Reads that nobody wants, or a waiting archer's read cut off |
 | 34 | A booking carries on to its end and is logged when the caller stops | 6.8 | An hour booked on Picktime with no line in the log |
-| 35 | The temporary function for check B returns the values of only the three headers that can hold the visitor's address, and only the names of the others, as JSON with `nosniff` and `no-store`, and logs nothing | 6.7 | Azure's access tokens shown to anyone, a page on the site's own address that runs a script, or a visitor's address in the log |
+| 35 | The temporary function for check B returns the connection's address, the values of only `CLIENT-IP`, `X-Original-For` and `X-Forwarded-For`, and only the names of the other headers, as JSON with `nosniff` and `no-store`, and logs nothing | 6.7 | Azure's access tokens shown to anyone, a page on the site's own address that runs a script, or a visitor's address in the log |
 
 After the first deployment, by hand:
 
 | # | Check | Spec |
 | --- | --- | --- |
 | A | The first visit after 30 minutes without use, timed 5 times, and a normal visit, timed 5 times | 6.7 |
-| B | Which request header holds the visitor's address, and that a visitor cannot forge it. A temporary function at `/api/headers` (test 35) shows them. It is removed after the check | 6.7 |
+| B | Which request header, or the connection, holds the visitor's address, and that a visitor cannot forge it. A temporary function at `/api/headers` (test 35) shows both. It is removed after the check | 6.7 |
 | C | The free hours match Picktime's own page, for 8 half-targets on 8 days | 9 |
 | D | One real booking by the owner, its email, and its line in the log. The owner then cancels it from the email | 9 |
 | E | The owner and their friend each book from their own phone, one of them in iPhone Safari | 6.7, 9 |
