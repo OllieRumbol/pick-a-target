@@ -1,0 +1,8 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "Picktime__BaseUrl": "http://localhost:7072/",
+    "Picktime__ScanToken": "fake-scan-token-for-local-runs"
+  }
+}
