@@ -45,7 +45,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - Carried to T5: the telemetry setup in plan 3.2 is not copied yet, only sampling off in `host.json`. ASP.NET Core integration is not proven in the Static Web App's own Functions. The fallback is the built-in `HttpRequestData` model.
     - Evidence: pull request #2.
 
-- [ ] **T3: Make a bare page and a fake Picktime**
+- [x] **T3: Make a bare page and a fake Picktime**
   - Refs: plan 1.1, 2, 3.1, 7.1
   - Depends on: T2
   - Done when:
@@ -55,13 +55,11 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - One command starts the page, the API and the fake Picktime on a new clone, with the example settings file. The README gives it.
   - Verify: `npm run check` and `npm run build` in `src/web`
   - Notes:
-    - The bare page does not follow the design. Phase 3 replaces it.
-    - Internal changes: the React Compiler is on, as the React rules and the portfolio do. `concurrently` runs the three parts, because it stops them together, the API's .NET worker too. Plan 3.1 now lists `scripts/`. TypeScript stays on 6.0, because typescript-eslint supports only below 6.1.
-    - Outside `Done when`: `npm start` copies `local.settings.example.json` when there is no `local.settings.json`, and never replaces one. `npm run start:slow` makes the fake as slow as Picktime (750 ms a read, 6.5 s a booking).
-    - For T10 and test 27: the ports are 5173 (page), 7071 (API) and 7072 (fake). The fake keeps its bookings until it stops, refuses any token but the example's, and leaves out started hours and one hour in four. MSW 3 names its option `onUnhandledFrame`. Prettier takes the root `.editorconfig`, so TypeScript has 4 spaces.
+    - The bare page does not follow the design. Phase 3 replaces it. Its status line has `role="status"`, and each day takes its name from its heading (design review). Evidence: pull request #3.
+    - For T10 and test 27: the ports are 5173 (page), 7071 (API) and 7072 (fake). The fake keeps its bookings until it stops, refuses any token but the example's, and leaves out started hours and one hour in four. `npm run start:slow` makes it as slow as Picktime.
+    - `npm start` copies `local.settings.example.json` when there is no `local.settings.json`, and never replaces one. `concurrently` stops the three parts together.
+    - TypeScript stays on 6.0, because typescript-eslint supports only below 6.1. MSW 3 names its option `onUnhandledFrame`. Prettier takes the root `.editorconfig`, so TypeScript has 4 spaces.
     - Carried to T4: CI runs `npm ci`, `npm run check` and `npm run build` in `src/web`, with Node from `src/web/.nvmrc`. Carried to T10: the portfolio's Playwright and axe setup.
-    - Wording: "Loading this week’s bookings…", "Picktime isn’t answering" and "Wed 23 didn’t load" are from the design. "no free hours" is new, and only on the bare page.
-    - Differences: plan 1.1, 2, 6, 7.1 and the design: none. Plan 3.1: `scripts/` added, an internal change. No owner answer is needed.
 
 - [ ] **T4: Test every pull request, and deploy `main`**
   - Refs: plan 6 (Page headers, Search engines, Repository, Dependencies), 8.2; spec 6.7 (Access)
