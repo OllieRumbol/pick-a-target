@@ -54,9 +54,9 @@ describe("BookingPage", () => {
 
         render(<BookingPage />);
 
-        expect(
-            screen.getByText("Loading this week’s bookings…"),
-        ).toBeInTheDocument();
+        expect(screen.getByRole("status")).toHaveTextContent(
+            "Loading this week’s bookings…",
+        );
         const tuesday = await screen.findByRole("region", { name: "Tue 22" });
         expect(
             within(tuesday).getByText("1a: 07:00, 08:00, 17:00"),
@@ -66,6 +66,7 @@ describe("BookingPage", () => {
         ).toBeInTheDocument();
         expect(within(tuesday).getByText("4b: 22:00")).toBeInTheDocument();
         expect(screen.getAllByRole("region")).toHaveLength(8);
+        expect(screen.getByRole("status")).toBeEmptyDOMElement();
         expect(
             screen.queryByText("Loading this week’s bookings…"),
         ).not.toBeInTheDocument();
@@ -105,6 +106,9 @@ describe("BookingPage", () => {
         expect(
             await screen.findByText("Picktime isn’t answering"),
         ).toBeInTheDocument();
+        expect(screen.getByRole("status")).toHaveTextContent(
+            "Picktime isn’t answering",
+        );
         expect(screen.queryByRole("region")).not.toBeInTheDocument();
     });
 
@@ -116,6 +120,9 @@ describe("BookingPage", () => {
         expect(
             await screen.findByText("Picktime isn’t answering"),
         ).toBeInTheDocument();
+        expect(screen.getByRole("status")).toHaveTextContent(
+            "Picktime isn’t answering",
+        );
     });
 
     it("says Picktime is not answering when the API cannot be reached", async () => {
@@ -126,5 +133,8 @@ describe("BookingPage", () => {
         expect(
             await screen.findByText("Picktime isn’t answering"),
         ).toBeInTheDocument();
+        expect(screen.getByRole("status")).toHaveTextContent(
+            "Picktime isn’t answering",
+        );
     });
 });

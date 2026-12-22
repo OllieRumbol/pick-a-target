@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { fetchWeek, halfTargetNames, type Week } from "@/services/weekApi";
+import {
+    fetchWeek,
+    halfTargetNames,
+    type Day,
+    type Week,
+} from "@/services/weekApi";
 import { dayLabel, hoursText } from "./weekText";
 
 type WeekState =
@@ -27,29 +32,40 @@ export function BookingPage() {
         return () => controller.abort();
     }, []);
 
+    // Plan section 3.3: the status is 200 even when no day loaded.
+    const week =
+        state.kind === "loaded" && state.week.days.some((day) => day.loaded)
+            ? state.week
+            : null;
+
     return (
         <main>
             <h1>Pick a Target</h1>
-            <WeekText state={state} />
+            {/* Always on the page, so a screen reader says when the text changes. */}
+            <p role="status">{statusText(state, week)}</p>
+            {week?.days.map((day) => (
+                <DayText key={day.date} day={day} />
+            ))}
         </main>
     );
 }
 
-function WeekText({ state }: { state: WeekState }) {
+function statusText(state: WeekState, week: Week | null): string {
     if (state.kind === "loading") {
-        return <p>Loading this week’s bookings…</p>;
+        return "Loading this week’s bookings…";
     }
-
-    // Plan section 3.3: the status is 200 even when no day loaded.
-    const noDayLoaded =
-        state.kind === "failed" || state.week.days.every((day) => !day.loaded);
-    if (noDayLoaded) {
-        return <p>Picktime isn’t answering</p>;
+    if (week === null) {
+        return "Picktime isn’t answering";
     }
+    return "";
+}
 
-    return state.week.days.map((day) => (
-        <section key={day.date} aria-label={dayLabel(day.date)}>
-            <h2>{dayLabel(day.date)}</h2>
+function DayText({ day }: { day: Day }) {
+    const headingId = `day-${day.date}`;
+
+    return (
+        <section aria-labelledby={headingId}>
+            <h2 id={headingId}>{dayLabel(day.date)}</h2>
             {day.loaded ? (
                 <ul>
                     {halfTargetNames.map((name) => (
@@ -62,5 +78,5 @@ function WeekText({ state }: { state: WeekState }) {
                 <p>{dayLabel(day.date)} didn’t load</p>
             )}
         </section>
-    ));
+    );
 }
