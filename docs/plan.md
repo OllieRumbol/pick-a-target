@@ -76,7 +76,8 @@ src/web/                          The page (Vite, React, TypeScript)
   scripts/                        Helpers for the local run, such as copying the example settings
   public/staticwebapp.config.json Azure's runtime version and response headers
 
-src/PickATarget.Functions/        The API host: two HTTP functions and the error middleware
+src/PickATarget.Functions/        The API host: two HTTP functions, the header and error middleware,
+                                  and the log setup. Until check B, also the temporary headers function
 src/PickATarget.Services/         Picktime client, week reader, booking service, fair-use limit, London clock
 
 tests/PickATarget.Services.Tests/
