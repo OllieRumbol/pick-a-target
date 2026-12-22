@@ -238,6 +238,7 @@ Application Insights, turned on for the Static Web App. The functions write with
 | Page headers | A content security policy that allows only the site itself, `X-Content-Type-Options`, `Referrer-Policy`, and no framing. |
 | Search engines | `X-Robots-Tag: noindex, nofollow` on the page. The API sends the same header itself, because Azure's global headers do not reach API answers. |
 | Caching | `Cache-Control: no-store` on both API answers. |
+| Content type | `X-Content-Type-Options: nosniff` on every API answer, as on the page, so that a browser never reads an answer as a page. |
 | Repository | Public, as PicktimeAutomation is. That project already shows how Picktime's calls work. The README does not give the address of the live site. The deploy log prints it, so the deploy job uses the secret that holds it, and GitHub hides it in the log. GitHub does not promise to hide every value, so the first deploy's log is read, and deleted if it shows the address. `main` and the release branch are protected: changes only through a pull request, the tests must pass, and no force pushes. No one can bypass this. GitHub Free allows it only for a public repository. |
 | Dependencies | `dependabot.yml` for `npm`, `nuget` and `github-actions`, set up as in the owner's GitHub rules. CI fails on a known high vulnerability. Until the full app is on `main`, only alerts are on: `dependabot.yml` and security updates start with the full app, so that they do not update the bare version. |
 

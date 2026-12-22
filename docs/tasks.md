@@ -93,6 +93,17 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - The temporary function for check B is online, and test 35 passes.
   - Verify: the owner runs `az login`. Then `az staticwebapp show` gives the Free plan, and `curl -s -D - -o /dev/null` on the page and on `/api/week` shows the headers. The owner checks the budget, both daily caps and the log line in the portal
   - Notes: `/review-plan` ran again on 2026-12-22, because the plan had changed. The owner chose to hide the address in the log, and accepted plan 9 risk 10 until T17.
+    - One worker middleware sets `X-Robots-Tag`, `Cache-Control` and `nosniff` on every API answer, errors included. It runs before the error middleware, so that the error answer has them too. T6 removes `/api/headers`, `HeadersFunction` and its test.
+    - The deploy job fails, and does not deploy, when the token is set and `SITE_HOST_NAME` is not. So the address can never be printed without the mask.
+    - The log setup runs only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set. Locally, the host prints the worker's logs.
+    - Checkpoint, 2026-12-22: the code is committed and its tests pass. The owner is making the Azure resources (Part 1 of 6: the resource group). Next: the budget, the Static Web App, Application Insights, the setting, the secrets, then the reviews.
+    - Differences:
+
+      | Source | Old | New | Owner's answer |
+      | --- | --- | --- | --- |
+      | Plan 6 | `nosniff` only on `/api/headers` (test 35) | `nosniff` on every API answer | Keep it everywhere, 2026-12-22 |
+      | Spec | None | | |
+      | Design and wording | None. The page does not change. | | |
 
 - [ ] **T6: Measure the bare version, and decide**
   - Refs: spec 6.7 (Speed, Fair use); plan 7.2 (checks A, B and F), 9 (risks 1 and 3)
