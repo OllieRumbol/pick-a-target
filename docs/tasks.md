@@ -70,7 +70,21 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - `staticwebapp.config.json` sets the .NET version and the response headers in plan 6.
     - `checks` must pass before a merge into `main`. A second ruleset gives `release/` branches the same protection, but lets a finished one be deleted.
   - Verify: `gh run list --limit 1` shows that `checks` passed on the pull request
-  - Notes: The deploy job skips itself until T5 adds the deployment token.
+  - Notes:
+    - The deploy job skips itself until T5 adds the deployment token. A step reads the secret from a job-level value, because GitHub does not allow a secret in `if:`.
+    - Work outside the `Done when` list: `PicktimeClient` no longer starts a read that gets its slot after the caller stopped. CI builds in Release, where the cancel test failed 19 times in 20. The owner chose to fold the fix into T4 on 2026-12-22.
+    - `Azure/static-web-apps-deploy` has a `v1` tag on a 2021 commit and a `v1` branch on a 2024 commit. The pin is the branch's commit. The action runs Microsoft's `staticappsclient:stable` image, so the pin does not fix the deploy code.
+    - CI uses the .NET 10 SDK. The owner's PC has the .NET 11 SDK, and both build for .NET 10.
+    - Carried to T5: the API's own `X-Robots-Tag` and `Cache-Control`. Carried to T10: add `e2e` to the deploy job's `needs`, and copy `local.settings.example.json` before CI starts the API host.
+    - Differences:
+
+      | Source | Old | New | Owner's answer |
+      | --- | --- | --- | --- |
+      | spec 6.7 | None | None | No difference |
+      | plan 6 | None | None | No difference |
+      | plan 8.2 | `deploy` runs after `checks` and `e2e` pass | Until T10 adds `e2e`, `deploy` waits for `checks` only. The bare version in T5 goes online without browser tests | Accepted until T10 (2026-12-22) |
+      | plan 2 | CI copies `local.settings.example.json` | CI does not copy it yet, because no CI step starts the API host until T10 | Internal: nothing that runs changes |
+      | Design and wording | None. The page does not change | None | No difference |
 
 - [ ] **T5: Create the Azure resources and deploy the bare version**
   - Refs: plan 2, 3.2, 5, 6, 7.2 (check B), 8.1, 8.2; spec 6.7 (Cost, Access, Fault finding)
