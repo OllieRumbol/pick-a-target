@@ -61,7 +61,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - TypeScript stays on 6.0, because typescript-eslint supports only below 6.1. MSW 3 names its option `onUnhandledFrame`. Prettier takes the root `.editorconfig`, so TypeScript has 4 spaces.
     - Carried to T4: CI runs `npm ci`, `npm run check` and `npm run build` in `src/web`, with Node from `src/web/.nvmrc`. Carried to T10: the portfolio's Playwright and axe setup.
 
-- [ ] **T4: Test every pull request, and deploy `main`**
+- [x] **T4: Test every pull request, and deploy `main`**
   - Refs: plan 6 (Page headers, Search engines, Repository, Dependencies), 8.2; spec 6.7 (Access)
   - Depends on: T3
   - Done when:
@@ -70,7 +70,12 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - `staticwebapp.config.json` sets the .NET version and the response headers in plan 6.
     - `checks` must pass before a merge into `main`. A second ruleset gives `release/` branches the same protection, but lets a finished one be deleted.
   - Verify: `gh run list --limit 1` shows that `checks` passed on the pull request
-  - Notes: The deploy job skips itself until T5 adds the deployment token.
+  - Notes:
+    - Plan 8.2: until T10 adds `e2e`, `deploy` waits for `checks` only. The owner accepted this until T10 (2026-12-22).
+    - `deploy` skips itself until T5 adds `AZURE_STATIC_WEB_APPS_API_TOKEN`. Only its token check step and the deploy step get the token.
+    - The rulesets "Protect main" and "Protect release branches" require `checks` from GitHub Actions. Keep the job name.
+    - Carried to T5: the API's own `X-Robots-Tag` and `Cache-Control`. Carried to T10: add `e2e` to `deploy`'s `needs`, and copy `local.settings.example.json` before CI starts the API host.
+    - Evidence: pull request #5
 
 - [ ] **T5: Create the Azure resources and deploy the bare version**
   - Refs: plan 2, 3.2, 5, 6, 7.2 (check B), 8.1, 8.2; spec 6.7 (Cost, Access, Fault finding)
