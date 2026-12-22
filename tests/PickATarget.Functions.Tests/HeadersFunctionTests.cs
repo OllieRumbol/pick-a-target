@@ -23,6 +23,7 @@ public sealed class HeadersFunctionTests
         httpContext.Request.Headers["Referer"] = "<script>alert(1)</script>";
         httpContext.Request.QueryString = new QueryString("?echo=query-value");
         httpContext.Request.Headers.Cookie = "session=cookie-value";
+        // HeadersFunction takes no logger, so the only logger in the pipeline is the error middleware's.
         var logger = new FakeLogger<ExceptionHandlingMiddleware>();
 
         await RunThroughTheMiddlewareAsync(httpContext, logger);

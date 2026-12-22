@@ -153,6 +153,8 @@ public sealed class WeekReaderTests
         var record = WeekReaderLines(provider).Single();
         Assert.AreEqual(LogLevel.Information, record.Level);
         Assert.AreEqual("8", record.GetStructuredStateValue("DaysRead"));
+        Assert.AreEqual("0", record.GetStructuredStateValue("DaysNotLoaded"));
+        Assert.IsNotNull(record.GetStructuredStateValue("ElapsedMs"));
     }
 
     // Plan section 3.5: at most 16 reads at a time, so that Picktime does not get all 64 at once.
