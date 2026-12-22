@@ -1,0 +1,161 @@
+# Checks every pull request and every push to main, and deploys main (plan section 8.2).
+name: CI
+
+on:
+  # No branch or path filter. The rulesets require `checks`, and a required check that never runs
+  # would stop a pull request from merging.
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels that pull request's older run. A run on a push is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The rulesets require the job by name, so the name stays stable.
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          # No later step needs the token, so it is not left in .git/config.
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: src/web/.nvmrc
+          cache: npm
+          cache-dependency-path: src/web/package-lock.json
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # The page.
+
+      - name: Install packages
+        working-directory: src/web
+        run: npm ci
+
+      # A high or critical vulnerability fails the run (plan section 6).
+      - name: Audit packages
+        working-directory: src/web
+        run: npm audit --audit-level=high
+
+      - name: Type check
+        working-directory: src/web
+        run: npm run typecheck
+
+      - name: Lint
+        working-directory: src/web
+        run: npm run lint
+
+      - name: Format check
+        working-directory: src/web
+        run: npm run format:check
+
+      - name: Page tests
+        working-directory: src/web
+        run: npm test
+
+      - name: Build the page
+        working-directory: src/web
+        run: npm run build
+
+      # Azure reads its runtime and headers from this file, at the root of the page.
+      - name: Check that the build has Azure's settings
+        run: test -f src/web/dist/staticwebapp.config.json
+
+      # The API.
+
+      # Directory.Build.props turns a known high vulnerability into an error here (plan section 6).
+      - name: Restore and audit packages
+        run: dotnet restore PickATarget.slnx
+
+      - name: Format check
+        run: dotnet format PickATarget.slnx --verify-no-changes --no-restore
+
+      - name: Build the API
+        run: dotnet build PickATarget.slnx --configuration Release --no-restore
+
+      - name: API tests
+        run: dotnet test PickATarget.slnx --configuration Release --no-build
+
+      - name: Publish the API
+        run: >-
+          dotnet publish src/PickATarget.Functions/PickATarget.Functions.csproj
+          --configuration Release --no-build --output api-build
+
+      # The deploy job sends these builds, so Azure gets the files that were tested.
+      - name: Upload the page
+        uses: actions/upload-artifact@v7
+        with:
+          name: page
+          path: src/web/dist
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload the API
+        uses: actions/upload-artifact@v7
+        with:
+          name: api
+          path: api-build
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: deploy
+    needs: checks
+    # A pull request never deploys.
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Two deployments never run at once, and a running one is not cancelled.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      # A secret cannot be read in `if:`, so the steps read it from here.
+      DEPLOYMENT_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+    steps:
+      # T5 adds the token. Until then, the job ends here without deploying.
+      - name: Skip without a deployment token
+        if: ${{ env.DEPLOYMENT_TOKEN == '' }}
+        run: echo "::notice::The deployment token is not set, so nothing was deployed."
+
+      - name: Download the page
+        if: ${{ env.DEPLOYMENT_TOKEN != '' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: page
+          path: page
+
+      - name: Download the API
+        if: ${{ env.DEPLOYMENT_TOKEN != '' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: api
+          path: api
+
+      # The builds are sent as they are. Azure does not build them again.
+      - name: Deploy to Azure Static Web Apps
+        if: ${{ env.DEPLOYMENT_TOKEN != '' }}
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ env.DEPLOYMENT_TOKEN }}
+          action: upload
+          app_location: page
+          output_location: ""
+          api_location: api
+          skip_app_build: true
+          skip_api_build: true

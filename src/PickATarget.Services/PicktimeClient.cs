@@ -69,6 +69,10 @@ public sealed class PicktimeClient : IDisposable
         await _readSlots.WaitAsync(ct);
         try
         {
+            // When the caller stops, the running reads give back their slots, and a waiting read can get
+            // one before its own wait sees the stop. That read must not start.
+            ct.ThrowIfCancellationRequested();
+
             var body = await GetSlotsBodyAsync(halfTarget, date, ct);
 
             return ParseFreeHours(body, halfTarget, date);
