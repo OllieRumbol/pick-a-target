@@ -223,7 +223,14 @@ public sealed class WeekReaderTests
         using var caller = new CancellationTokenSource();
 
         var reading = reader.ReadWeekAsync(caller.Token);
-        Assert.IsTrue(await readsStarted.WaitAsync(TimeSpan.FromSeconds(10)));
+
+        // Stop only when all 16 reads have reached Picktime. The reads reach it one by one,
+        // so a stop after the first read could come before the others were sent.
+        for (var read = 1; read <= PicktimeClient.MaxReadsAtOnce; read++)
+        {
+            Assert.IsTrue(await readsStarted.WaitAsync(TimeSpan.FromSeconds(10)), $"Read {read} of 16 started.");
+        }
+
         await caller.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(() => reading);
