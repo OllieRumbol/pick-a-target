@@ -1,0 +1,38 @@
+import { defineConfig } from "eslint/config";
+import js from "@eslint/js";
+import tseslint from "typescript-eslint";
+import reactHooks from "eslint-plugin-react-hooks";
+import globals from "globals";
+
+export default defineConfig(
+    {
+        ignores: ["dist", "coverage", "playwright-report", "test-results"],
+    },
+    js.configs.recommended,
+    tseslint.configs.recommendedTypeChecked,
+    {
+        languageOptions: {
+            parserOptions: {
+                // Type-aware rules need the tsconfig that covers each file.
+                project: ["./tsconfig.json", "./tsconfig.node.json"],
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+    },
+    {
+        files: ["src/**/*.{ts,tsx}"],
+        // Includes the React Compiler rules, so a component the compiler skips is reported.
+        extends: [reactHooks.configs.flat.recommended],
+        languageOptions: { globals: globals.browser },
+    },
+    {
+        files: ["vite.config.ts", "e2e/**/*.ts", "scripts/**/*.ts"],
+        languageOptions: { globals: globals.node },
+    },
+    {
+        // JavaScript files, such as this one, are in no tsconfig.
+        files: ["**/*.{js,mjs,cjs}"],
+        extends: [tseslint.configs.disableTypeChecked],
+        languageOptions: { globals: globals.node },
+    },
+);

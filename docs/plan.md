@@ -73,6 +73,7 @@ src/web/                          The page (Vite, React, TypeScript)
   src/services/                   Calls to /api, and the saved details
   src/styles/                     The design's colours and sizes, as CSS variables
   e2e/                            Browser tests, and the fake Picktime
+  scripts/                        Helpers for the local run, such as copying the example settings
   public/staticwebapp.config.json Azure's runtime version and response headers
 
 src/PickATarget.Functions/        The API host: two HTTP functions and the error middleware
