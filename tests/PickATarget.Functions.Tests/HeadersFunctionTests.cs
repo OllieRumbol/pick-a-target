@@ -6,8 +6,9 @@ using PickATarget.Functions.Middleware;
 namespace PickATarget.Functions.Tests;
 
 /// <summary>
-/// Test 35 in plan section 7.2: the temporary function for check B returns only the request's headers,
-/// as JSON with nosniff and no-store, and logs nothing.
+/// Test 35 in plan section 7.2: the temporary function for check B returns the values of only the three headers
+/// that can hold the visitor's address, and only the names of the others, as JSON with nosniff and no-store,
+/// and logs nothing.
 /// </summary>
 [TestClass]
 public sealed class HeadersFunctionTests
@@ -16,13 +17,17 @@ public sealed class HeadersFunctionTests
     private const string VisitorAddress = "203.0.113.7";
 
     [TestMethod]
-    public async Task Run_ThroughTheMiddleware_ReturnsOnlyTheRequestHeadersAsJsonWithNosniffAndNoStore()
+    public async Task Run_ThroughTheMiddleware_ReturnsOnlyTheAddressValuesAndTheOtherNames()
     {
         var httpContext = TestHttp.CreateContext();
+        // Lower case, because header names match in any case.
+        httpContext.Request.Headers["client-ip"] = VisitorAddress;
+        httpContext.Request.Headers["X-Original-For"] = VisitorAddress;
         httpContext.Request.Headers["X-Forwarded-For"] = VisitorAddress;
-        httpContext.Request.Headers["Referer"] = "<script>alert(1)</script>";
-        httpContext.Request.QueryString = new QueryString("?echo=query-value");
-        httpContext.Request.Headers.Cookie = "session=cookie-value";
+        httpContext.Request.Headers.Authorization = "Bearer secret-value";
+        httpContext.Request.Headers["X-MS-AUTH-TOKEN"] = "Bearer secret-value";
+        httpContext.Request.Headers.Cookie = "session=secret-value";
+        httpContext.Request.QueryString = new QueryString("?echo=secret-value");
         // HeadersFunction takes no logger, so the only logger in the pipeline is the error middleware's.
         var logger = new FakeLogger<ExceptionHandlingMiddleware>();
 
@@ -34,10 +39,15 @@ public sealed class HeadersFunctionTests
 
         var body = TestHttp.ReadBody(httpContext);
         using var json = JsonDocument.Parse(body);
-        var echoed = json.RootElement.EnumerateObject().ToDictionary(property => property.Name, property => property.Value.GetString());
-        var expected = httpContext.Request.Headers.ToDictionary(header => header.Key, header => (string?)header.Value.ToString());
-        CollectionAssert.AreEquivalent(expected.ToList(), echoed.ToList());
-        Assert.DoesNotContain("query-value", body);
+        var addressHeaders = json.RootElement.GetProperty("addressHeaders").EnumerateObject().ToList();
+        CollectionAssert.AreEquivalent(
+            new[] { "CLIENT-IP", "X-Original-For", "X-Forwarded-For" },
+            addressHeaders.Select(header => header.Name).ToList());
+        Assert.IsTrue(addressHeaders.All(header => header.Value.GetString() == VisitorAddress));
+
+        var otherHeaderNames = json.RootElement.GetProperty("otherHeaderNames").EnumerateArray().Select(name => name.GetString()).ToList();
+        CollectionAssert.AreEquivalent(new[] { "Authorization", "Cookie", "X-MS-AUTH-TOKEN" }, otherHeaderNames);
+        Assert.DoesNotContain("secret-value", body);
 
         Assert.AreEqual(0, logger.Collector.Count);
     }

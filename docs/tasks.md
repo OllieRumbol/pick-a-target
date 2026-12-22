@@ -96,14 +96,15 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - One worker middleware sets `X-Robots-Tag`, `Cache-Control` and `nosniff` on every API answer, errors included. It runs before the error middleware, so that the error answer has them too. T6 removes `/api/headers`, `HeadersFunction` and its test.
     - The deploy job fails, and does not deploy, when the token is set and `SITE_HOST_NAME` is not. So the address can never be printed without the mask.
     - The log setup runs only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set. Locally, the host prints the worker's logs. If Azure adds another setting name, such as `APPINSIGHTS_INSTRUMENTATIONKEY`, the owner replaces it with `APPLICATIONINSIGHTS_CONNECTION_STRING`, copied from the Application Insights resource, and plan 2 records it.
-    - `/api/headers` echoes every request header, as test 35 allows. When the owner reads it online for check B, they also look for headers that Azure adds and that should not be public, and T6 removes it.
-    - Checkpoint, 2026-12-22: the code is committed and its tests pass. The owner has made the resource group, the budget and the Static Web App (Free, source Other, East US 2), set `Picktime__BaseUrl`, and added both GitHub secrets. The portal offers Application Insights only for an app with at least one function, so it is turned on after the first deploy, with both daily caps. Next: the reviews, the pull request, the merge, then the checks after the deploy.
+    - The first deploy showed that Azure adds its own access tokens to each request, in `Authorization` and `X-MS-AUTH-TOKEN`. So `/api/headers` returns values only for `CLIENT-IP`, `X-Original-For` and `X-Forwarded-For`, and only the names of the other headers. The first call online had `CLIENT-IP` and `X-Original-For`, and no `X-Forwarded-For`.
+    - Checkpoint, 2026-12-22: pull request #6 is merged and the first deploy worked. Its log hides the site's address. The page and `/api/week` are online with the headers of plan 6. The portal offers Application Insights only for an app with at least one function, so it comes after the first deploy. Next: deploy the limited `/api/headers` and check it online, then Application Insights, its setting name and workspace, both daily caps, the log line, and the free hours against Picktime.
     - Differences:
 
       | Source | Old | New | Owner's answer |
       | --- | --- | --- | --- |
       | Plan 6 | `nosniff` only on `/api/headers` (test 35) | `nosniff` on every API answer | Keep it everywhere, 2026-12-22 |
       | Plan 8.1 | Everything in West Europe | The Static Web App in East US 2, because West Europe did not accept new customers | East US 2, 2026-12-22 |
+      | Plan 7.2, test 35 | `/api/headers` returns every request header | Values of only the three address headers, and only the names of the others | Yes, limit it, 2026-12-22 |
       | Spec | None from T5. The approved plan review fixes in commit 854901d changed spec 4, plan 6 (Input checks) and plan 7.2 (tests 33 and 34). | | |
       | Design and wording | None. The page does not change. | | |
 
