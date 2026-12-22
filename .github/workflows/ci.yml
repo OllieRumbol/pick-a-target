@@ -134,18 +134,26 @@ jobs:
       group: deploy
       cancel-in-progress: false
     steps:
-      # A secret cannot be read in `if:`. So this step alone reads it, and tells the other steps
-      # whether it is set. T5 adds the token. Until then, the job ends here without deploying.
+      # A secret cannot be read in `if:`. So this step alone reads the token, and tells the other steps
+      # whether it is set. Until the token is set, the job ends here without deploying.
+      # The deploy log prints the site's address. GitHub hides the host name secret wherever it shows in
+      # this job's log (plan section 6), so the job does not deploy without it.
       - name: Check for the deployment token
         id: token
         env:
           DEPLOYMENT_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          SITE_HOST_NAME: ${{ secrets.SITE_HOST_NAME }}
         run: |
-          if [ -n "$DEPLOYMENT_TOKEN" ]; then
-            echo "set=true" >> "$GITHUB_OUTPUT"
-          else
+          if [ -z "$DEPLOYMENT_TOKEN" ]; then
             echo "::notice::The deployment token is not set, so nothing was deployed."
+            exit 0
           fi
+          if [ -z "$SITE_HOST_NAME" ]; then
+            echo "::error::SITE_HOST_NAME is not set, so the log could show the site's address. Nothing was deployed."
+            exit 1
+          fi
+          echo "::add-mask::$SITE_HOST_NAME"
+          echo "set=true" >> "$GITHUB_OUTPUT"
 
       # The deploy action reads the repository's details from its checkout.
       # It comes before the downloads, because a checkout empties the folder.
