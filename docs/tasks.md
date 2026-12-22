@@ -2,7 +2,7 @@
 
 > **What this document is for:** It answers *what do we do next?* It splits the approved design into small, verifiable steps and tracks progress against them.
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 "Test 5" means row 5 of the test table in plan 7.2. "Check A" means row A of the hand checks below it.
 
@@ -78,19 +78,34 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - Evidence: pull request #5
 
 - [ ] **T5: Create the Azure resources and deploy the bare version**
-  - Refs: plan 2, 3.2, 5, 6, 7.2 (check B), 8.1, 8.2; spec 6.7 (Cost, Access, Fault finding)
+  - Refs: plan 2, 3.2, 5, 6, 7.2 (test 35, check B), 8.1, 8.2, 9 (risk 10); spec 6.7 (Cost, Access, Fault finding)
   - Depends on: T4
   - Done when:
     - The owner has made the resource group, the £1 budget, the Static Web App (Free) and Application Insights in the portal, one part at a time. The deployment source is **Other**.
-    - The owner has set `Picktime__BaseUrl` in Azure, and copied the deployment token to the GitHub secret in plan 2.
+    - Application Insights is turned on from the Static Web App's page. Plan 8.1 records where its workspace is.
+    - The owner has set `Picktime__BaseUrl` in Azure, and added both GitHub secrets in plan 2 before the merge.
     - The daily cap of 0.05 GB is on both Application Insights and its workspace.
     - The bare page is online, and shows the same free hours as Picktime for one day.
-    - The page and the API both send `X-Robots-Tag: noindex, nofollow`.
+    - The page and the API both send `X-Robots-Tag: noindex, nofollow`. Both API answers send `Cache-Control: no-store`.
+    - The first deploy's log hides the site's address (plan 6).
     - Plan 2 names the setting that Azure added for Application Insights.
-    - A log line for a week read, with its fields in plan 5, shows in Application Insights.
-    - A temporary function is online. It returns only the caller's own headers, for check B.
-  - Verify: `az staticwebapp show` gives the Free plan, and `curl -s -D - -o /dev/null` on the page and on `/api/week` shows the headers
-  - Notes: Before the first deployment, run `/review-plan` again if the spec or plan has changed. The deployment log is public: check whether it shows the site's address, and tell the owner.
+    - The worker sends its logs as plan 3.2 says. A log line for a week read shows in Application Insights, with each field in plan 5 as its own value. The HTTP client logs only warnings (plan 5).
+    - The temporary function for check B is online, and test 35 passes.
+  - Verify: the owner runs `az login`. Then `az staticwebapp show` gives the Free plan, and `curl -s -D - -o /dev/null` on the page and on `/api/week` shows the headers. The owner checks the budget, both daily caps and the log line in the portal
+  - Notes: `/review-plan` ran again on 2026-12-22, because the plan had changed. The owner chose to hide the address in the log, and accepted plan 9 risk 10 until T17.
+    - One worker middleware sets `X-Robots-Tag`, `Cache-Control` and `nosniff` on every API answer, errors included. It runs before the error middleware, so that the error answer has them too. T6 removes `/api/headers`, `HeadersFunction` and its test.
+    - The deploy job fails, and does not deploy, when the token is set and `SITE_HOST_NAME` is not. So the address can never be printed without the mask.
+    - The log setup runs only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set. Locally, the host prints the worker's logs. If Azure adds another setting name, such as `APPINSIGHTS_INSTRUMENTATIONKEY`, the owner replaces it with `APPLICATIONINSIGHTS_CONNECTION_STRING`, copied from the Application Insights resource, and plan 2 records it.
+    - `/api/headers` echoes every request header, as test 35 allows. When the owner reads it online for check B, they also look for headers that Azure adds and that should not be public, and T6 removes it.
+    - Checkpoint, 2026-12-22: the code is committed and its tests pass. The owner has made the resource group, the budget and the Static Web App (Free, source Other, East US 2), set `Picktime__BaseUrl`, and added both GitHub secrets. The portal offers Application Insights only for an app with at least one function, so it is turned on after the first deploy, with both daily caps. Next: the reviews, the pull request, the merge, then the checks after the deploy.
+    - Differences:
+
+      | Source | Old | New | Owner's answer |
+      | --- | --- | --- | --- |
+      | Plan 6 | `nosniff` only on `/api/headers` (test 35) | `nosniff` on every API answer | Keep it everywhere, 2026-12-22 |
+      | Plan 8.1 | Everything in West Europe | The Static Web App in East US 2, because West Europe did not accept new customers | East US 2, 2026-12-22 |
+      | Spec | None from T5. The approved plan review fixes in commit 854901d changed spec 4, plan 6 (Input checks) and plan 7.2 (tests 33 and 34). | | |
+      | Design and wording | None. The page does not change. | | |
 
 - [ ] **T6: Measure the bare version, and decide**
   - Refs: spec 6.7 (Speed, Fair use); plan 7.2 (checks A, B and F), 9 (risks 1 and 3)
@@ -119,7 +134,7 @@ Base branch: `release/booking-page`
     - The branch `release/booking-page` exists on GitHub, made from `main`.
     - Archers in the same 45 seconds share one set of reads. A failed day is not kept.
     - `fresh` always starts a new read, and has its limit.
-    - Tests 7, 8 and 8a pass.
+    - Tests 7, 8, 8a and 33 pass.
   - Verify: `dotnet test`
   - Notes:
 
@@ -132,7 +147,7 @@ Base branch: `release/booking-page`
     - The app does not start without a token.
     - Each booking writes one log line with the fields in plan 5, and no personal details.
     - The README holds the saved query for failed bookings, and how to replace the token.
-    - Tests 2, 3, 4, 10, 11, 12 and 13 pass.
+    - Tests 2, 3, 4, 10, 11, 12, 13 and 34 pass.
   - Verify: `dotnet test`
   - Notes: Tests and local runs use the fake Picktime only.
 

@@ -113,7 +113,7 @@ public sealed partial class WeekReader
 
         if (daysNotLoaded == 0)
         {
-            LogWeekLoaded(days.Count, elapsedMilliseconds);
+            LogWeekLoaded(days.Count, daysNotLoaded, elapsedMilliseconds);
 
             return;
         }
@@ -121,8 +121,9 @@ public sealed partial class WeekReader
         LogWeekNotFullyLoaded(days.Count, daysNotLoaded, firstReason, elapsedMilliseconds);
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Read the week from Picktime. DaysRead={DaysRead} DaysNotLoaded=0 ElapsedMs={ElapsedMs}")]
-    private partial void LogWeekLoaded(int daysRead, long elapsedMs);
+    // DaysNotLoaded is a placeholder even when it is 0, so that a log query can read it from every week line.
+    [LoggerMessage(Level = LogLevel.Information, Message = "Read the week from Picktime. DaysRead={DaysRead} DaysNotLoaded={DaysNotLoaded} ElapsedMs={ElapsedMs}")]
+    private partial void LogWeekLoaded(int daysRead, int daysNotLoaded, long elapsedMs);
 
     [LoggerMessage(
         Level = LogLevel.Warning,
