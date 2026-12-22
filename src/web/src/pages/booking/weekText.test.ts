@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { dayLabel, hoursText } from "./weekText";
 
 describe("dayLabel", () => {
@@ -10,6 +10,22 @@ describe("dayLabel", () => {
     ])("gives $label for $date", ({ date, label }) => {
         expect(dayLabel(date)).toBe(label);
     });
+});
+
+describe("dayLabel on a device in another time zone", () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    // The dates are London dates, so the label must not move with the device.
+    it.each(["America/Los_Angeles", "Pacific/Kiritimati"])(
+        "gives Tue 22 in %s",
+        (timeZone) => {
+            vi.stubEnv("TZ", timeZone);
+
+            expect(dayLabel("2026-12-22")).toBe("Tue 22");
+        },
+    );
 });
 
 describe("hoursText", () => {

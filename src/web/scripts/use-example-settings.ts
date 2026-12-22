@@ -4,14 +4,24 @@
 
 import { copyFileSync, existsSync } from "node:fs";
 
-const functionsFolder = new URL(
+export const functionsFolder = new URL(
     "../../PickATarget.Functions/",
     import.meta.url,
 );
-const settings = new URL("local.settings.json", functionsFolder);
-const example = new URL("local.settings.example.json", functionsFolder);
 
-if (!existsSync(settings)) {
+// Returns true when it copied the example.
+export function useExampleSettings(folder: URL): boolean {
+    const settings = new URL("local.settings.json", folder);
+    const example = new URL("local.settings.example.json", folder);
+
+    if (existsSync(settings)) {
+        return false;
+    }
+
     copyFileSync(example, settings);
+    return true;
+}
+
+if (import.meta.main && useExampleSettings(functionsFolder)) {
     console.log("Copied local.settings.example.json to local.settings.json.");
 }

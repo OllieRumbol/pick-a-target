@@ -186,8 +186,8 @@ export function createFakePicktime(options: FakePicktimeOptions = {}): Server {
     });
 }
 
-// About one hour in four is booked from the start, in a pattern that differs for each
-// half-target and day.
+// About one hour in four is booked from the start. The pattern moves on one hour for each
+// half-target and each day, so 1a and 3a have the same hours.
 function isBookedFromTheStart(
     halfTargetIndex: number,
     dayOfMonth: number,
