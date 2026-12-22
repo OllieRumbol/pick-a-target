@@ -1,0 +1,22 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{json,props,csproj,slnx,yml,yaml}]
+indent_size = 2
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_style_qualification_for_field = false:warning
+
+[tests/**.cs]
+# Test names are Method_Condition_ExpectedResult, so they need underscores.
+dotnet_diagnostic.CA1707.severity = none
+# An expected value is clearer next to its assert. Each test runs once, so a shared array saves nothing.
+dotnet_diagnostic.CA1861.severity = none

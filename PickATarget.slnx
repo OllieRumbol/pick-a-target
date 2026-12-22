@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PickATarget.Functions/PickATarget.Functions.csproj" />
+    <Project Path="src/PickATarget.Services/PickATarget.Services.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PickATarget.Functions.Tests/PickATarget.Functions.Tests.csproj" />
+    <Project Path="tests/PickATarget.Services.Tests/PickATarget.Services.Tests.csproj" />
+  </Folder>
+</Solution>
