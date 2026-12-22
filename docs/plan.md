@@ -313,7 +313,7 @@ After the first deployment, by hand:
 
 ### 8.1 Resources and cost
 
-One resource group, in West Europe. All are created by the owner in the portal. For the Static Web App, the deployment source is **Other**. The **GitHub** choice adds a workflow of its own, which would also put every pull request online.
+One resource group, in West Europe. The Static Web App's API is in East US 2: Static Web Apps offer only Central US, East US 2, West US 2, West Europe and East Asia, and West Europe did not accept new customers on 22 December 2026. East US 2 is the nearest open region, about 82 ms from UK South against 11 ms for West Europe, in Microsoft's published round-trip times. The page itself is served from near each visitor. All are created by the owner in the portal. For the Static Web App, the deployment source is **Other**. The **GitHub** choice adds a workflow of its own, which would also put every pull request online.
 
 | Resource | Plan | Free allowance | Expected use |
 | --- | --- | --- | --- |
