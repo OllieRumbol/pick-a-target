@@ -217,7 +217,7 @@ Base branch: `release/booking-page`
     - Tests 21, 23, 26 and 30 pass. Test 25 passes for week view.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
-    - The heading buttons open the day already, which is T12's item. A button that does nothing would confuse the archer, and T12 needs the same state. T12 adds the day grid and the day buttons.
+    - The heading buttons open the day already, which is T12's item. A button that does nothing would confuse the archer, and T12 needs the same state. T12 adds the day grid, the day buttons, the loading state, and **Try again** for a day that did not load.
     - A free hour is a button that does nothing until T13. T13 adds the picks in `HourCell`, and `hourState` says what an hour shows.
     - `useWeek` keeps the old week when a later read fails. T15 can compare the picks with the new week after each read. `useLondonHour` gives the hour in London, for `hours.ts` and `addHours.ts`.
     - Test 26 waits as long as the 64 reads of the slow fake take, because the browser tests replace `/api`. T16 tests the real API host.
@@ -227,14 +227,16 @@ Base branch: `release/booking-page`
       | --- | --- | --- | --- |
       | Design, a day heading's spoken name | "Open Friday 25 December" | "Open Fri 25", the words on the button | Keep the new names, 2026-12-23 |
       | Design, a passed hour's spoken name while the week loads | "loading" | "past" | Keep the new names, 2026-12-23 |
+      | Design, the day headings of the week | They scroll away | They stay at the top of the screen | Keep them in view, 2026-12-23 |
       | Spec, plan | None | None | |
 
 - [ ] **T12: Show one day**
-  - Refs: spec 6.1 rule 8; design 5 (Day view, The key), 9
+  - Refs: spec 6.1 rule 8; design 5 (Day view, The key), 7 (While it loads), 9
   - Depends on: T11
   - Done when:
     - Day view, its day buttons and the **Day** and **Week** switch match the design at its 7 widths, in light and dark.
     - Pressing a day heading in week view opens that day.
+    - Loading, and a day that did not load with **Try again**, match the design in day view.
     - Test 25 passes for day view.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:

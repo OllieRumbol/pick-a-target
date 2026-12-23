@@ -6,6 +6,22 @@
     gap: 4px;
 }
 
+/* The day headings stay at the top of the screen while the hours scroll. The 5px above them is
+   room for the ring of the keyboard, and does not move the row. The last 2px have no colour, so
+   that the ring of an hour in the first row shows. */
+.days {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    margin-top: -5px;
+    padding-top: 5px;
+    background: linear-gradient(var(--bg) 0 0) no-repeat top / 100%
+        calc(100% - 2px);
+}
+
 /* A day heading opens that day. */
 .day {
     align-self: end;

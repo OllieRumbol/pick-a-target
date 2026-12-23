@@ -199,6 +199,82 @@ test("the red bars are the booked half-targets", async ({ page }) => {
     await expect(full).toHaveCSS("background-color", red);
 });
 
+test("the day headings stay in view while the hours scroll on a phone", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 375, height: 553 });
+    await page.goto("/");
+    await weekIsShown(page);
+    const heading = page.getByRole("button", { name: "Open Tue 22" });
+    const hour = (time: string) =>
+        page.getByRole("button", {
+            name: `Tuesday 22 December, ${time}, free`,
+        });
+
+    await hour("22:00").scrollIntoViewIfNeeded();
+
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    // Pressing it works, so no hour lies over it.
+    await heading.click({ trial: true });
+});
+
+test("the headings and the Book bar never cover the hour with the keyboard's focus", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 375, height: 553 });
+    await page.goto("/");
+    await weekIsShown(page);
+    const bookBar = page.getByRole("contentinfo");
+    const heading = page.getByRole("button", { name: "Open Tue 22" });
+    const covered: string[] = [];
+
+    async function moveThroughTheHours(from: string, key: string) {
+        await page
+            .getByRole("button", { name: `Tuesday 22 December, ${from}, free` })
+            .focus();
+        for (let presses = 0; presses < 9 * 8; presses++) {
+            await page.keyboard.press(key);
+            const hour = page.locator(":focus");
+            const box = (await hour.boundingBox())!;
+            const top = (await heading.boundingBox())!;
+            const bottom = (await bookBar.boundingBox())!;
+            // Half a pixel, because browsers round positions.
+            if (
+                box.y < top.y + top.height - 0.5 ||
+                box.y + box.height > bottom.y + 0.5
+            ) {
+                covered.push(
+                    `${key}: ${await hour.getAttribute("aria-label")}`,
+                );
+            }
+        }
+    }
+    await moveThroughTheHours("07:00", "Tab");
+    await moveThroughTheHours("22:00", "Shift+Tab");
+
+    expect(covered).toEqual([]);
+});
+
+test("opening a day shows its name and the way back, and keeps the keyboard's place", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 375, height: 553 });
+    await page.goto("/");
+    await weekIsShown(page);
+    await page
+        .getByRole("button", { name: "Tuesday 22 December, 22:00, free" })
+        .scrollIntoViewIfNeeded();
+
+    await page.getByRole("button", { name: "Open Tue 22" }).click();
+
+    const heading = page.getByRole("heading", { name: "Tuesday 22 December" });
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    await expect(heading).toBeFocused();
+    await expect(
+        page.getByRole("button", { name: "Week", exact: true }),
+    ).toBeInViewport({ ratio: 1 });
+});
+
 test("the key is beside the dates from 1024 px, and under them before that", async ({
     page,
 }) => {
@@ -315,7 +391,6 @@ test("the week shows within 5 seconds on a slow connection", async ({
         "Only Chromium can slow a page down.",
     );
     const latencyMs = 150;
-    // Azure sends the files compressed and `vite preview` does not, so the real page is faster.
     // The API reads 8 days of 8 half-targets, 16 at a time.
     const picktimeMs = ((8 * halfTargets.length) / 16) * slowDelays.readDelayMs;
     // Playwright gives this answer itself, so the slow connection does not slow it.

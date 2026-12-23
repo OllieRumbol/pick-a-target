@@ -190,7 +190,7 @@ describe("week view", () => {
 
         expect(
             screen.getByRole("heading", { name: "Tuesday 22 December" }),
-        ).toBeInTheDocument();
+        ).toHaveFocus();
         expect(screen.getByRole("button", { name: "Day" })).toHaveAttribute(
             "aria-pressed",
             "true",

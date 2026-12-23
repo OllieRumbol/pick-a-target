@@ -26,6 +26,10 @@ async function open(page: Page, width: number) {
     await expect(
         page.getByRole("heading", { name: "20 to 27 December" }),
     ).toBeVisible();
+    // The heading also shows while the week loads.
+    await expect(page.getByRole("status")).toHaveText(
+        "Pick the hours you want.",
+    );
     await page.evaluate(() => document.fonts.ready);
 }
 

@@ -102,6 +102,7 @@ Days go across and hours go down. Each hour on each day is one cell.
 
 * Pointing at a cell shows the free half-targets, for example "Free: 1a, 2a, 3a". Screen readers read the same list.
 * Pressing a day heading (such as "Tue 22") opens that day in day view. A screen reader says "Open Tue 22", so that an archer can also say the words on the button. The mock-up says the full date.
+* The day headings stay at the top of the screen while the hours scroll, so that you can always see which day a column is. Not in the mock-up.
 * The heading shows the dates, for example "20 to 27 December". A week in two months shows both, for example "27 December to 3 January". Not in the mock-up.
 
 ### Day view
@@ -194,7 +195,7 @@ There are two ways to pick, and they can be mixed.
 
 | Case | What the page shows |
 | --- | --- |
-| Loading | The days and hours, with plain cells that pulse. The bar says "Loading this week’s bookings…". You can fill in your details, but not pick. |
+| Loading | The days and hours, with plain cells that pulse. The bar says "Loading this week’s bookings…". You can fill in your details, but not pick. An hour that has passed looks past, and a screen reader says "past". The mock-up says "loading". |
 | Picktime does not answer | In place of the grid: "Picktime isn’t answering", with **Try again** and **Open Picktime**. The bar says "Booking isn’t possible right now." |
 | One day did not load | A line over the grid, "Wed 23 didn’t load, so you can’t pick those hours yet.", with **Try again**. That day shows "?" in each hour. The other days work. In day view, that day shows "Wed 23 didn’t load". |
 | You come back to the page, and a pick has been taken | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has just been booked, so it is no longer in your picks." For several: "2 hours have just been booked, so they are no longer in your picks: Tue 22, 2a, 18:00 and Thu 24, 1b, 17:00." Not in the mock-up. |

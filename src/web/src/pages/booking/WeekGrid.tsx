@@ -23,19 +23,21 @@ type WeekGridProps = {
 export function WeekGrid({ dates, week, now, onOpenDay }: WeekGridProps) {
     return (
         <div className={styles.grid}>
-            <span />
-            {dates.map((date) => (
-                <button
-                    key={date}
-                    className={styles.day}
-                    type="button"
-                    // The words on the button, so that an archer can say them to press it.
-                    aria-label={`Open ${dayLabel(date)}`}
-                    onClick={() => onOpenDay(date)}
-                >
-                    {shortWeekday(date)} <b>{dayOfMonth(date)}</b>
-                </button>
-            ))}
+            <div className={styles.days}>
+                <span />
+                {dates.map((date) => (
+                    <button
+                        key={date}
+                        className={styles.day}
+                        type="button"
+                        // The words on the button, so that an archer can say them to press it.
+                        aria-label={`Open ${dayLabel(date)}`}
+                        onClick={() => onOpenDay(date)}
+                    >
+                        {shortWeekday(date)} <b>{dayOfMonth(date)}</b>
+                    </button>
+                ))}
+            </div>
             {allHours.map((hour) => (
                 <HourRow key={hour} hour={hour}>
                     {dates.map((date) => (

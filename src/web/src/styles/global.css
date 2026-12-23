@@ -3,9 +3,11 @@
     min-width: 0;
 }
 
-/* The Book bar covers the bottom of the screen. This keeps a control clear of it when the
-   keyboard moves there. The bar is 125px high on a phone, and the ring needs a little more. */
+/* The Book bar covers the bottom of the screen, and the day headings of the week cover the
+   top. This keeps a control clear of them when the keyboard moves there. The bar is 125px high
+   on a phone and the headings are 49px, and the ring needs a little more. */
 html {
+    scroll-padding-top: 56px;
     scroll-padding-bottom: 136px;
 }
 

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { londonClock, weekFrom } from "@/booking/londonTime";
 import {
     clearDetails,
@@ -38,8 +39,15 @@ export function BookingPage() {
     const shownDate = dates.find((date) => date === openedDate) ?? dates[0];
 
     function openDay(date: string) {
-        setOpenedDate(date);
-        setView("day");
+        // At once, so that a screen reader reads the new day when the focus moves.
+        flushSync(() => {
+            setOpenedDate(date);
+            setView("day");
+        });
+        // The pressed button has gone, so the keyboard needs a new place.
+        headingRef.current?.focus();
+        // The archer may be far down the week. The way back is at the top.
+        window.scrollTo(0, 0);
     }
 
     function tryAgain() {
@@ -64,7 +72,7 @@ export function BookingPage() {
                 onChange={setDetails}
                 firstNameRef={firstNameRef}
             />
-            <main className={styles.main}>
+            <main className={styles.main} onFocus={keepInView}>
                 <div className={layout.wrap}>
                     <section className={styles.card}>
                         <div className={styles.top}>
@@ -112,6 +120,14 @@ export function BookingPage() {
             <BookBar message={barMessage(isReading, isDown)} />
         </>
     );
+}
+
+// Safari does not use the scroll padding of the page when the Tab key moves the focus, so the
+// day headings or the Book bar could cover the control.
+function keepInView(event: React.FocusEvent) {
+    if (event.target.matches(":focus-visible")) {
+        event.target.scrollIntoView({ block: "nearest" });
+    }
 }
 
 function barMessage(isReading: boolean, isDown: boolean): string {
