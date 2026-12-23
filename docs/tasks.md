@@ -122,6 +122,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
       | Plan 3.5 and 5 | Connection address | Visitor's address | Approve the text, 2026-12-23 |
       | Plan 9, risk 3 | Unknown | Settled by check B | Approve the text, 2026-12-23 |
       | Plan 3.1 and 7.2, test 35 and check B | The temporary function | Removed, and check B done | Approve the text, 2026-12-23 |
+      | Plan 3.3 and 7.2, and T7 and T8 | No answer for a refused week request, and no test of the address rule | 400 with Problem Details, and test 36 | Add the test, 2026-12-23 |
       | Spec, design and wording | None | | |
 
 ---
@@ -139,7 +140,7 @@ Base branch: `release/booking-page`
     - The branch `release/booking-page` exists on GitHub, made from `main`.
     - Archers in the same 45 seconds share one set of reads. A failed day is not kept.
     - `fresh` always starts a new read, and has its limit.
-    - Tests 7, 8, 8a and 33 pass.
+    - Tests 7, 8, 8a and 33 pass, and test 36 passes for fresh reads.
   - Verify: `dotnet test`
   - Notes:
 
@@ -152,7 +153,7 @@ Base branch: `release/booking-page`
     - The app does not start without a token.
     - Each booking writes one log line with the fields in plan 5, and no personal details.
     - The README holds the saved query for failed bookings, and how to replace the token.
-    - Tests 2, 3, 4, 10, 11, 12, 13 and 34 pass.
+    - Tests 2, 3, 4, 10, 11, 12, 13 and 34 pass, and test 36 passes for bookings.
   - Verify: `dotnet test`
   - Notes: Tests and local runs use the fake Picktime only.
 

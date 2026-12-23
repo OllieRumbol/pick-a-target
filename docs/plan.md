@@ -122,6 +122,7 @@ GET /api/week?fresh=2026-12-22,2026-12-24
 * `days` always has 8 entries, today first, in London time. `free` has all 8 half-targets, and holds start hours. The example is shortened.
 * `fresh` names the days to read from Picktime again, as spec section 6.4 needs after a booking. A day outside the 8 is ignored.
 * The status is 200 even when no day loaded. The page then shows "Picktime isn’t answering".
+* A call with `fresh` and its own `Headers` entry gets 400 with Problem Details (section 6). A call without `fresh` has no limit, so it is not checked.
 
 **Book one hour**
 
@@ -295,6 +296,7 @@ Application Insights, turned on for the Static Web App. The functions write with
 | 32 | An hour that has started shows its own words. A name of 51 characters cannot be typed | 6.2.2, 6.8 | The archer is told to try again when that cannot work |
 | 33 | A caller that stops ends the read of a day, unless another caller is waiting for that day | 6.7 | Reads that nobody wants, or a waiting archer's read cut off |
 | 34 | A booking carries on to its end and is logged when the caller stops | 6.8 | An hour booked on Picktime with no line in the log |
+| 36 | The limits count the second-to-last entry of the original `X-Forwarded-For`, without its port, and ignore false entries before it. A request with its own `Headers` entry, in any letter case, gets 400. Requests with no usable address share one count | 6.7 | A visitor passes the limit with a false address, or everyone is counted as Azure's proxy |
 
 After the first deployment, by hand:
 
