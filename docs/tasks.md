@@ -186,6 +186,17 @@ Base branch: `release/booking-page`
     - Tests 14, 15 and 16 pass.
   - Verify: `npm run check` in `src/web`
   - Notes:
+    - For T11: the rules take the date and the hour in London (`LondonHour`). They do not read the device's clock. T11 makes that value, and its tests 23 and 30 cover it.
+    - For T13: the rules never change the picks they get. T13 adds them, and removes a run or every pick. `findDayOverLimit` gives the first day that is over, as the mock-up does. T13 writes the warning.
+    - For T14: `addHours` gives one result for each day: not loaded, added, full and past. T14 writes the message from it. An hour that was picked already is in no list.
+    - For T13 to T16: `src/test/exampleWeek.ts` is the example week in spec 6.6. It was read from the mock-up's own script, and equals it.
+    - "Free around the hour" does not count an hour that the archer has picked. The mock-up does the same.
+    - Differences:
+
+      | Source | Old | New | Owner's answer |
+      | --- | --- | --- | --- |
+      | Mock-up, a press in week view with **Your target** on **Any** | It picks a half-target named "Any", and the cell stays empty. This is a fault in the mock-up | One of the freest half-targets, at random, as spec 6.3 rule 4 and the text of design 6 say | Given with the approval of the spec, 21 December 2026 |
+      | Spec, plan, design text and wording | None | | |
 
 - [ ] **T10: Build the page frame and your details**
   - Refs: spec 6.2, 6.7 (Privacy, Appearance); design 4, 7 (Your saved details), 8, 9; plan 3.3 (Saved in the browser), 3.5 (Fonts, Styling), 7.1, 8.2
