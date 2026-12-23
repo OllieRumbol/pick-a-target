@@ -48,6 +48,11 @@
     color: var(--band-ink);
 }
 
+/* The usual ring is cobalt, which does not show on the band. */
+.views :focus-visible {
+    outline-color: var(--band-ink);
+}
+
 /* White in both light and dark, because it sits on the band. */
 .views button[aria-pressed="true"] {
     background: #ffffff;

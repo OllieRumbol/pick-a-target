@@ -94,6 +94,34 @@ test("the band, the card and the page change with light and dark", async ({
     expect(await colourOf(card, "color")).not.toBe(lightText);
 });
 
+for (const colorScheme of themes) {
+    test(`the keyboard ring shows on the band in ${colorScheme} mode`, async ({
+        page,
+    }) => {
+        await page.emulateMedia({ colorScheme });
+        await open(page, 1280);
+        const onTheBand = [
+            page.getByRole("button", { name: "Day" }),
+            page.getByRole("button", { name: "Week" }),
+            page.getByLabel("First name"),
+            page.getByLabel("Last name"),
+            page.getByLabel("Email"),
+            page.getByLabel("Your target"),
+        ];
+
+        // `focus` from a script counts as the keyboard when nothing was clicked before.
+        for (const control of onTheBand) {
+            await control.focus();
+            await expect(control).toHaveCSS("outline-style", "solid");
+            await expect(control).toHaveCSS("outline-width", "3px");
+            await expect(control).toHaveCSS(
+                "outline-color",
+                "rgb(255, 255, 255)",
+            );
+        }
+    });
+}
+
 test("your details take two rows on a phone, with fields for a finger", async ({
     page,
 }) => {
