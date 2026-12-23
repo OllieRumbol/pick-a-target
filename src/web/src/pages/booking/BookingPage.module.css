@@ -1,0 +1,45 @@
+.main {
+    flex: 1;
+    padding: 16px var(--side) 18px;
+}
+
+.card {
+    background: var(--bg);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+}
+
+.heading {
+    font: 600 22px/1.1 var(--head);
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+}
+
+/* A wider card with less padding, so that the grid has more room. */
+@media (max-width: 599px) {
+    .main {
+        padding-inline: 8px;
+    }
+
+    .card {
+        padding: 12px 6px;
+        border-radius: 14px;
+    }
+
+    .heading {
+        padding-inline: 6px;
+    }
+}
+
+@media (min-width: 840px) {
+    .card {
+        padding: 12px 14px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .heading {
+        margin-bottom: 12px;
+    }
+}

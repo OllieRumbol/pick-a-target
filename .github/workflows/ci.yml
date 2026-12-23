@@ -2,7 +2,7 @@
 name: CI
 
 on:
-  # No branch or path filter. The rulesets require `checks`, and a required check that never runs
+  # No branch or path filter. The rulesets require these jobs, and a required check that never runs
   # would stop a pull request from merging.
   pull_request:
   push:
@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The rulesets require the job by name, so the name stays stable.
+  # The rulesets require `checks` and `e2e` by name, so the names stay stable.
   checks:
     name: checks
     runs-on: ubuntu-latest
@@ -121,9 +121,56 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # The browser tests, on the build from `checks` (plan section 7.1). They use a fixed week, so they
+  # call neither the API nor Picktime.
+  e2e:
+    name: e2e
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src/web
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: src/web/.nvmrc
+          cache: npm
+          cache-dependency-path: src/web/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Download the page
+        uses: actions/download-artifact@v8
+        with:
+          name: page
+          path: src/web/dist
+
+      # WebKit stands for Safari.
+      - name: Install the browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Browser tests
+        run: npm run e2e:built
+
+      - name: Upload the report of a failed run
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: src/web/playwright-report
+          retention-days: 7
+
   deploy:
     name: deploy
-    needs: checks
+    needs: [checks, e2e]
     # A pull request never deploys.
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest

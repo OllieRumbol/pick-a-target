@@ -35,7 +35,10 @@ async function read(baseUrl: string, schedulerId: string, day: string) {
     const response = await fetch(
         `${baseUrl}/endpoint/1.0.0/ia/slots?${query.toString()}`,
     );
-    return { status: response.status, body: await response.json() };
+    return {
+        status: response.status,
+        body: (await response.json()) as unknown,
+    };
 }
 
 async function book(baseUrl: string, startTime: number, token = fakeScanToken) {
@@ -50,7 +53,10 @@ async function book(baseUrl: string, startTime: number, token = fakeScanToken) {
             start_date_time: startTime,
         }),
     });
-    return { status: response.status, body: await response.json() };
+    return {
+        status: response.status,
+        body: (await response.json()) as unknown,
+    };
 }
 
 describe("fake Picktime", () => {

@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022"],
+    // The browser tests pass functions that run in the page, so they need the DOM types.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "types": ["node"],
@@ -15,7 +16,11 @@
     // So they use only syntax that can be removed, and import each other with the extension.
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    // The browser tests share the example week with the unit tests in src.
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
-  "include": ["vite.config.ts", "e2e", "scripts"]
+  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "scripts"]
 }

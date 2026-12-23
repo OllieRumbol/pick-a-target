@@ -1,0 +1,100 @@
+.band {
+    background: var(--band);
+    padding: 12px var(--side) 18px;
+}
+
+/* Two rows on a phone and a tablet: the names, then the email and the target. */
+.fields {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px 10px;
+}
+
+.field {
+    grid-column: span 3;
+}
+
+.email {
+    grid-column: span 4;
+}
+
+.target {
+    grid-column: span 2;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: color-mix(in srgb, var(--band-ink) 80%, transparent);
+}
+
+.field input,
+.field select {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin-top: 3px;
+    padding: 0 12px;
+    background: light-dark(#ffffff, rgb(255 255 255 / 0.12));
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: light-dark(#14171b, #ffffff);
+    font-weight: 500;
+    /* Safari on an iPhone zooms in when a field has smaller text. */
+    font-size: 16px;
+}
+
+.field select {
+    padding: 0 10px;
+}
+
+/* The open list has its own surface, so it does not use the field's see-through colour. */
+.field option {
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.field input:focus {
+    border-color: var(--band-ink);
+}
+
+.field :focus-visible {
+    outline-color: var(--band-ink);
+}
+
+/* One row. */
+@media (min-width: 1024px) {
+    .fields {
+        grid-template-columns:
+            minmax(0, 250px) minmax(0, 250px) minmax(0, 380px)
+            auto;
+        gap: 8px 20px;
+    }
+
+    .field {
+        grid-column: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .field label {
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .field input,
+    .field select {
+        height: 42px;
+        margin: 0;
+    }
+
+    .field input {
+        flex: 1;
+    }
+
+    .field select {
+        width: auto;
+    }
+}

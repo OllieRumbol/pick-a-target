@@ -6,7 +6,7 @@ It sits on top of [Picktime](https://www.picktime.com/thwac), the club's booking
 
 ## Status
 
-The design is approved. The bare page lists the free hours of the week as plain text. It does not book yet. The API can book one hour, for the full page that comes next.
+The design is approved, and the page is being built from it. The frame of the page and your details are ready. The free hours are still plain text, and the page does not book yet. The API can book one hour.
 
 ## Run it on your computer
 
@@ -37,6 +37,19 @@ The fake Picktime:
 * Answers "taken" for an hour that is not free.
 * Refuses a booking whose token is not the one in the example settings.
 * Answers at once. `npm run start:slow` makes it as slow as the real Picktime: 0.75 s for each read and 6.5 s for each booking.
+
+## Test it
+
+In `src/web`:
+
+| Command | What it runs |
+| --- | --- |
+| `npm run check` | Lint, format, type check, and the tests that need no browser |
+| `npm run e2e` | A build, then the browser tests in Chromium and WebKit. CI also runs them in Firefox |
+
+Before the first `npm run e2e`, get the browsers with `npx playwright install chromium webkit`.
+
+The browser tests use a fixed week. They need no API, and never call Picktime.
 
 ## See why bookings fail
 

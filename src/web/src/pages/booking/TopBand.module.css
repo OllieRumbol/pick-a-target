@@ -1,0 +1,75 @@
+.band {
+    background: var(--band);
+    color: var(--band-ink);
+    padding: 14px var(--side) 6px;
+}
+
+.row {
+    display: flex;
+    gap: 10px 20px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand h1 {
+    font: 700 25px/1 var(--head);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+.logo {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    display: block;
+}
+
+.views {
+    display: flex;
+    background: color-mix(in srgb, var(--band-ink) 16%, transparent);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 2px;
+}
+
+.views button {
+    background: none;
+    border: 0;
+    border-radius: 9px;
+    min-height: 38px;
+    padding: 0 18px;
+    font-weight: 600;
+    color: var(--band-ink);
+}
+
+/* White in both light and dark, because it sits on the band. */
+.views button[aria-pressed="true"] {
+    background: #ffffff;
+    color: #14171b;
+    box-shadow: var(--shadow);
+}
+
+@media (max-width: 599px) {
+    .brand {
+        gap: 8px;
+    }
+
+    .brand h1 {
+        font-size: 22px;
+    }
+
+    .logo {
+        width: 30px;
+        height: 30px;
+    }
+
+    .views button {
+        padding: 0 12px;
+    }
+}

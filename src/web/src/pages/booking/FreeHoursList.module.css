@@ -1,0 +1,22 @@
+.days {
+    display: grid;
+    gap: 16px;
+}
+
+.days h3 {
+    font: 600 19px/1.1 var(--head);
+    margin: 0 0 6px;
+}
+
+.days ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* In line with the heading on a phone. */
+@media (max-width: 599px) {
+    .days {
+        padding-inline: 6px;
+    }
+}
