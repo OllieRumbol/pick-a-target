@@ -195,7 +195,7 @@ Base branch: `release/booking-page`
 
       | Source | Old | New | Owner's answer |
       | --- | --- | --- | --- |
-      | Mock-up, a press in week view with **Your target** on **Any** | It picks a half-target named "Any", and the cell stays empty. This is a fault in the mock-up | One of the freest half-targets, at random, as spec 6.3 rule 4 and the text of design 6 say | Given with the approval of the spec, 21 December 2026 |
+      | Mock-up, with **Your target** on **Any**: a press in week view, and **Add these hours** when one half-target is not free for the whole time | It can pick a half-target named "Any", and the cell stays empty. This is a fault in the mock-up | One of the freest half-targets, at random, as spec 6.3 rule 4 and the text of design 6 say | Given with the approval of the spec, 21 December 2026 |
       | Spec, plan, design text and wording | None | | |
 
 - [ ] **T10: Build the page frame and your details**

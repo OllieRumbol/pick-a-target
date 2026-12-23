@@ -93,6 +93,12 @@ describe("chooseHalfTarget", () => {
         expect(choose({ "1a": [15, 21], "2b": [18] }, "2b")).toBe("1a");
     });
 
+    it("does not count an hour around it that is picked as free", () => {
+        const picks = [pick(16, "1a")];
+
+        expect(choose({ "2b": [18] }, "2b", picks)).toBe("1b");
+    });
+
     it("chooses the first in the order 1a to 4b when several are equally free", () => {
         expect(choose({ "2b": [18] }, "2b")).toBe("1a");
         expect(choose({ "1a": [18], "1b": [17], "2b": [18] }, "2b")).toBe("2a");

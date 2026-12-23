@@ -119,6 +119,47 @@ describe("addHours, choosing one half-target for the whole time", () => {
         expect(targets(booked)).toEqual(["2b", "1a", "2b"]);
     });
 
+    it("counts only the hours that are still to be added", () => {
+        const booked = {
+            "1a": [18],
+            "1b": [17],
+            "2a": [19],
+            "2b": [18],
+            "3a": [19],
+            "3b": [19],
+            "4a": [19],
+            "4b": [19],
+        };
+        const picks: PickedHour[] = [{ date: tuesday, hour: 17, target: "4a" }];
+        const days = [dayWith(tuesday, booked)];
+
+        // 1b is booked at 17:00, but that hour is picked already.
+        expect(allPicks(add([tuesday], 17, 20, { days, picks }))).toEqual([
+            { date: tuesday, hour: 18, target: "1b" },
+            { date: tuesday, hour: 19, target: "1b" },
+        ]);
+    });
+
+    it("with Any, keeps the hours that need another half-target together", () => {
+        const others = halfTargetNames.filter((target) => target !== "2b");
+        const booked = {
+            ...Object.fromEntries(
+                others.map((target) => [target, [17, 18, 19]]),
+            ),
+            "2b": [20, 21],
+        };
+        const days = [dayWith(tuesday, booked)];
+
+        for (let attempt = 0; attempt < 100; attempt++) {
+            const picks = allPicks(
+                add([tuesday], 17, 22, { days, yourTarget: "Any" }),
+            );
+
+            expect(picks).toHaveLength(5);
+            expect(picks[3].target).toBe(picks[4].target);
+        }
+    });
+
     it("with Any, never starts on one that is free for less of the time", () => {
         const days = [dayWith(tuesday, { "1a": [17], "3b": [18], "4b": [19] })];
 
