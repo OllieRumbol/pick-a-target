@@ -285,11 +285,43 @@ public sealed class SharedWeekTests
         await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
         await reader.ReadWeekAsync(new HashSet<DateOnly> { FreshDay }, CancellationToken.None);
 
-        var daysRead = provider.GetFakeLogCollector().GetSnapshot()
-            .Where(record => record.Category == typeof(WeekReader).FullName)
+        var daysRead = WeekReaderLines(provider)
             .Select(record => record.GetStructuredStateValue("DaysRead"))
             .ToArray();
         CollectionAssert.AreEqual(new[] { "8", "1" }, daysRead);
+    }
+
+    // Plan sections 4.1 and 5: the reason of a failed read is logged, also when the archer who started it has gone.
+    [TestMethod]
+    public async Task ReadWeekAsync_TheStarterStopsWhileAnotherWaits_TheFailedReadsAreStillLogged()
+    {
+        var picktime = new WaitingPicktime(read => read.HalfTargetName == "1a");
+        var handler = new StubHttpMessageHandler((request, ct) => SlotsRead.From(request).HalfTargetName == "2a"
+            ? Task.FromResult(StubHttpMessageHandler.Json("{}", HttpStatusCode.BadGateway))
+            : picktime.RespondAsync(request, ct));
+        using var provider = TestServices.Build(handler, new FakeTimeProvider(Now));
+        var reader = provider.GetRequiredService<WeekReader>();
+        using var starter = new CancellationTokenSource();
+
+        var stoppedRead = reader.ReadWeekAsync(TestServices.NoFreshDays, starter.Token);
+        var otherRead = reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
+        await picktime.WaitForWaitingReadsAsync(8);
+        await starter.CancelAsync();
+        await Assert.ThrowsAsync<OperationCanceledException>(() => stoppedRead);
+        picktime.AnswerAll();
+        await otherRead;
+
+        // The line is written just after the reads end, and not by the caller that still waits.
+        await WaitUntilAsync(() => WeekReaderLines(provider).Any());
+        var line = WeekReaderLines(provider).Single();
+        Assert.AreEqual("8", line.GetStructuredStateValue("DaysRead"));
+        Assert.AreEqual("8", line.GetStructuredStateValue("DaysNotLoaded"));
+        Assert.AreEqual("2a on 2026-12-22: HTTP 502", line.GetStructuredStateValue("FirstReason"));
+    }
+
+    private static IEnumerable<FakeLogRecord> WeekReaderLines(IServiceProvider provider)
+    {
+        return provider.GetFakeLogCollector().GetSnapshot().Where(record => record.Category == typeof(WeekReader).FullName);
     }
 
     private static StubHttpMessageHandler AnswerAtOnce()

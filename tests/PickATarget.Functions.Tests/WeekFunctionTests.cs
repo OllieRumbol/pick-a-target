@@ -20,6 +20,7 @@ namespace PickATarget.Functions.Tests;
 public sealed class WeekFunctionTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 22, 12, 0, 0, TimeSpan.Zero);
+    private static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(10);
 
     [TestMethod]
     public async Task Run_PicktimeAnswers_Returns200WithThe8DaysInTheFormOfPlan33()
@@ -200,6 +201,53 @@ public sealed class WeekFunctionTests
         Assert.AreEqual(0, reads);
     }
 
+    // Plan section 3.3: any body is refused, also one that has no `Headers` entry, or no length.
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task Run_FreshWithAnyBody_Returns400(bool isChunked)
+    {
+        var reads = 0;
+        using var services = BuildServices(request => FreeAt17(request, ref reads));
+        var httpContext = CreateContext("?fresh=2026-12-22", body: "text");
+        if (isChunked)
+        {
+            httpContext.Request.ContentLength = null;
+            httpContext.Request.Headers.TransferEncoding = "chunked";
+        }
+
+        var result = await CreateFunction(services).Run(httpContext.Request, new FakeFunctionContext(httpContext), CancellationToken.None);
+        await TestHttp.ExecuteAsync(result, httpContext);
+
+        Assert.AreEqual(StatusCodes.Status400BadRequest, httpContext.Response.StatusCode);
+        Assert.AreEqual(0, reads);
+    }
+
+    // Test 33: the function passes on the stop when the archer closes the page.
+    [TestMethod]
+    public async Task Run_ArcherClosesThePage_StopsTheReads()
+    {
+        using var readStarted = new SemaphoreSlim(0);
+        using var readStopped = new SemaphoreSlim(0);
+        using var services = BuildServices(async (_, ct) =>
+        {
+            readStarted.Release();
+            using var onStop = ct.Register(() => readStopped.Release());
+            await Task.Delay(Timeout.Infinite, ct);
+
+            return Json("{}");
+        });
+        var httpContext = CreateContext(string.Empty, body: null);
+        using var page = new CancellationTokenSource();
+
+        var running = CreateFunction(services).Run(httpContext.Request, new FakeFunctionContext(httpContext), page.Token);
+        Assert.IsTrue(await readStarted.WaitAsync(WaitLimit), "A read started.");
+        await page.CancelAsync();
+
+        Assert.IsTrue(await readStopped.WaitAsync(WaitLimit), "The read stopped.");
+        await Assert.ThrowsAsync<OperationCanceledException>(() => running);
+    }
+
     // Plan section 3.3: a call without `fresh` has no limit, so it is not checked.
     [TestMethod]
     public async Task Run_HeadersEntryWithoutFresh_Returns200()
@@ -263,6 +311,11 @@ public sealed class WeekFunctionTests
 
     private static ServiceProvider BuildServices(Func<HttpRequestMessage, HttpResponseMessage> respond)
     {
+        return BuildServices((request, _) => Task.FromResult(respond(request)));
+    }
+
+    private static ServiceProvider BuildServices(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> respond)
+    {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { ["Picktime:BaseUrl"] = "https://picktime.test/" })
             .Build();
@@ -281,11 +334,11 @@ public sealed class WeekFunctionTests
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
     }
 
-    private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+    private sealed class StubHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> respond) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            return Task.FromResult(respond(request));
+            return respond(request, cancellationToken);
         }
     }
 }

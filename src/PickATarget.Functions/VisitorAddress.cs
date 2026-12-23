@@ -22,15 +22,17 @@ public static class VisitorAddress
     /// <summary>
     /// True when the request could replace the real headers in the trigger's data. The host fills that data from
     /// the query string and a JSON body first, and adds the real headers only when no entry has the name "Headers".
-    /// A request with a limit here never needs a body, so any body counts. The host does not read a body with no
-    /// length (a chunked one) into that data, so such a body changes nothing.
+    /// A request with a limit here never needs a body, so any body counts. A chunked body has no length, only the
+    /// Transfer-Encoding header.
     /// </summary>
     public static bool CanBeForged(HttpRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         // The query's names match in any letter case.
-        return request.Query.ContainsKey(HeadersEntry) || request.ContentLength > 0;
+        return request.Query.ContainsKey(HeadersEntry)
+            || request.ContentLength > 0
+            || request.Headers.TransferEncoding.Count > 0;
     }
 
     /// <summary>

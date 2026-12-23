@@ -48,9 +48,11 @@ public sealed partial class WeekReader
         var joinedDays = _sharedDays.Join(dates, freshDays);
         try
         {
-            var days = await Task.WhenAll(joinedDays.Select(day => day.Read.Result)).WaitAsync(ct);
+            // Not tied to this caller: when it stops while others wait, its reads go on, and still need their line.
+            var logging = LogDaysReadHereAsync(joinedDays, startedAt);
 
-            LogDaysReadHere(joinedDays, days, _timeProvider.GetElapsedTime(startedAt));
+            var days = await Task.WhenAll(joinedDays.Select(day => day.Read.Result)).WaitAsync(ct);
+            await logging;
 
             return new WeekResponse([.. days.Select(day => day.Response)]);
         }
@@ -61,22 +63,32 @@ public sealed partial class WeekReader
     }
 
     /// <summary>
-    /// Only the days that this call read from Picktime. The call that read a shared day has logged it.
+    /// Waits for the reads that this call started, and logs the ones that ended. The call that started a shared day logs it.
     /// </summary>
-    private void LogDaysReadHere(IReadOnlyList<JoinedDay> joinedDays, DayRead[] days, TimeSpan elapsed)
+    private async Task LogDaysReadHereAsync(IReadOnlyList<JoinedDay> joinedDays, long startedAt)
     {
-        var daysReadHere = days.Where((_, index) => joinedDays[index].StartedHere).ToArray();
+        var readsHere = joinedDays.Where(day => day.StartedHere).Select(day => day.Read.Result).ToArray();
 
-        if (daysReadHere.Length > 0)
+        // A read that nobody waits for any more is stopped. It has no result, and is not an error here.
+        Task allReads = Task.WhenAll(readsHere);
+        await allReads.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+
+        var daysReadHere = new List<DayRead>();
+        foreach (var read in readsHere.Where(read => read.IsCompletedSuccessfully))
         {
-            LogWeekRead(daysReadHere, elapsed);
+            daysReadHere.Add(await read);
+        }
+
+        if (daysReadHere.Count > 0)
+        {
+            LogWeekRead(daysReadHere, _timeProvider.GetElapsedTime(startedAt));
         }
     }
 
     /// <summary>
     /// One line for each week read. The reasons are written by this app, and hold no personal details.
     /// </summary>
-    private void LogWeekRead(DayRead[] days, TimeSpan elapsed)
+    private void LogWeekRead(List<DayRead> days, TimeSpan elapsed)
     {
         var daysNotLoaded = days.Count(day => !day.Response.Loaded);
         var firstReason = days.Select(day => day.FailureReason).FirstOrDefault(reason => reason is not null);
@@ -84,12 +96,12 @@ public sealed partial class WeekReader
 
         if (daysNotLoaded == 0)
         {
-            LogWeekLoaded(days.Length, daysNotLoaded, elapsedMilliseconds);
+            LogWeekLoaded(days.Count, daysNotLoaded, elapsedMilliseconds);
 
             return;
         }
 
-        LogWeekNotFullyLoaded(days.Length, daysNotLoaded, firstReason, elapsedMilliseconds);
+        LogWeekNotFullyLoaded(days.Count, daysNotLoaded, firstReason, elapsedMilliseconds);
     }
 
     // DaysNotLoaded is a placeholder even when it is 0, so that a log query can read it from every week line.

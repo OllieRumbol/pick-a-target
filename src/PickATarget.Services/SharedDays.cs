@@ -77,13 +77,10 @@ public sealed class SharedDays
     private JoinedDay JoinDay(DateOnly date, bool isFresh)
     {
         var newestRead = _newestReads.GetValueOrDefault(date);
-        var canShare = !isFresh
-            && newestRead is not null
-            && _timeProvider.GetElapsedTime(newestRead.StartedAt) < SharedFor;
 
-        if (canShare)
+        if (!isFresh && newestRead is not null && _timeProvider.GetElapsedTime(newestRead.StartedAt) < SharedFor)
         {
-            newestRead!.CallersWaiting++;
+            newestRead.CallersWaiting++;
 
             return new JoinedDay(newestRead, StartedHere: false);
         }
