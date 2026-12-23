@@ -178,7 +178,7 @@ Goal: an archer can do everything in the design, against the fake Picktime.
 
 Base branch: `release/booking-page`
 
-- [ ] **T9: Write the picking rules**
+- [x] **T9: Write the picking rules**
   - Refs: spec 6.3, 6.6; design 6; plan 3.1 (`src/booking`)
   - Depends on: T7
   - Done when:
@@ -186,6 +186,11 @@ Base branch: `release/booking-page`
     - Tests 14, 15 and 16 pass.
   - Verify: `npm run check` in `src/web`
   - Notes:
+    - For T11: the rules take the date and the hour in London (`LondonHour`), and do not read the device's clock. T11 makes that value.
+    - For T13: the rules never change the picks they get. T13 adds and removes them, and writes the warning for the day that `findDayOverLimit` gives.
+    - For T14: `addHours` gives one result for each day: not loaded, added, full and past. T14 writes the message from it.
+    - For T13 to T16: `src/test/exampleWeek.ts` is the mock-up's week. With **Any**, the mock-up can pick a half-target named "Any". That is its fault, so do not copy it.
+    - Evidence: pull request #13.
 
 - [ ] **T10: Build the page frame and your details**
   - Refs: spec 6.2, 6.7 (Privacy, Appearance); design 4, 7 (Your saved details), 8, 9; plan 3.3 (Saved in the browser), 3.5 (Fonts, Styling), 7.1, 8.2
