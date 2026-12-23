@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -12,6 +13,8 @@ namespace PickATarget.Services.Tests;
 internal static class TestServices
 {
     public const string BaseUrl = "https://picktime.test/";
+
+    public static readonly IReadOnlySet<DateOnly> NoFreshDays = FrozenSet<DateOnly>.Empty;
 
     public static ServiceProvider Build(StubHttpMessageHandler handler, FakeTimeProvider time)
     {

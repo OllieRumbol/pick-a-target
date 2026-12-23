@@ -1,12 +1,10 @@
-using System.Diagnostics;
 using Microsoft.Extensions.Logging;
-using PickATarget.Services.Exceptions;
 using PickATarget.Services.Responses;
 
 namespace PickATarget.Services;
 
 /// <summary>
-/// Reads today and the next 7 days from Picktime: 8 half-targets on 8 days, 64 reads (spec section 6.1).
+/// Puts the week together: today and the next 7 days (spec section 6.1), from the reads that archers share.
 /// </summary>
 public sealed partial class WeekReader
 {
@@ -15,97 +13,70 @@ public sealed partial class WeekReader
     /// </summary>
     public const int DaysShown = 8;
 
-    /// <summary>
-    /// Plan section 4.1: the whole week has 20 seconds.
-    /// </summary>
-    public static readonly TimeSpan WeekTimeout = TimeSpan.FromSeconds(20);
-
-    private readonly PicktimeClient _picktime;
+    private readonly SharedDays _sharedDays;
     private readonly LondonClock _londonClock;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<WeekReader> _logger;
 
-    public WeekReader(PicktimeClient picktime, LondonClock londonClock, TimeProvider timeProvider, ILogger<WeekReader> logger)
+    public WeekReader(SharedDays sharedDays, LondonClock londonClock, TimeProvider timeProvider, ILogger<WeekReader> logger)
     {
-        ArgumentNullException.ThrowIfNull(picktime);
+        ArgumentNullException.ThrowIfNull(sharedDays);
         ArgumentNullException.ThrowIfNull(londonClock);
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(logger);
 
-        _picktime = picktime;
+        _sharedDays = sharedDays;
         _londonClock = londonClock;
         _timeProvider = timeProvider;
         _logger = logger;
     }
 
     /// <summary>
-    /// Reads the week. A day that cannot be read is returned as not loaded. When the caller stops, the reads stop.
+    /// Returns the week, from reads that started less than 45 seconds ago. A day in <paramref name="freshDays"/> is always
+    /// read again, and one that is not in the week is ignored. A day that cannot be read is returned as not loaded.
+    /// When the caller stops, the reads that nobody else waits for stop.
     /// </summary>
-    public async Task<WeekResponse> ReadWeekAsync(CancellationToken ct)
+    public async Task<WeekResponse> ReadWeekAsync(IReadOnlySet<DateOnly> freshDays, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(freshDays);
+        ct.ThrowIfCancellationRequested();
+
         var startedAt = _timeProvider.GetTimestamp();
         var today = _londonClock.Today();
+        var dates = Enumerable.Range(0, DaysShown).Select(today.AddDays).ToArray();
 
-        using var weekTimeout = new CancellationTokenSource(WeekTimeout, _timeProvider);
-        using var weekToken = CancellationTokenSource.CreateLinkedTokenSource(ct, weekTimeout.Token);
-
-        var dayReads = Enumerable.Range(0, DaysShown)
-            .Select(offset => ReadDayAsync(today.AddDays(offset), weekToken.Token, ct));
-
-        var days = await Task.WhenAll(dayReads);
-
-        LogWeekRead(days, _timeProvider.GetElapsedTime(startedAt));
-
-        return new WeekResponse([.. days.Select(day => day.Response)]);
-    }
-
-    private async Task<DayRead> ReadDayAsync(DateOnly date, CancellationToken weekToken, CancellationToken callerToken)
-    {
-        var halfTargetReads = Club.HalfTargets
-            .Select(halfTarget => ReadHalfTargetAsync(halfTarget, date, weekToken, callerToken));
-
-        var results = await Task.WhenAll(halfTargetReads);
-
-        // Spec section 6.1 rule 6: one half-target that cannot be read makes the whole day not loaded.
-        var firstFailure = results.FirstOrDefault(result => result.FailureReason is not null);
-        if (firstFailure is not null)
-        {
-            return new DayRead(new DayResponse(date, Loaded: false, Free: null), firstFailure.FailureReason);
-        }
-
-        // No read failed, so every result has its free hours.
-        var free = results.ToDictionary(result => result.HalfTarget.Name, result => result.FreeHours ?? []);
-
-        return new DayRead(new DayResponse(date, Loaded: true, free), FailureReason: null);
-    }
-
-    private async Task<HalfTargetRead> ReadHalfTargetAsync(
-        HalfTarget halfTarget,
-        DateOnly date,
-        CancellationToken weekToken,
-        CancellationToken callerToken)
-    {
+        var joinedDays = _sharedDays.Join(dates, freshDays);
         try
         {
-            var freeHours = await _picktime.ReadFreeHoursAsync(halfTarget, date, weekToken);
+            var days = await Task.WhenAll(joinedDays.Select(day => day.Read.Result)).WaitAsync(ct);
 
-            return new HalfTargetRead(halfTarget, freeHours, FailureReason: null);
+            LogDaysReadHere(joinedDays, days, _timeProvider.GetElapsedTime(startedAt));
+
+            return new WeekResponse([.. days.Select(day => day.Response)]);
         }
-        catch (PicktimeReadException exception)
+        finally
         {
-            return new HalfTargetRead(halfTarget, FreeHours: null, exception.Message);
+            _sharedDays.Leave(joinedDays);
         }
-        catch (OperationCanceledException) when (!callerToken.IsCancellationRequested)
+    }
+
+    /// <summary>
+    /// Only the days that this call read from Picktime. The call that read a shared day has logged it.
+    /// </summary>
+    private void LogDaysReadHere(IReadOnlyList<JoinedDay> joinedDays, DayRead[] days, TimeSpan elapsed)
+    {
+        var daysReadHere = days.Where((_, index) => joinedDays[index].StartedHere).ToArray();
+
+        if (daysReadHere.Length > 0)
         {
-            // Plan section 4.1: the days still being read when the 20 seconds end are not loaded.
-            return new HalfTargetRead(halfTarget, FreeHours: null, $"{halfTarget.Name} on {date:yyyy-MM-dd}: the week's 20 seconds ended");
+            LogWeekRead(daysReadHere, elapsed);
         }
     }
 
     /// <summary>
     /// One line for each week read. The reasons are written by this app, and hold no personal details.
     /// </summary>
-    private void LogWeekRead(IReadOnlyList<DayRead> days, TimeSpan elapsed)
+    private void LogWeekRead(DayRead[] days, TimeSpan elapsed)
     {
         var daysNotLoaded = days.Count(day => !day.Response.Loaded);
         var firstReason = days.Select(day => day.FailureReason).FirstOrDefault(reason => reason is not null);
@@ -113,12 +84,12 @@ public sealed partial class WeekReader
 
         if (daysNotLoaded == 0)
         {
-            LogWeekLoaded(days.Count, daysNotLoaded, elapsedMilliseconds);
+            LogWeekLoaded(days.Length, daysNotLoaded, elapsedMilliseconds);
 
             return;
         }
 
-        LogWeekNotFullyLoaded(days.Count, daysNotLoaded, firstReason, elapsedMilliseconds);
+        LogWeekNotFullyLoaded(days.Length, daysNotLoaded, firstReason, elapsedMilliseconds);
     }
 
     // DaysNotLoaded is a placeholder even when it is 0, so that a log query can read it from every week line.
@@ -129,8 +100,4 @@ public sealed partial class WeekReader
         Level = LogLevel.Warning,
         Message = "Read the week from Picktime. DaysRead={DaysRead} DaysNotLoaded={DaysNotLoaded} FirstReason={FirstReason} ElapsedMs={ElapsedMs}")]
     private partial void LogWeekNotFullyLoaded(int daysRead, int daysNotLoaded, string? firstReason, long elapsedMs);
-
-    private sealed record DayRead(DayResponse Response, string? FailureReason);
-
-    private sealed record HalfTargetRead(HalfTarget HalfTarget, IReadOnlyList<int>? FreeHours, string? FailureReason);
 }
