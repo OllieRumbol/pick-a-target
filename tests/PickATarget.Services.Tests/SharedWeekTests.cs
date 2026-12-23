@@ -204,6 +204,9 @@ public sealed class SharedWeekTests
         Assert.IsTrue(week.Days.All(day => day.Loaded));
         Assert.AreEqual(new SlotsRead("1a", FreshDay), picktime.StoppedReads.Single());
         Assert.HasCount(64 + 8, handler.Requests);
+
+        await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
+        Assert.HasCount(64 + 8, handler.Requests, "The newer read of the day is still shared after the older one stopped.");
     }
 
     // A stopped read must not be shared, or the next archer would get its failure.
@@ -226,6 +229,28 @@ public sealed class SharedWeekTests
         Assert.HasCount(8, picktime.StoppedReads);
         Assert.IsTrue(week.Days.All(day => day.Loaded));
         Assert.HasCount(2 * 64, handler.Requests);
+    }
+
+    // A read does not end at the moment it is stopped. A caller that comes in between must not join it.
+    [TestMethod]
+    public async Task ReadWeekAsync_AStoppedReadHasNotEndedYet_TheNextCallerDoesNotJoinIt()
+    {
+        var picktime = new WaitingPicktime(read => read == new SlotsRead("1a", FreshDay), ignoresStop: true);
+        var handler = new StubHttpMessageHandler(picktime.RespondAsync);
+        using var provider = TestServices.Build(handler, new FakeTimeProvider(Now));
+        var reader = provider.GetRequiredService<WeekReader>();
+        using var caller = new CancellationTokenSource();
+
+        var stoppedRead = reader.ReadWeekAsync(TestServices.NoFreshDays, caller.Token);
+        await picktime.WaitForWaitingReadsAsync(1);
+        await caller.CancelAsync();
+        await Assert.ThrowsAsync<OperationCanceledException>(() => stoppedRead);
+        var nextRead = reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
+        await picktime.WaitForWaitingReadsAsync(2);
+        picktime.AnswerAll();
+        var week = await nextRead;
+
+        Assert.IsTrue(week.Days.All(day => day.Loaded));
     }
 
     // A caller that stops after its days have loaded leaves them for the others.
@@ -301,7 +326,7 @@ public sealed class SharedWeekTests
     /// A Picktime that holds back its answer to some reads until the test asks for it. It answers the others at once.
     /// The first read that it holds back answers with 10 as the free hour, the second with 11, and so on.
     /// </summary>
-    private sealed class WaitingPicktime(Func<SlotsRead, bool> holdsBack)
+    private sealed class WaitingPicktime(Func<SlotsRead, bool> holdsBack, bool ignoresStop = false)
     {
         private readonly Lock _lock = new();
         private readonly List<TaskCompletionSource> _heldBack = [];
@@ -342,7 +367,7 @@ public sealed class SharedWeekTests
 
             try
             {
-                await answer.Task.WaitAsync(ct);
+                await answer.Task.WaitAsync(ignoresStop ? CancellationToken.None : ct);
             }
             catch (OperationCanceledException)
             {
