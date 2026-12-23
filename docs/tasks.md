@@ -146,6 +146,16 @@ Base branch: `release/booking-page`
     - Tests 7, 8, 8a and 33 pass, and test 36 passes for fresh reads.
   - Verify: `dotnet test`
   - Notes:
+    - Differences from the spec and plan:
+
+      | Source | Old | New | Owner's answer |
+      | --- | --- | --- | --- |
+      | Spec | None | None | |
+      | Plan 3.3 | A call with `fresh` gets 400 for its own `Headers` entry | It also gets 400 for any body. A chunked body passes: the local host showed that it cannot replace the headers | Refuse any body, 2026-12-23 |
+      | Plan 4.1 | One timer of 20 s for the week | 20 s for each day from the start of its read, because callers share the reads. No caller waits longer than before | Internal, no answer needed |
+      | Plan 6, design and wording | None | None | |
+    - For T8: `VisitorAddress.Read` gives the address. `VisitorAddress.CanBeForged` refuses any body, so a booking needs its own check of the body.
+    - For T8: the bookings need a `FairUseLimit` of their own. The one registered now counts only the fresh reads.
 
 - [ ] **T8: Book one hour, with its limit**
   - Refs: spec 5.2, 5.3, 6.4 rule 3, 6.5, 6.7 (Privacy, Security, Fair use, Fault finding); plan 2, 3.3 (Book one hour), 3.5 (Fair-use count), 4.2, 5, 6
