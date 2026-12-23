@@ -1,7 +1,7 @@
 namespace PickATarget.Services;
 
 /// <summary>
-/// Today's date in London. Azure's clock is UTC, and in British Summer Time London midnight is 23:00 UTC
+/// The date and time in London. Azure's clock is UTC, and in British Summer Time London midnight is 23:00 UTC
 /// the day before, so the date must come from London time (spec section 6.1 rule 2).
 /// </summary>
 public sealed class LondonClock
@@ -23,10 +23,13 @@ public sealed class LondonClock
         _londonTimeZone = TimeZoneInfo.FindSystemTimeZoneById(LondonTimeZoneId);
     }
 
+    public DateTime Now()
+    {
+        return TimeZoneInfo.ConvertTime(_timeProvider.GetUtcNow(), _londonTimeZone).DateTime;
+    }
+
     public DateOnly Today()
     {
-        var londonNow = TimeZoneInfo.ConvertTime(_timeProvider.GetUtcNow(), _londonTimeZone);
-
-        return DateOnly.FromDateTime(londonNow.DateTime);
+        return DateOnly.FromDateTime(Now());
     }
 }

@@ -6,7 +6,7 @@ It sits on top of [Picktime](https://www.picktime.com/thwac), the club's booking
 
 ## Status
 
-The design is approved. The bare page lists the free hours of the week as plain text. It does not book yet.
+The design is approved. The bare page lists the free hours of the week as plain text. It does not book yet. The API can book one hour, for the full page that comes next.
 
 ## Run it on your computer
 
@@ -38,3 +38,47 @@ The fake Picktime:
 * Refuses a booking whose token is not the one in the example settings.
 * Answers at once. `npm run start:slow` makes it as slow as the real Picktime: 0.75 s for each read and 6.5 s for each booking.
 
+## See why bookings fail
+
+Each booking writes one line to the log, with no name and no email.
+
+1. In the Azure portal, open the app's Application Insights resource.
+2. Select **Logs**, and change the mode to **KQL mode**.
+3. Paste this query and select **Run**. It shows the last 7 days.
+
+```kusto
+traces
+| where timestamp > ago(7d)
+| where message startswith "Booking."
+| extend Outcome = tostring(customDimensions.Outcome)
+| where Outcome in ("NotBooked", "NotKnown")
+| project
+    timestamp,
+    Date = format_datetime(todatetime(customDimensions.Date), "yyyy-MM-dd"),
+    Hour = toint(customDimensions.Hour),
+    Target = tostring(customDimensions.Target),
+    Outcome,
+    HttpStatus = toint(customDimensions.HttpStatus),
+    Reason = tostring(customDimensions.Reason),
+    ElapsedMs = tolong(customDimensions.ElapsedMs)
+| order by timestamp desc
+```
+
+| Outcome | Meaning |
+| --- | --- |
+| `NotBooked` | Picktime refused the hour. `Reason` holds its message. |
+| `NotKnown` | Picktime gave no clear answer, so the hour may be booked. Check it on Picktime. |
+
+Many lines with "Auth token validation error" mean that the token must be replaced.
+
+## Replace the Picktime token
+
+Picktime's public booking page holds the token, and the API sends it with each booking. No code change is needed to replace it.
+
+1. Open [the club's booking page](https://www.picktime.com/thwac), and view its source (Ctrl+U).
+2. Search for `scanToken`. Copy the text between the two backticks after it, without the backticks.
+3. In the Azure portal, open the Static Web App. Under **Settings**, select **Environment variables**.
+4. Put the new text in `Picktime__ScanToken`. Select **Apply**, then **Apply** again.
+5. After the next booking, run the query above. The booking must not be in it.
+
+Do not put the token in the repository. A space or a line break at its ends does no harm. The API does not start when the setting is missing, has a space or a line break inside it, or holds a letter that is not ASCII, such as "é".

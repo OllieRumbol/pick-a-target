@@ -14,12 +14,40 @@ internal static class TestServices
 {
     public const string BaseUrl = "https://picktime.test/";
 
+    public const string ScanToken = "invented-scan-token";
+
     public static readonly IReadOnlySet<DateOnly> NoFreshDays = FrozenSet<DateOnly>.Empty;
 
     public static ServiceProvider Build(StubHttpMessageHandler handler, FakeTimeProvider time)
     {
+        var services = CreateServices();
+        services.AddSingleton<TimeProvider>(time);
+
+        // By name, because the booking client's own handler would win over a default for all clients.
+        foreach (var clientName in new[] { PicktimeClient.ReadClientName, BookingService.BookingClientName })
+        {
+            services.AddHttpClient(clientName).ConfigurePrimaryHttpMessageHandler(() => handler);
+        }
+
+        return services.BuildServiceProvider();
+    }
+
+    /// <summary>
+    /// For a test that reads how the HTTP clients are set up. It must not send a request.
+    /// </summary>
+    public static ServiceProvider BuildWithRealHandlers()
+    {
+        return CreateServices().BuildServiceProvider();
+    }
+
+    private static ServiceCollection CreateServices()
+    {
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["Picktime:BaseUrl"] = BaseUrl })
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Picktime:BaseUrl"] = BaseUrl,
+                ["Picktime:ScanToken"] = ScanToken,
+            })
             .Build();
 
         var services = new ServiceCollection();
@@ -27,10 +55,8 @@ internal static class TestServices
 
         // The Functions host gives the log. Fake logging lets a test read every line.
         services.AddFakeLogging();
-        services.AddSingleton<TimeProvider>(time);
-        services.ConfigureHttpClientDefaults(builder => builder.ConfigurePrimaryHttpMessageHandler(() => handler));
 
-        return services.BuildServiceProvider();
+        return services;
     }
 
     /// <summary>

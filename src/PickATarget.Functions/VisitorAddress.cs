@@ -20,23 +20,40 @@ public static class VisitorAddress
     private const string ForwardedForHeader = "X-Forwarded-For";
 
     /// <summary>
-    /// True when the request could replace the real headers in the trigger's data. The host fills that data from
-    /// the query string and a JSON body first, and adds the real headers only when no entry has the name "Headers".
-    /// A request with a limit here never needs a body, so any body counts. A chunked body has no length, only the
-    /// Transfer-Encoding header.
+    /// True when a query entry could replace the real headers in the trigger's data. The host fills that data from
+    /// the query string and a JSON body first, and adds the real headers only when no entry has the name "Headers",
+    /// in any letter case. Check the body too, with <see cref="HasBody"/> or <see cref="HasHeadersEntry(JsonElement)"/>.
     /// </summary>
-    public static bool CanBeForged(HttpRequest request)
+    public static bool HasHeadersEntry(IQueryCollection query)
     {
-        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(query);
 
         // The query's names match in any letter case.
-        return request.Query.ContainsKey(HeadersEntry)
-            || request.ContentLength > 0
-            || request.Headers.TransferEncoding.Count > 0;
+        return query.ContainsKey(HeadersEntry);
     }
 
     /// <summary>
-    /// Returns the visitor's address without its port, or <see cref="NotKnown"/>. Check <see cref="CanBeForged"/> first.
+    /// The same check for a JSON body. Only the names at the top of the body can replace the headers.
+    /// </summary>
+    public static bool HasHeadersEntry(JsonElement body)
+    {
+        return body.EnumerateObject().Any(entry => entry.Name.Equals(HeadersEntry, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// For a call that never needs a body, so that its body does not have to be read. A chunked body has no length,
+    /// only the Transfer-Encoding header.
+    /// </summary>
+    public static bool HasBody(HttpRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        return request.ContentLength > 0 || request.Headers.TransferEncoding.Count > 0;
+    }
+
+    /// <summary>
+    /// Returns the visitor's address without its port, or <see cref="NotKnown"/>.
+    /// Refuse a request with its own "Headers" entry first, or the address can be false.
     /// </summary>
     public static string Read(FunctionContext context)
     {

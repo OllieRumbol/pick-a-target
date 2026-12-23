@@ -55,6 +55,7 @@ API settings. In Azure they are the Static Web App's environment variables. Loca
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | *(set by Azure)* | Azure added this setting when Application Insights was turned on, on 23 December 2026. |
 
 * The API does not start when the token or the address is missing. A missing token must not look like a refused booking.
+* A space or a line break at the ends of the token is removed. The API does not start when one is inside the token, or when the token holds a letter that is not ASCII, because the copy is then damaged.
 * The ids in spec section 5.4 are constants in the code. They are public, and spec section 8 assumes they do not change.
 * `local.settings.example.json` is in the repository, with the fake Picktime's address and an invented token. A new clone and CI copy it to `local.settings.json`.
 * The page has no settings. It calls `/api` on its own address. Locally and in the browser tests, Vite's proxy passes `/api` to the local API.
@@ -92,7 +93,7 @@ The pattern is copied by hand. The projects do not share code, and PicktimeAutom
 
 * `PicktimeAutomation.Services/PicktimeApiService.cs`: how it builds the read, and how it sorts the booking answers.
 * `PicktimeAutomation.Services/BookingPayload.cs`: the exact field names of a booking.
-* `PicktimeAutomation.Services/ServiceCollectionExtensions.cs`: two HTTP clients, one for reads and one for bookings. Here the one more try for a read is in `PicktimeClient` itself, not a handler on the read client, so it can never reach a booking.
+* `PicktimeAutomation.Services/ServiceCollectionExtensions.cs`: two HTTP clients, one for reads and one for bookings. Here the one more try for a read is in `PicktimeClient` itself, not a handler on the read client, so it can never reach a booking. The booking client follows no redirect, because that would send the booking again, and keeps no cookies, because they would link one archer to the next.
 * `PicktimeAutomation.AzureFunctions/Extensions/TelemetryExtensions.cs` and `host.json`: how it sends every log line to Application Insights.
 * `portfolio`: ESLint, Prettier, TypeScript, Vitest and Playwright setup, `ci.yml` and `dependabot.yml`.
 * `docs/design/booking-page.html`: the look, and the rules for choosing a half-target. It is a reference, as spec section 4 says. Its styles are carried over. Its script is written again as tested TypeScript.
@@ -195,7 +196,7 @@ The booking has 25 seconds, which leaves time inside Azure's 45. **It is never s
 | 200 with `status: false`, and the message says the time overlaps | Taken |
 | 200 with `status: false`, and any other message | Not booked |
 | 401, 403 or any other 4xx | Not booked |
-| 5xx, network error, timeout, or a 200 with a body that cannot be read | Not known |
+| 5xx, network error, timeout, a 200 with a body that cannot be read, or any other status, such as a redirect | Not known |
 | The archer closes the page | The call to Picktime carries on to its end, so that the outcome is logged |
 | Fair-use limit reached | 429, and nothing is sent to Picktime |
 | Unexpected error in the API | 500 with a general message. The page shows Not known. |
@@ -223,6 +224,8 @@ Application Insights, turned on for the Static Web App. The functions write with
 | Fair-use limit reached | The count only, not the address |
 
 * The HTTP client's own log lines are kept at Warning and above. Otherwise each week read writes 256 lines, and the daily cap in section 8.1 stops the log.
+* Picktime writes the message, so it could repeat what the archer typed. The names, the email and the token are taken out of it before it is logged.
+* When Picktime gives no answer that can be read, the line holds the app's own words for it, in place of the message.
 * Never logged: names, emails, the token, the visitor's address, or any part of a booking answer except its message.
 * To see why bookings fail, the owner opens **Logs** in Application Insights and runs a saved query. The README holds it. Many "Auth token validation error" lines mean that the token must be replaced.
 
