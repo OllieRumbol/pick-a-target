@@ -2,7 +2,7 @@
 
 > **What this document is for:** It answers *what do we do next?* It splits the approved design into small, verifiable steps and tracks progress against them.
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 "Test 5" means row 5 of the test table in plan 7.2. "Check A" means row A of the hand checks below it.
 
@@ -77,7 +77,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - Carried to T5: the API's own `X-Robots-Tag` and `Cache-Control`. Carried to T10: add `e2e` to `deploy`'s `needs`, and copy `local.settings.example.json` before CI starts the API host.
     - Evidence: pull request #5
 
-- [ ] **T5: Create the Azure resources and deploy the bare version**
+- [x] **T5: Create the Azure resources and deploy the bare version**
   - Refs: plan 2, 3.2, 5, 6, 7.2 (test 35, check B), 8.1, 8.2, 9 (risk 10); spec 6.7 (Cost, Access, Fault finding)
   - Depends on: T4
   - Done when:
@@ -92,21 +92,12 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - The worker sends its logs as plan 3.2 says. A log line for a week read shows in Application Insights, with each field in plan 5 as its own value. The HTTP client logs only warnings (plan 5).
     - The temporary function for check B is online, and test 35 passes.
   - Verify: the owner runs `az login`. Then `az staticwebapp show` gives the Free plan, and `curl -s -D - -o /dev/null` on the page and on `/api/week` shows the headers. The owner checks the budget, both daily caps and the log line in the portal
-  - Notes: `/review-plan` ran again on 2026-12-22, because the plan had changed. The owner chose to hide the address in the log, and accepted plan 9 risk 10 until T17.
-    - One worker middleware sets `X-Robots-Tag`, `Cache-Control` and `nosniff` on every API answer, errors included. It runs before the error middleware, so that the error answer has them too. T6 removes `/api/headers`, `HeadersFunction` and its test.
-    - The deploy job fails, and does not deploy, when the token is set and `SITE_HOST_NAME` is not. So the address can never be printed without the mask.
-    - The log setup runs only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set. Locally, the host prints the worker's logs. If Azure adds another setting name, such as `APPINSIGHTS_INSTRUMENTATIONKEY`, the owner replaces it with `APPLICATIONINSIGHTS_CONNECTION_STRING`, copied from the Application Insights resource, and plan 2 records it.
-    - The first deploy showed that Azure adds its own access tokens to each request, in `Authorization` and `X-MS-AUTH-TOKEN`. So `/api/headers` returns values only for `CLIENT-IP`, `X-Original-For` and `X-Forwarded-For`, and only the names of the other headers. Online, none of the three held the caller's own address: `CLIENT-IP` held another public address, `X-Original-For` a loopback address, and `X-Forwarded-For` was absent. ASP.NET Core can move that value to `HttpContext.Connection.RemoteIpAddress`, which `/api/headers` does not show. Check B needs this settled first.
-    - Checkpoint, 2026-12-22: pull request #6 is merged and the first deploy worked. The portal setup before the deploy is in that pull request. Its log hides the site's address. The page and `/api/week` are online with the headers of plan 6. The portal offers Application Insights only for an app with at least one function, so it comes after the first deploy. Next: deploy the limited `/api/headers` and check it online, then Application Insights, its setting name and workspace, both daily caps, the log line, and the free hours against Picktime.
-    - Differences:
-
-      | Source | Old | New | Owner's answer |
-      | --- | --- | --- | --- |
-      | Plan 6 | `nosniff` only on `/api/headers` (test 35) | `nosniff` on every API answer | Keep it everywhere, 2026-12-22 |
-      | Plan 8.1 | Everything in West Europe | The Static Web App in East US 2, because West Europe did not accept new customers | East US 2, 2026-12-22 |
-      | Plan 7.2, test 35 | `/api/headers` returns every request header | Values of only the three address headers, and only the names of the others | Yes, limit it, 2026-12-22 |
-      | Spec | None from T5. The approved plan review fixes in commit 854901d changed spec 4, plan 6 (Input checks) and plan 7.2 (tests 33 and 34). | | |
-      | Design and wording | None. The page does not change. | | |
+  - Notes:
+    - Approved plan changes: 6 (`nosniff` on every API answer), 7.2 (test 35, check B) and 8.1 (East US 2, the workspace, the log size). T6's item on plan 6 now allows the connection too.
+    - One worker middleware sets the plan 6 headers on every API answer. It runs before the error middleware, so that the error answer has them too.
+    - Carried to T6: Azure adds its own access tokens to each request, so never return every header. Online, no header held the caller's own address, so check `connectionAddress` first. Then remove `HeadersFunction` and its test.
+    - Carried to T6: Azure's own logs are about 30 KB for each minute the API is awake, or 43 MB in a day without sleep. The cap is 50 MB. Compare a normal day with the cap at the cost check.
+    - Evidence: pull requests #6, #7 and #8.
 
 - [ ] **T6: Measure the bare version, and decide**
   - Refs: spec 6.7 (Speed, Fair use); plan 7.2 (checks A, B and F), 9 (risks 1 and 3)
@@ -114,7 +105,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
   - Done when:
     - Check A is done, and the 10 times are in the pull request.
     - Check B is done, and the temporary function is removed.
-    - Plan 6 says which header holds the address, whether it has a port, and how a false one is refused.
+    - Plan 6 says which header, or the connection, holds the address, whether it has a port, and how a false one is refused.
     - The owner has decided what to do if the first visit takes more than 5 seconds. The spec or plan records the decision.
     - Cost analysis shows £0, one week after T5.
   - Verify: the owner reads the 10 times and the cost page

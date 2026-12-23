@@ -3,7 +3,7 @@
 > **What this document is for:** It answers *how will we build it?* It turns the approved requirements in spec.md into a design, and it is agreed before any code is written.
 
 Status: Approved on 21 December 2026
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 "The design" means `docs/design/design.md` and its mock-up.
 
@@ -52,7 +52,7 @@ API settings. In Azure they are the Static Web App's environment variables. Loca
 | `Picktime__ScanToken` | *(secret)* | **Secret.** The token in spec section 5.3. The owner copies a new one from the club's public booking page. It is not taken from PicktimeAutomation. |
 | `Picktime__BaseUrl` | `https://www.picktime.com/` | Locally it is the fake Picktime (section 7.1), so a local run cannot make a real booking. |
 | `FUNCTIONS_WORKER_RUNTIME` | `dotnet-isolated` | Local and CI runs only. In Azure, `staticwebapp.config.json` sets the runtime. |
-| `APPLICATIONINSIGHTS_CONNECTION_STRING` | *(set by Azure)* | Azure adds a setting when Application Insights is turned on. Its documentation does not give the name, so the name is checked in the first deployment, and recorded here. |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | *(set by Azure)* | Azure added this setting when Application Insights was turned on, on 23 December 2026. |
 
 * The API does not start when the token or the address is missing. A missing token must not look like a refused booking.
 * The ids in spec section 5.4 are constants in the code. They are public, and spec section 8 assumes they do not change.
@@ -294,14 +294,14 @@ Application Insights, turned on for the Static Web App. The functions write with
 | 32 | An hour that has started shows its own words. A name of 51 characters cannot be typed | 6.2.2, 6.8 | The archer is told to try again when that cannot work |
 | 33 | A caller that stops ends the read of a day, unless another caller is waiting for that day | 6.7 | Reads that nobody wants, or a waiting archer's read cut off |
 | 34 | A booking carries on to its end and is logged when the caller stops | 6.8 | An hour booked on Picktime with no line in the log |
-| 35 | The temporary function for check B returns the values of only the three headers that can hold the visitor's address, and only the names of the others, as JSON with `nosniff` and `no-store`, and logs nothing | 6.7 | Azure's access tokens shown to anyone, a page on the site's own address that runs a script, or a visitor's address in the log |
+| 35 | The temporary function for check B returns the connection's address, the values of only `CLIENT-IP`, `X-Original-For` and `X-Forwarded-For`, and only the names of the other headers, as JSON with `nosniff` and `no-store`, and logs nothing | 6.7 | Azure's access tokens shown to anyone, a page on the site's own address that runs a script, or a visitor's address in the log |
 
 After the first deployment, by hand:
 
 | # | Check | Spec |
 | --- | --- | --- |
 | A | The first visit after 30 minutes without use, timed 5 times, and a normal visit, timed 5 times | 6.7 |
-| B | Which request header holds the visitor's address, and that a visitor cannot forge it. A temporary function at `/api/headers` (test 35) shows them. It is removed after the check | 6.7 |
+| B | Which request header, or the connection, holds the visitor's address, and that a visitor cannot forge it. A temporary function at `/api/headers` (test 35) shows both. It is removed after the check | 6.7 |
 | C | The free hours match Picktime's own page, for 8 half-targets on 8 days | 9 |
 | D | One real booking by the owner, its email, and its line in the log. The owner then cancels it from the email | 9 |
 | E | The owner and their friend each book from their own phone, one of them in iPhone Safari | 6.7, 9 |
@@ -320,10 +320,10 @@ One resource group, in West Europe. The Static Web App's API is in East US 2: St
 | Azure Static Web App | Free | 100 GB of traffic a month, 250 MB for one copy of the site, 10 apps in a subscription. Over 100 GB, the site stops. It is not billed. | Under 1 GB: about 0.5 MB for a first visit, and 2,000 visits a month |
 | The API: the Static Web App's own Functions | Included in the Free plan, on Consumption hosting | 1 million calls and 400,000 GB-seconds a month, for all Function Apps in the subscription together | About 7,000 calls and 55,500 GB-seconds (14%) |
 | A budget in Cost Management, on the subscription | Part of the Azure account | Microsoft's pages show no price for it. The portal is checked when it is made. | One budget of £1 a month, which sends an email |
-| Application Insights, with its Log Analytics workspace | Pay as you go | 5 GB a month for the whole billing account, so it is shared with the owner's other projects. Kept 90 days at no charge | Under 0.1 GB. A daily cap of 0.05 GB, set on both, limits it to about 1.6 GB a month |
+| Application Insights, with its Log Analytics workspace | Pay as you go | 5 GB a month for the whole billing account, so it is shared with the owner's other projects. Kept 90 days at no charge | Up to about 1.3 GB if the API never sleeps, at about 30 KB a minute, measured on 23 December 2026. Most of it is Azure's own metrics. A daily cap of 0.05 GB, set on both, limits it to about 1.6 GB a month |
 | GitHub repository and Actions | Free | Test time on GitHub's standard machines is free for a public repository. 500 MB of stored builds and reports, shared by all the owner's repositories. | About 10 minutes for each run of the tests |
 
-* Application Insights is turned on from the Static Web App's **Application Insights** page. Microsoft's monitoring page says that this makes it in the Static Web App's resource group. Where its workspace goes is checked when it is made, and recorded here.
+* Application Insights is turned on from the Static Web App's **Application Insights** page. Microsoft's monitoring page says that this makes it in the Static Web App's resource group. Azure puts its workspace in a default resource group outside this project. So the owner makes a workspace named `log-pick-a-target` in this project's resource group, in East US 2 like Application Insights, and points Application Insights at it. Then the project's logs are deleted with the resource group, and the workspace's daily cap affects no other project.
 * **Whether the API can be billed is not clear.** Microsoft's pages for the Free plan list no charge for it. The pricing page says that such APIs run "at Azure Functions Consumption plan rates". So this plan treats it as billable above the allowance: $0.20 for each million calls, and $0.000016 for each GB-second.
 * The API's expected use is 2,000 visits with 3 reads each of 5 seconds, and 1,000 booked hours of 7 seconds, all at the largest memory size that is billed (1.5 GB). Ten times that use would cost about $2.50 a month.
 * The API is charged only while a call runs. It has no server that is paid for by the hour. Nobody chooses a server size, so none can be chosen by mistake.
