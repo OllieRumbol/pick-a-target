@@ -36,10 +36,10 @@
     height: 44px;
     margin-top: 3px;
     padding: 0 12px;
-    background: light-dark(#ffffff, rgb(255 255 255 / 0.12));
+    background: var(--band-field);
     border: 1px solid transparent;
     border-radius: 10px;
-    color: light-dark(#14171b, #ffffff);
+    color: var(--band-field-ink);
     font-weight: 500;
     /* Safari on an iPhone zooms in when a field has smaller text. */
     font-size: 16px;

@@ -3,6 +3,12 @@
     min-width: 0;
 }
 
+/* The Book bar covers the bottom of the screen. This keeps a control clear of it when the
+   keyboard moves there. The bar is 125px high on a phone, and the ring needs a little more. */
+html {
+    scroll-padding-bottom: 136px;
+}
+
 body {
     margin: 0;
     background: var(--page);

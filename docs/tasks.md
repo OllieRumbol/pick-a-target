@@ -212,6 +212,7 @@ Base branch: `release/booking-page`
 
     - For T11 and T12: `FreeHoursList` is temporary plain text. The grids replace it. Day view shows only today until T12 adds the day buttons. No card shows while the week loads.
     - For T11 to T15: browser tests import `test` from `e2e/pageTest.ts`, which fixes the clock and answers `/api/week` with the example week. `findLayoutFaults` checks a page for the design's layout faults.
+    - For T13: `scroll-padding-bottom` in `global.css` keeps a focused control clear of the Book bar. Raise it when the picks make the bar higher.
     - For T15: call `saveDetails` after a booking. It returns false when the browser refuses, and then the page must not say "saved". It keeps what it gets, so trim first.
     - For T16: the job does not start the API host yet. Test 27 needs it, with Azure Functions Core Tools and a copy of `local.settings.example.json`.
 

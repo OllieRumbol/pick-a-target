@@ -9,6 +9,11 @@
         color-mix(in srgb, var(--brand) 55%, #05060a)
     );
     --band-ink: #ffffff;
+    --band-field: light-dark(#ffffff, rgb(255 255 255 / 0.12));
+    --band-field-ink: light-dark(#14171b, #ffffff);
+    /* The chosen Day or Week. The same in light and dark, because it sits on the band. */
+    --band-chosen: #ffffff;
+    --band-chosen-ink: #14171b;
     --page: light-dark(
         color-mix(in srgb, var(--brand) 7%, #f7f8fa),
         color-mix(in srgb, var(--brand) 9%, #0c0d10)

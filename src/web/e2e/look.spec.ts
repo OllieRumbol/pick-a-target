@@ -122,6 +122,31 @@ for (const colorScheme of themes) {
     });
 }
 
+for (const width of [375, 1280]) {
+    test(`the Book bar does not cover the control with the focus at ${width} px`, async ({
+        page,
+    }) => {
+        await open(page, width);
+        const forgetMe = page.getByRole("button", { name: "Forget me" });
+        // Put the button behind the bar, at the bottom of the screen.
+        await forgetMe.evaluate((button) =>
+            scrollBy(0, button.getBoundingClientRect().bottom - innerHeight),
+        );
+        const bar = await boxOf(page.getByRole("contentinfo"));
+        expect((await boxOf(forgetMe)).y).toBeGreaterThan(bar.y);
+
+        await forgetMe.focus();
+
+        // The ring adds 5 px.
+        await expect
+            .poll(async () => {
+                const button = await boxOf(forgetMe);
+                return button.y + button.height + 5;
+            })
+            .toBeLessThanOrEqual(bar.y);
+    });
+}
+
 test("your details take two rows on a phone, with fields for a finger", async ({
     page,
 }) => {

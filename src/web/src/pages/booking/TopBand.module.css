@@ -53,10 +53,9 @@
     outline-color: var(--band-ink);
 }
 
-/* White in both light and dark, because it sits on the band. */
 .views button[aria-pressed="true"] {
-    background: #ffffff;
-    color: #14171b;
+    background: var(--band-chosen);
+    color: var(--band-chosen-ink);
     box-shadow: var(--shadow);
 }
 
