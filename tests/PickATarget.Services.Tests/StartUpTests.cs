@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using PickATarget.Services.Extensions;
+using PickATarget.Services.Options;
 
 namespace PickATarget.Services.Tests;
 
@@ -45,8 +47,8 @@ public sealed class StartUpTests
     [DataRow(null, DisplayName = "Missing")]
     [DataRow("", DisplayName = "Empty")]
     [DataRow(" ", DisplayName = "Blank")]
-    [DataRow("invented-scan-token\n", DisplayName = "A line break at the end")]
-    [DataRow("invented scan token", DisplayName = "Spaces")]
+    [DataRow("invented scan token", DisplayName = "Spaces inside")]
+    [DataRow("invented-scan\n-token", DisplayName = "A line break inside")]
     [DataRow("invented-scan-tökén", DisplayName = "Letters that a header cannot hold")]
     public async Task StartAsync_TokenMissingOrNotAHeaderValue_DoesNotStart(string? scanToken)
     {
@@ -56,6 +58,22 @@ public sealed class StartUpTests
 
         Assert.Contains("Picktime__ScanToken", exception.Message);
         Assert.DoesNotContain("invented", exception.Message);
+    }
+
+    // A careless copy must not take the site down.
+    [TestMethod]
+    [DataRow($"{ScanToken} ", DisplayName = "A space at the end")]
+    [DataRow($" {ScanToken}", DisplayName = "A space at the start")]
+    [DataRow($"{ScanToken}\r\n", DisplayName = "A line break at the end")]
+    [DataRow($"\t{ScanToken}\n", DisplayName = "A tab and a line break")]
+    public async Task StartAsync_TokenHasSpaceAtItsEnds_StartsWithTheCleanToken(string scanToken)
+    {
+        using var host = BuildHost(BaseUrl, scanToken);
+
+        await host.StartAsync();
+        await host.StopAsync();
+
+        Assert.AreEqual(ScanToken, host.Services.GetRequiredService<IOptions<PicktimeOptions>>().Value.ScanToken);
     }
 
     private static IHost BuildHost(string? baseUrl, string? scanToken)

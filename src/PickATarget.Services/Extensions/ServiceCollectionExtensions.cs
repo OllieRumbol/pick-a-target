@@ -20,6 +20,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IValidateOptions<PicktimeOptions>, PicktimeOptionsValidator>();
         services.AddOptions<PicktimeOptions>()
             .Bind(configuration.GetSection(PicktimeOptions.SectionName))
+            // A copy of the token can pick up a space or a line break at its ends. This runs before the check.
+            .PostConfigure(picktime => picktime.ScanToken = picktime.ScanToken?.Trim() ?? string.Empty)
             .ValidateOnStart();
 
         services.AddSingleton(TimeProvider.System);

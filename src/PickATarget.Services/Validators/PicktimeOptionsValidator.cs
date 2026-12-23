@@ -24,16 +24,17 @@ public sealed class PicktimeOptionsValidator : IValidateOptions<PicktimeOptions>
 
         if (!IsHeaderValue(options.ScanToken))
         {
-            return ValidateOptionsResult.Fail("Picktime__ScanToken must be set to the token from the club's booking page, with no spaces or line breaks.");
+            return ValidateOptionsResult.Fail("Picktime__ScanToken must be set to the token from the club's booking page. It cannot hold a space, a line break or a letter that is not ASCII.");
         }
 
         return ValidateOptionsResult.Success;
     }
 
     /// <summary>
-    /// The token goes into a header. A line break from a careless copy would make every booking fail.
+    /// The token goes into a header. .NET cannot send a line break or a letter that is not ASCII, and a space
+    /// inside the token means a damaged copy. Each one would make every booking fail.
     /// </summary>
-    private static bool IsHeaderValue(string? token)
+    private static bool IsHeaderValue(string token)
     {
         return !string.IsNullOrEmpty(token) && token.All(character => character is > ' ' and <= '~');
     }

@@ -173,7 +173,7 @@ Base branch: `release/booking-page`
 
       | Source | Old version | New version | Owner's answer |
       | --- | --- | --- | --- |
-      | Plan 2 | The app does not start when the token is missing | Also when the token holds a space or a line break | Internal. Such a token cannot be sent |
+      | Plan 2 | The app does not start when the token is missing | Spaces and line breaks at the ends of the token are removed. The app also does not start when one is inside it, or when it holds a letter that is not ASCII | "Clean the ends", 2026-12-23 |
       | Plan 3.2 | A booking client with no retry | Also no redirects and no cookies | Internal |
       | Plan 4.2 | No row for another status, such as a redirect | Not known | Not asked. Spec 6.5 decides it: "No clear answer" |
       | Plan 5 | Picktime's message, cut to 200 characters | The names, the email and the token are taken out first. The app's own words when there is no answer | Internal. Spec 6.7 needs it |

@@ -81,4 +81,4 @@ Picktime's public booking page holds the token, and the API sends it with each b
 4. Put the new text in `Picktime__ScanToken`. Select **Apply**, then **Apply** again.
 5. After the next booking, run the query above. The booking must not be in it.
 
-Do not put the token in the repository. The API does not start when the setting is missing, or holds a space or a line break.
+Do not put the token in the repository. A space or a line break at its ends does no harm. The API does not start when the setting is missing, has a space or a line break inside it, or holds a letter that is not ASCII, such as "é".

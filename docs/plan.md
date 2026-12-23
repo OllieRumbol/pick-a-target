@@ -54,7 +54,8 @@ API settings. In Azure they are the Static Web App's environment variables. Loca
 | `FUNCTIONS_WORKER_RUNTIME` | `dotnet-isolated` | Local and CI runs only. In Azure, `staticwebapp.config.json` sets the runtime. |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | *(set by Azure)* | Azure added this setting when Application Insights was turned on, on 23 December 2026. |
 
-* The API does not start when the token or the address is missing, or when the token holds a space or a line break from a bad copy. A bad token must not look like a refused booking.
+* The API does not start when the token or the address is missing. A missing token must not look like a refused booking.
+* A space or a line break at the ends of the token is removed. The API does not start when one is inside the token, or when the token holds a letter that is not ASCII, because the copy is then damaged.
 * The ids in spec section 5.4 are constants in the code. They are public, and spec section 8 assumes they do not change.
 * `local.settings.example.json` is in the repository, with the fake Picktime's address and an invented token. A new clone and CI copy it to `local.settings.json`.
 * The page has no settings. It calls `/api` on its own address. Locally and in the browser tests, Vite's proxy passes `/api` to the local API.
