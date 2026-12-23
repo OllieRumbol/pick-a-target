@@ -4,6 +4,9 @@ import type { Day, HalfTargetName } from "@/services/weekApi";
 
 export type LoadedDay = Extract<Day, { loaded: true }>;
 
+// The start of each hour that can be booked: 07:00 to 22:00.
+export const allHours = Array.from({ length: 16 }, (_, index) => index + 7);
+
 // One hour that the archer picked. The date is a London date, such as "2026-12-22".
 export type PickedHour = {
     date: string;

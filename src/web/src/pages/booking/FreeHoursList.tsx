@@ -2,7 +2,7 @@ import { halfTargetNames, type Day } from "@/services/weekApi";
 import { dayLabel, hoursText } from "./weekText";
 import styles from "./FreeHoursList.module.css";
 
-// The free hours of each day as plain text (task T3). T11 and T12 replace it with the grids.
+// The free hours of each day as plain text (task T3). T12 replaces it with the day grid.
 export function FreeHoursList({ days }: { days: Day[] }) {
     return (
         <div className={styles.days}>

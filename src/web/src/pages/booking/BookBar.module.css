@@ -23,24 +23,6 @@
     color: var(--soft);
 }
 
-.book {
-    background: var(--act);
-    color: var(--act-ink);
-    border: 0;
-    border-radius: 12px;
-    min-height: 50px;
-    padding: 0 28px;
-    font-weight: 600;
-    font-size: 17px;
-    white-space: nowrap;
-}
-
-.book:disabled {
-    background: var(--field);
-    color: var(--soft);
-    cursor: default;
-}
-
 /* The button sits beside the message. */
 @media (min-width: 600px) {
     .row {

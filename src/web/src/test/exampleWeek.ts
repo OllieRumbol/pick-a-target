@@ -1,7 +1,7 @@
 // The example week in spec section 6.6: Sunday 20 to Sunday 27 December 2026, seen at
 // 19:00 on the Sunday. The bookings are the invented ones in the design's mock-up.
 
-import type { LondonHour } from "@/booking/hours";
+import { allHours, type LondonHour } from "@/booking/hours";
 import {
     halfTargetNames,
     type Day,
@@ -82,8 +82,6 @@ const bookings: Record<string, Bookings> = {
         "4b": [17, 18],
     },
 };
-
-const allHours = Array.from({ length: 16 }, (_, index) => index + 7);
 
 // A loaded day with every hour free, less these bookings.
 export function dayWith(date: string, booked: Bookings) {

@@ -10,10 +10,18 @@
     box-shadow: var(--shadow);
 }
 
-.heading {
+/* The heading, with the key under it. */
+.top {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+}
+
+.top h2 {
     font: 600 22px/1.1 var(--head);
     letter-spacing: -0.01em;
-    margin-bottom: 14px;
 }
 
 /* A wider card with less padding, so that the grid has more room. */
@@ -27,7 +35,7 @@
         border-radius: 14px;
     }
 
-    .heading {
+    .top {
         padding-inline: 6px;
     }
 }
@@ -38,8 +46,12 @@
     }
 }
 
+/* Wide enough for the dates and the whole key on one line. */
 @media (min-width: 1024px) {
-    .heading {
+    .top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
         margin-bottom: 12px;
     }
 }

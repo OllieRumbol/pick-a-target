@@ -1,0 +1,100 @@
+.cell {
+    height: var(--cell-height);
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: var(--cell);
+    font: 600 15px/1 var(--head);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cell:disabled {
+    cursor: default;
+}
+
+.free:hover {
+    background: var(--cell-hover);
+    box-shadow: inset 0 0 0 2px var(--act-line);
+}
+
+/* A faint fill with no edge, so that it does not look like an empty field. */
+.past {
+    background: color-mix(in srgb, var(--cell) 45%, transparent);
+}
+
+.loading {
+    animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+    to {
+        opacity: 0.45;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading {
+        animation: none;
+    }
+}
+
+.notLoaded {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--soft);
+}
+
+.full {
+    background: var(--full);
+    color: var(--full-ink);
+}
+
+/* One row of four pairs. */
+.bars {
+    display: flex;
+    gap: 1px;
+    width: min(100%, 104px);
+    height: 16px;
+    margin: auto;
+    padding: 0 3px;
+    pointer-events: none;
+}
+
+.bars i {
+    flex: 1;
+    background: var(--slot);
+    border-radius: 2px;
+}
+
+.bars i:nth-child(2n):not(:last-child) {
+    margin-right: 3px;
+}
+
+.bars .booked {
+    background: var(--booked);
+}
+
+/* Two rows of two pairs, so that a bar is wide enough to see: targets 1 and 2 above, 3 and 4
+   below. The key has the same shape. */
+@media (max-width: 599px) {
+    .bars {
+        display: grid;
+        grid-template-columns: 1fr 1fr 3px 1fr 1fr;
+        gap: 3px 1px;
+        width: 100%;
+        height: 30px;
+    }
+
+    .bars i:nth-child(2n):not(:last-child) {
+        margin: 0;
+    }
+
+    .bars i:nth-child(4n + 3) {
+        grid-column: 4;
+    }
+
+    .bars i:nth-child(4n + 4) {
+        grid-column: 5;
+    }
+}

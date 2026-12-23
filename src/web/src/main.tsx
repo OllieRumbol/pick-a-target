@@ -1,6 +1,8 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BookingPage } from "@/pages/booking/BookingPage";
+import { createQueryClient } from "@/services/queryClient";
 import "@/styles/fonts.css";
 import "@/styles/tokens.css";
 import "@/styles/global.css";
@@ -12,6 +14,8 @@ if (root === null) {
 
 createRoot(root).render(
     <StrictMode>
-        <BookingPage />
+        <QueryClientProvider client={createQueryClient()}>
+            <BookingPage />
+        </QueryClientProvider>
     </StrictMode>,
 );

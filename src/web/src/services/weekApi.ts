@@ -26,12 +26,31 @@ export class WeekReadError extends Error {
     }
 }
 
+export class NoDayLoadedError extends Error {
+    constructor() {
+        super("Picktime gave no day of the week.");
+        this.name = "NoDayLoadedError";
+    }
+}
+
+// Azure stops an API call after 45 seconds (plan section 4.3).
+export const readTimeoutMs = 45_000;
+
 export async function fetchWeek(signal: AbortSignal): Promise<Week> {
-    const response = await fetch("/api/week", { signal });
+    const response = await fetch("/api/week", {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(readTimeoutMs)]),
+    });
 
     if (!response.ok) {
         throw new WeekReadError(response.status);
     }
 
-    return (await response.json()) as Week;
+    const week = (await response.json()) as Week;
+
+    // The status is 200 even when no day loaded (plan section 3.3).
+    if (!week.days.some((day) => day.loaded)) {
+        throw new NoDayLoadedError();
+    }
+
+    return week;
 }

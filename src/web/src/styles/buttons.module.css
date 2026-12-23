@@ -1,0 +1,33 @@
+/* The two kinds of button outside the band (design section 8). */
+.filled {
+    background: var(--act);
+    color: var(--act-ink);
+    border: 0;
+    border-radius: 12px;
+    min-height: 50px;
+    padding: 0 28px;
+    font-weight: 600;
+    font-size: 17px;
+    white-space: nowrap;
+}
+
+.filled:disabled {
+    background: var(--field);
+    color: var(--soft);
+    cursor: default;
+}
+
+/* Also for a link, which needs the first three rules to look like a button. */
+.outline {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    background: none;
+    color: var(--act-line);
+    border: 1.5px solid var(--act-line);
+    border-radius: 10px;
+    min-height: 44px;
+    padding: 0 18px;
+    font-weight: 600;
+    white-space: nowrap;
+}

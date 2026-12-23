@@ -1,0 +1,114 @@
+.key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    align-items: center;
+    font-size: 14px;
+    color: var(--soft);
+}
+
+/* The four numbered pairs, and the words that explain them. */
+.legend {
+    display: flex;
+    flex-basis: 100%;
+    gap: 14px;
+    align-items: center;
+}
+
+.targets {
+    display: flex;
+    flex: none;
+    gap: 7px;
+    align-items: center;
+}
+
+.pair {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+}
+
+.pair b {
+    font: 600 14px/1 var(--head);
+    color: var(--ink);
+}
+
+.bars {
+    display: flex;
+    gap: 2px;
+    width: 26px;
+    height: 22px;
+}
+
+.bars i {
+    flex: 1;
+    border-radius: 2px;
+    background: var(--slot);
+}
+
+.words {
+    line-height: 1.4;
+}
+
+.item {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+}
+
+.bar {
+    width: 6px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--slot);
+}
+
+.key .booked {
+    background: var(--booked);
+}
+
+.pick {
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    background: var(--mine);
+}
+
+/* The pairs are in two rows, the same shape as the cells. */
+@media (max-width: 599px) {
+    .legend {
+        gap: 12px;
+    }
+
+    .targets {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 6px 8px;
+    }
+
+    .bars {
+        width: 22px;
+        height: 16px;
+    }
+
+    .words {
+        font-size: 13px;
+    }
+}
+
+@media (min-width: 600px) {
+    .legend {
+        flex-basis: auto;
+        padding-right: 20px;
+        border-right: 1px solid var(--line);
+    }
+}
+
+@media (min-width: 1024px) {
+    .key {
+        flex-wrap: nowrap;
+        margin-left: auto;
+    }
+}

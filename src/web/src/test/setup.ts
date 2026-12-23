@@ -6,3 +6,9 @@ import { cleanup } from "@testing-library/react";
 afterEach(() => {
     cleanup();
 });
+
+// jsdom has no layout, so it cannot scroll. The browser tests cover the scrolling.
+// Some tests run in Node, without a page.
+if (typeof window !== "undefined") {
+    window.scrollTo = () => {};
+}

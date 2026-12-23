@@ -5,7 +5,17 @@ type DatePart = "weekday" | "month";
 
 // "2026-12-23" gives "Wed 23".
 export function dayLabel(date: string): string {
-    return `${datePart(date, "weekday", "short")} ${dayOfMonth(date)}`;
+    return `${shortWeekday(date)} ${dayOfMonth(date)}`;
+}
+
+// "2026-12-23" gives "Wed".
+export function shortWeekday(date: string): string {
+    return datePart(date, "weekday", "short");
+}
+
+// "2026-12-03" gives 3.
+export function dayOfMonth(date: string): number {
+    return Number(date.split("-")[2]);
 }
 
 // "2026-12-23" gives "Wednesday 23 December".
@@ -29,17 +39,24 @@ export function hoursText(hours: number[]): string {
     if (hours.length === 0) {
         return "no free hours";
     }
-    return hours
-        .map((hour) => `${String(hour).padStart(2, "0")}:00`)
-        .join(", ");
+    return hours.map(hourLabel).join(", ");
+}
+
+// 7 gives "07:00".
+export function hourLabel(hour: number): string {
+    return `${String(hour).padStart(2, "0")}:00`;
+}
+
+// ["Wed 23", "Thu 24", "Fri 25"] gives "Wed 23, Thu 24 and Fri 25".
+export function joinWords(words: string[]): string {
+    if (words.length < 2) {
+        return words.join("");
+    }
+    return `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
 }
 
 function dayAndMonth(date: string): string {
     return `${dayOfMonth(date)} ${datePart(date, "month", "long")}`;
-}
-
-function dayOfMonth(date: string): number {
-    return Number(date.split("-")[2]);
 }
 
 function datePart(

@@ -1,3 +1,4 @@
+import buttons from "@/styles/buttons.module.css";
 import layout from "@/styles/layout.module.css";
 import styles from "./BookBar.module.css";
 
@@ -10,7 +11,7 @@ export function BookBar({ message }: { message: string }) {
                 <p className={styles.message} role="status">
                     {message}
                 </p>
-                <button className={styles.book} type="button" disabled>
+                <button className={buttons.filled} type="button" disabled>
                     Book
                 </button>
             </div>

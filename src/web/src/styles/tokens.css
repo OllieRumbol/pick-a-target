@@ -26,6 +26,20 @@
         color-mix(in srgb, var(--brand) 6%, #eef0f3),
         color-mix(in srgb, var(--brand) 12%, #23262c)
     );
+    /* An hour in the grid, a free bar, and what the colours mean everywhere. */
+    --cell: light-dark(
+        color-mix(in srgb, var(--brand) 5%, #eff1f4),
+        color-mix(in srgb, var(--brand) 9%, #202328)
+    );
+    --cell-hover: light-dark(
+        color-mix(in srgb, var(--brand) 14%, #ffffff),
+        color-mix(in srgb, var(--brand) 25%, #202328)
+    );
+    --slot: light-dark(#c9d0d8, #454c55);
+    --booked: light-dark(#dc2f3d, #e5484d);
+    --full: light-dark(#dc2f3d, #cf3339);
+    --full-ink: #ffffff;
+    --mine: #ffd23f;
     --act: var(--brand);
     --act-ink: #ffffff;
     /* The same blue for text and outlines. Lighter in dark mode, so that it can be read. */

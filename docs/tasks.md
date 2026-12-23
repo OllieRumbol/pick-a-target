@@ -208,7 +208,7 @@ Base branch: `release/booking-page`
     - For T16: the `e2e` job does not start the API host yet. Test 27 needs it, with Azure Functions Core Tools and a copy of `local.settings.example.json`.
     - Evidence: pull request #14.
 
-- [ ] **T11: Show the week**
+- [x] **T11: Show the week**
   - Refs: spec 6.1, 6.7 (Speed, Phones, Accessibility); design 5 (Week view, The key), 7 (While it loads), 9; plan 3.5 (Refresh), 4.3
   - Depends on: T10
   - Done when:
@@ -217,13 +217,19 @@ Base branch: `release/booking-page`
     - Tests 21, 23, 26 and 30 pass. Test 25 passes for week view.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - For T12: a day heading already opens its day (`openDay` in `BookingPage.tsx`). Day view still needs the day grid, the day buttons, the loading state, and **Try again** for a day that did not load.
+    - For T13: a free hour is a button that does nothing yet. Add the picks in `HourCell`. `hourState` says what an hour shows. Raise `scroll-padding-bottom` when picks make the Book bar higher.
+    - For T15: `useWeek` keeps the old week when a later read fails. Compare the picks with the new week after each read. `useLondonHour` gives the hour in London.
+    - The owner approved three differences from the mock-up, in design sections 5 and 7: "Open Tue 22" and "past" for screen readers, and day headings that stay in view.
+    - Evidence: pull request #15.
 
 - [ ] **T12: Show one day**
-  - Refs: spec 6.1 rule 8; design 5 (Day view, The key), 9
+  - Refs: spec 6.1 rule 8; design 5 (Day view, The key), 7 (While it loads), 9
   - Depends on: T11
   - Done when:
     - Day view, its day buttons and the **Day** and **Week** switch match the design at its 7 widths, in light and dark.
     - Pressing a day heading in week view opens that day.
+    - Loading, and a day that did not load with **Try again**, match the design in day view.
     - Test 25 passes for day view.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
