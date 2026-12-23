@@ -106,6 +106,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
       | Plan 8.1 | Everything in West Europe | The Static Web App in East US 2, because West Europe did not accept new customers | East US 2, 2026-12-22 |
       | Plan 7.2, test 35 | `/api/headers` returns every request header | Values of only the three address headers, and only the names of the others | Yes, limit it, 2026-12-22 |
       | Plan 7.2, test 35 and check B | Only request headers | The connection's address too | Yes, add it, 2026-12-22 |
+      | Plan 8.1 | The workspace stays where Azure puts it | Our own workspace, `log-pick-a-target`, in the project's resource group | Our own workspace, 2026-12-23 |
       | Spec | None from T5. The approved plan review fixes in commit 854901d changed spec 4, plan 6 (Input checks) and plan 7.2 (tests 33 and 34). | | |
       | Design and wording | None. The page does not change. | | |
 

@@ -52,7 +52,7 @@ API settings. In Azure they are the Static Web App's environment variables. Loca
 | `Picktime__ScanToken` | *(secret)* | **Secret.** The token in spec section 5.3. The owner copies a new one from the club's public booking page. It is not taken from PicktimeAutomation. |
 | `Picktime__BaseUrl` | `https://www.picktime.com/` | Locally it is the fake Picktime (section 7.1), so a local run cannot make a real booking. |
 | `FUNCTIONS_WORKER_RUNTIME` | `dotnet-isolated` | Local and CI runs only. In Azure, `staticwebapp.config.json` sets the runtime. |
-| `APPLICATIONINSIGHTS_CONNECTION_STRING` | *(set by Azure)* | Azure adds a setting when Application Insights is turned on. Its documentation does not give the name, so the name is checked in the first deployment, and recorded here. |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | *(set by Azure)* | Azure added this setting when Application Insights was turned on, on 23 December 2026. |
 
 * The API does not start when the token or the address is missing. A missing token must not look like a refused booking.
 * The ids in spec section 5.4 are constants in the code. They are public, and spec section 8 assumes they do not change.
@@ -323,7 +323,7 @@ One resource group, in West Europe. The Static Web App's API is in East US 2: St
 | Application Insights, with its Log Analytics workspace | Pay as you go | 5 GB a month for the whole billing account, so it is shared with the owner's other projects. Kept 90 days at no charge | Under 0.1 GB. A daily cap of 0.05 GB, set on both, limits it to about 1.6 GB a month |
 | GitHub repository and Actions | Free | Test time on GitHub's standard machines is free for a public repository. 500 MB of stored builds and reports, shared by all the owner's repositories. | About 10 minutes for each run of the tests |
 
-* Application Insights is turned on from the Static Web App's **Application Insights** page. Microsoft's monitoring page says that this makes it in the Static Web App's resource group. Where its workspace goes is checked when it is made, and recorded here.
+* Application Insights is turned on from the Static Web App's **Application Insights** page. Microsoft's monitoring page says that this makes it in the Static Web App's resource group. Azure puts its workspace in a default resource group outside this project. So the owner makes a workspace named `log-pick-a-target` in this project's resource group, in East US 2 like Application Insights, and points Application Insights at it. Then the project's logs are deleted with the resource group, and the workspace's daily cap affects no other project.
 * **Whether the API can be billed is not clear.** Microsoft's pages for the Free plan list no charge for it. The pricing page says that such APIs run "at Azure Functions Consumption plan rates". So this plan treats it as billable above the allowance: $0.20 for each million calls, and $0.000016 for each GB-second.
 * The API's expected use is 2,000 visits with 3 reads each of 5 seconds, and 1,000 booked hours of 7 seconds, all at the largest memory size that is billed (1.5 GB). Ten times that use would cost about $2.50 a month.
 * The API is charged only while a call runs. It has no server that is paid for by the hour. Nobody chooses a server size, so none can be chosen by mistake.
