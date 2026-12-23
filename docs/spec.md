@@ -254,7 +254,7 @@ The owner's example week, on Sunday 20 December 2026, with **Your target** set t
 
 | Subject | Requirement |
 | --- | --- |
-| Speed | The whole week shows within 5 seconds on a 4G phone connection. |
+| Speed | The whole week shows within 5 seconds on a 4G phone connection. The first visit after a quiet time can take up to 15 seconds, and the page shows that it is loading. |
 | Freshness | The grid is never more than 60 seconds old when the page opens. |
 | Load on Picktime | Archers who open the page within 45 seconds of each other share one set of reads, so more users do not mean 64 more calls each. |
 | Cost | £0 a month, within free allowances. |

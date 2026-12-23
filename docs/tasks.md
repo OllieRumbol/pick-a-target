@@ -112,7 +112,8 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
   - Notes: The cost check can wait for its week while T7 starts. This task stays unticked until then.
     - Check B is done. Plan 6 holds the result. It was measured from one internet connection, over IPv4. The site does not answer over IPv6.
     - Carried to T7 and T8: both limits use the visitor's address, as plan 6 says. T7 comes first, so it adds the code and its tests: the second-to-last entry, no port, and a request with its own `Headers` entry refused, in any letter case. T8 must look for that entry in the body itself, because every booking has a body.
-    - Checkpoint, 2026-12-23: the times of check A, the owner's decision on them, and the cost check are still open. `/api/headers` stays online until this change is deployed. After that, check that it answers 404.
+    - Check A is done. Plan 7.2 holds the result, and plan 9 (risk 1) holds the owner's decision. The logs showed that the API slept before each first visit. It sleeps after 20 to 25 minutes without use.
+    - Checkpoint, 2026-12-23: only the cost check is still open, about 30 December 2026. `/api/headers` stays online until this change is deployed. After that, check that it answers 404.
     - Differences:
 
       | Source | Old | New | Owner's answer |
@@ -123,7 +124,9 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
       | Plan 9, risk 3 | Unknown | Settled by check B | Approve the text, 2026-12-23 |
       | Plan 3.1 and 7.2, test 35 and check B | The temporary function | Removed, and check B done | Approve the text, 2026-12-23 |
       | Plan 3.3 and 7.2, and T7 and T8 | No answer for a refused week request, and no test of the address rule | 400 with Problem Details, and test 36 | Add the test, 2026-12-23 |
-      | Spec, design and wording | None | | |
+      | Spec 6.7 (Speed) | 5 seconds for every visit | Up to 15 seconds for the first visit after a quiet time | Allow 15 seconds, 2026-12-23 |
+      | Plan 7.2, check A, and 9, risk 1 | Not measured. Compile the API ahead of time first | Measured, and accepted without compiling ahead | Allow 15 seconds, 2026-12-23 |
+      | Design and wording | None | | |
 
 ---
 
