@@ -11,8 +11,8 @@ namespace PickATarget.Functions;
 /// <remarks>
 /// Azure adds its own access tokens to each request, in Authorization and X-MS-AUTH-TOKEN. So only the three
 /// address headers are returned with a value. The others are returned by name only.
-/// ASP.NET Core moves the last address in X-Forwarded-For to the connection, so that address is returned too.
-/// The host drops the other addresses. The trigger still has the header as the host received it, but next to the
+/// The host replaces X-Forwarded-For with the address that connected to it. ASP.NET Core moves that address to the
+/// connection, so it is returned too. The trigger still has the header as the host received it, but next to the
 /// access tokens, so only X-Forwarded-For is taken from there.
 /// The answer is JSON, so a browser never runs what it echoes. The function has no logger, because a header
 /// can hold the visitor's address, which plan section 5 does not allow in the log.
@@ -39,13 +39,21 @@ public static class HeadersFunction
 
         var connectionAddress = request.HttpContext.Connection.RemoteIpAddress?.ToString();
 
-        var originalForwardedFor = ReadOriginalForwardedFor(context);
+        var originalForwardedFor = ReadOriginalForwardedFor(request, context);
 
         return Results.Json(new { connectionAddress, originalForwardedFor, addressHeaders, otherHeaderNames });
     }
 
-    private static string? ReadOriginalForwardedFor(FunctionContext context)
+    private static string? ReadOriginalForwardedFor(HttpRequest request, FunctionContext context)
     {
+        // The host also puts the query string and a JSON body in the trigger's data. There, a visitor's own
+        // "Headers" takes the place of the real headers, so such a request gets no value.
+        var visitorCanReplaceHeaders = request.Query.ContainsKey("Headers") || request.ContentLength > 0;
+        if (visitorCanReplaceHeaders)
+        {
+            return null;
+        }
+
         // The trigger gives the headers as one JSON object, in a string.
         if (!context.BindingContext.BindingData.TryGetValue("Headers", out var headers) || headers is not string headersJson)
         {

@@ -72,6 +72,27 @@ public sealed class HeadersFunctionTests
         Assert.AreEqual(0, logger.Collector.Count);
     }
 
+    [TestMethod]
+    [DataRow("?headers=x", null, DisplayName = "In the query string")]
+    [DataRow("", 40L, DisplayName = "In a body")]
+    public async Task Run_WhenTheVisitorSendsTheirOwnHeadersEntry_ReturnsNoOriginalValue(string query, long? contentLength)
+    {
+        var httpContext = TestHttp.CreateContext();
+        httpContext.Request.QueryString = new QueryString(query);
+        httpContext.Request.ContentLength = contentLength;
+        // What the host then has in the trigger's data: the visitor's own text.
+        var context = new FakeFunctionContext(httpContext)
+        {
+            BindingData = new Dictionary<string, object?> { ["Headers"] = $$"""{"X-Forwarded-For":"{{VisitorAddress}}"}""" },
+        };
+
+        await RunThroughTheMiddlewareAsync(httpContext, context, new FakeLogger<ExceptionHandlingMiddleware>());
+
+        Assert.AreEqual(StatusCodes.Status200OK, httpContext.Response.StatusCode);
+        using var json = JsonDocument.Parse(TestHttp.ReadBody(httpContext));
+        Assert.AreEqual(JsonValueKind.Null, json.RootElement.GetProperty("originalForwardedFor").ValueKind);
+    }
+
     private static Task RunThroughTheMiddlewareAsync(
         HttpContext httpContext,
         FunctionContext context,
