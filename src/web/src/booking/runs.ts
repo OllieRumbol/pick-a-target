@@ -1,0 +1,58 @@
+// Picked hours in a row: the chips in the Book bar, and the club's 3-hour limit
+// (the design, section 6).
+
+import type { HalfTargetName } from "@/services/weekApi";
+import { picksAt, type PickedHour } from "./hours";
+
+// Hours next to each other on one half-target. `to` is the end, so 17 to 20 is 3 hours.
+export type Run = {
+    date: string;
+    target: HalfTargetName;
+    from: number;
+    to: number;
+};
+
+// Joins the picks into runs, in time order.
+export function joinRuns(picks: PickedHour[]): Run[] {
+    const runs: Run[] = [];
+    const inTimeOrder = [...picks].sort(
+        (a, b) =>
+            a.date.localeCompare(b.date) ||
+            a.hour - b.hour ||
+            a.target.localeCompare(b.target),
+    );
+
+    for (const { date, hour, target } of inTimeOrder) {
+        const runBefore = runs.find(
+            (run) =>
+                run.date === date && run.target === target && run.to === hour,
+        );
+
+        if (runBefore) {
+            runBefore.to = hour + 1;
+        } else {
+            runs.push({ date, target, from: hour, to: hour + 1 });
+        }
+    }
+
+    return runs;
+}
+
+// The first day with more than 3 hours in a row, on any half-targets. Gives null when
+// there is none. The page only warns: booking still works.
+export function findDayOverLimit(picks: PickedHour[]): string | null {
+    const dates = [...new Set(picks.map((pick) => pick.date))].sort();
+
+    return dates.find((date) => isOverLimit(picks, date)) ?? null;
+}
+
+function isOverLimit(picks: PickedHour[], date: string): boolean {
+    const isPicked = (hour: number) => picksAt(picks, date, hour).length > 0;
+
+    // An hour with 3 more after it makes 4 in a row.
+    return picks
+        .filter((pick) => pick.date === date)
+        .some(({ hour }) =>
+            [hour + 1, hour + 2, hour + 3].every((next) => isPicked(next)),
+        );
+}
