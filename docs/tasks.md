@@ -202,6 +202,18 @@ Base branch: `release/booking-page`
     - Test 22 passes, except its part about saving after a booking.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - Checkpoint: the page, its tests and the `e2e` job are written. Left: the job must run once on the pull request, then both rulesets must require it, with the owner's yes.
+    - Differences:
+
+      | Source | Old | New | Answer |
+      | --- | --- | --- | --- |
+      | Design (`booking-page.html`, `design.md` section 8) | The keyboard ring on **Day** and **Week** is cobalt, so it does not show on the band in light mode | It is white, as on the fields. Both design files say so now | Yes, 2026-12-23 |
+      | Spec, plan, wording | None | | |
+
+    - For T11 and T12: `FreeHoursList` is temporary plain text. The grids replace it. Day view shows only today until T12 adds the day buttons. No card shows while the week loads.
+    - For T11 to T15: browser tests import `test` from `e2e/pageTest.ts`, which fixes the clock and answers `/api/week` with the example week. `findLayoutFaults` checks a page for the design's layout faults.
+    - For T15: call `saveDetails` after a booking. It returns false when the browser refuses, and then the page must not say "saved". It keeps what it gets, so trim first.
+    - For T16: the job does not start the API host yet. Test 27 needs it, with Azure Functions Core Tools and a copy of `local.settings.example.json`.
 
 - [ ] **T11: Show the week**
   - Refs: spec 6.1, 6.7 (Speed, Phones, Accessibility); design 5 (Week view, The key), 7 (While it loads), 9; plan 3.5 (Refresh), 4.3
