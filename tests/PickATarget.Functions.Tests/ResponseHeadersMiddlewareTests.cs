@@ -39,7 +39,7 @@ public sealed class ResponseHeadersMiddlewareTests
         AssertHasTheHeadersOfPlan6(httpContext.Response);
     }
 
-    internal static void AssertHasTheHeadersOfPlan6(HttpResponse response)
+    private static void AssertHasTheHeadersOfPlan6(HttpResponse response)
     {
         Assert.AreEqual("noindex, nofollow", response.Headers["X-Robots-Tag"].ToString());
         Assert.AreEqual("no-store", response.Headers.CacheControl.ToString());
