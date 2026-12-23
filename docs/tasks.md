@@ -2,7 +2,7 @@
 
 > **What this document is for:** It answers *what do we do next?* It splits the approved design into small, verifiable steps and tracks progress against them.
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 "Test 5" means row 5 of the test table in plan 7.2. "Check A" means row A of the hand checks below it.
 
@@ -117,7 +117,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
   - Done when:
     - Check A is done, and the 10 times are in the pull request.
     - Check B is done, and the temporary function is removed.
-    - Plan 6 says which header holds the address, whether it has a port, and how a false one is refused.
+    - Plan 6 says which header, or the connection, holds the address, whether it has a port, and how a false one is refused.
     - The owner has decided what to do if the first visit takes more than 5 seconds. The spec or plan records the decision.
     - Cost analysis shows £0, one week after T5.
   - Verify: the owner reads the 10 times and the cost page

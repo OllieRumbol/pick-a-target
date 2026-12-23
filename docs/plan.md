@@ -3,7 +3,7 @@
 > **What this document is for:** It answers *how will we build it?* It turns the approved requirements in spec.md into a design, and it is agreed before any code is written.
 
 Status: Approved on 21 December 2026
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 "The design" means `docs/design/design.md` and its mock-up.
 
