@@ -95,6 +95,7 @@ public sealed class BookingServiceTests
     [DataRow(HttpStatusCode.OK, """{ "message": "Appointment fixed" }""", BookingOutcome.NotKnown)]
     [DataRow(HttpStatusCode.TemporaryRedirect, "", BookingOutcome.NotKnown)]
     [DataRow(HttpStatusCode.NoContent, "", BookingOutcome.NotKnown)]
+    [DataRow(HttpStatusCode.Accepted, Fixed, BookingOutcome.NotKnown)]
     public async Task BookAsync_PicktimeAnswers_GivesTheOutcomeAndSendsOnce(HttpStatusCode status, string body, BookingOutcome expected)
     {
         using var handler = new StubHttpMessageHandler((_, _) => Task.FromResult(StubHttpMessageHandler.Json(body, status)));
