@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -42,11 +42,19 @@ function renderPage() {
     );
 }
 
+// Both of these count the reads.
 function answerWeek(days: Day[] = exampleWeek) {
-    server.use(http.get("/api/week", () => HttpResponse.json({ days })));
+    const reads = { count: 0 };
+    server.use(
+        http.get("/api/week", () => {
+            reads.count++;
+            return HttpResponse.json({ days });
+        }),
+    );
+    return reads;
 }
 
-// Answers with an error, and counts the reads. The page writes the cause to the console.
+// The page writes the cause of the failure to the console.
 function failWeek() {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const reads = { count: 0 };
@@ -292,16 +300,6 @@ describe("when Picktime is not answering", () => {
         await expectPicktimeDown();
     });
 
-    it("says so when the device has no connection", async () => {
-        vi.spyOn(console, "error").mockImplementation(() => {});
-        vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
-        server.use(http.get("/api/week", () => HttpResponse.error()));
-
-        renderPage();
-
-        await expectPicktimeDown();
-    });
-
     it("shows the week when Try again works", async () => {
         const user = userEvent.setup();
         failWeek();
@@ -322,22 +320,44 @@ describe("when Picktime is not answering", () => {
 describe("coming back to the page", () => {
     const later = (time: string) => vi.setSystemTime(new Date(time));
 
-    it("reads again after more than a minute", async () => {
+    it("reads again after more than a minute, and not before", async () => {
         answerWeek();
         renderPage();
         await weekIsShown();
-        answerWeek(without("2026-12-23"));
+        const reads = answerWeek(without("2026-12-23"));
 
         later("2026-12-20T19:30:59Z");
         comeBack();
-        expect(screen.getByRole("status")).toHaveTextContent(
-            "Pick the hours you want.",
-        );
+        // Long enough for a read to start.
+        await new Promise((done) => setTimeout(done, 100));
+        expect(reads.count).toBe(0);
 
         later("2026-12-20T19:31:01Z");
         comeBack();
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Wed 23 didn’t load",
+        );
+        expect(reads.count).toBe(1);
+    });
+
+    it("says so when there is no connection, and reads again when it is back", async () => {
+        answerWeek();
+        renderPage();
+        await weekIsShown();
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        server.use(http.get("/api/week", () => HttpResponse.error()));
+        act(() => void window.dispatchEvent(new Event("offline")));
+
+        later("2026-12-20T19:45:00Z");
+        comeBack();
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+            "Couldn’t get the latest bookings.",
+        );
+
+        answerWeek();
+        act(() => void window.dispatchEvent(new Event("online")));
+        await waitFor(() =>
+            expect(screen.queryByRole("alert")).not.toBeInTheDocument(),
         );
     });
 

@@ -52,13 +52,19 @@ describe("londonHour and londonClock", () => {
 
     it.each(["America/Los_Angeles", "Pacific/Kiritimati"])(
         "stay the same on a device in %s",
-        (timeZone) => {
+        async (timeZone) => {
             vi.stubEnv("TZ", timeZone);
+            // Loaded again, because it reads the time zone once, when it loads.
+            vi.resetModules();
+            const away = await import("./londonTime");
 
             const time = new Date("2026-12-22T17:05:00Z");
 
-            expect(londonHour(time)).toEqual({ date: "2026-12-22", hour: 17 });
-            expect(londonClock(time)).toBe("17:05");
+            expect(away.londonHour(time)).toEqual({
+                date: "2026-12-22",
+                hour: 17,
+            });
+            expect(away.londonClock(time)).toBe("17:05");
         },
     );
 });
