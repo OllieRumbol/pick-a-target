@@ -152,7 +152,7 @@ Base branch: `release/booking-page`
     - The limits count a full IPv6 address. The live site has no IPv6 address (2026-12-23). If Azure adds one, count its first 64 bits.
     - Evidence: pull request #11.
 
-- [ ] **T8: Book one hour, with its limit**
+- [x] **T8: Book one hour, with its limit**
   - Refs: spec 5.2, 5.3, 6.4 rule 3, 6.5, 6.7 (Privacy, Security, Fair use, Fault finding); plan 2, 3.3 (Book one hour), 3.5 (Fair-use count), 4.2, 5, 6
   - Depends on: T7
   - Done when:
@@ -164,20 +164,11 @@ Base branch: `release/booking-page`
     - Tests 2, 3, 4, 10, 11, 12, 13 and 34 pass, and test 36 passes for bookings.
   - Verify: `dotnet test`
   - Notes:
-    - Tests and local runs use the fake Picktime only. No real booking was made.
+    - Approved plan change: 2 (spaces and line breaks at the ends of the token are removed). Internal: 3.2, 4.2 (any other status, such as a redirect, is Not known), 5.
     - For T15: the API does not trim the names or the email. A space round the email gets 400. The page must trim them before it sends them.
     - For T15: a day that has gone also gets `reason: started`, for a page that stays open past midnight.
-    - The bookings and the fresh reads have separate counts, so one does not use up the other.
     - For T18: Picktime's answers were checked against the fake Picktime only. Compare the log line of the real booking.
-    - Differences:
-
-      | Source | Old version | New version | Owner's answer |
-      | --- | --- | --- | --- |
-      | Plan 2 | The app does not start when the token is missing | Spaces and line breaks at the ends of the token are removed. The app also does not start when one is inside it, or when it holds a letter that is not ASCII | "Clean the ends", 2026-12-23 |
-      | Plan 3.2 | A booking client with no retry | Also no redirects and no cookies | Internal |
-      | Plan 4.2 | No row for another status, such as a redirect | Not known | Not asked. Spec 6.5 decides it: "No clear answer" |
-      | Plan 5 | Picktime's message, cut to 200 characters | The names, the email and the token are taken out first. The app's own words when there is no answer | Internal. Spec 6.7 needs it |
-      | Spec, design and wording | None | | |
+    - Evidence: pull request #12.
 
 ---
 
