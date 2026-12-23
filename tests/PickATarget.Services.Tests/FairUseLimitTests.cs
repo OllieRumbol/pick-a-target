@@ -19,7 +19,7 @@ public sealed class FairUseLimitTests
     public void TryUse_31stUseIn10Minutes_IsRefusedForThatAddressOnly()
     {
         using var provider = TestServices.Build(NoPicktime(), new FakeTimeProvider(Now));
-        var limit = provider.GetRequiredService<FairUseLimit>();
+        var limit = provider.GetRequiredKeyedService<FairUseLimit>(FairUseLimit.FreshReads);
 
         for (var use = 1; use <= 30; use++)
         {
@@ -37,7 +37,7 @@ public sealed class FairUseLimitTests
     {
         var time = new FakeTimeProvider(Now);
         using var provider = TestServices.Build(NoPicktime(), time);
-        var limit = provider.GetRequiredService<FairUseLimit>();
+        var limit = provider.GetRequiredKeyedService<FairUseLimit>(FairUseLimit.FreshReads);
 
         limit.TryUse(Address);
         time.Advance(TimeSpan.FromMinutes(5));
@@ -58,7 +58,7 @@ public sealed class FairUseLimitTests
     public void TryUse_LimitReached_LogsTheCountAndNotTheAddress()
     {
         using var provider = TestServices.Build(NoPicktime(), new FakeTimeProvider(Now));
-        var limit = provider.GetRequiredService<FairUseLimit>();
+        var limit = provider.GetRequiredKeyedService<FairUseLimit>(FairUseLimit.FreshReads);
 
         for (var use = 1; use <= 31; use++)
         {

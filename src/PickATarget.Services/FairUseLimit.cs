@@ -4,9 +4,20 @@ namespace PickATarget.Services;
 
 /// <summary>
 /// Counts what each visitor's address used in the last 10 minutes, in memory only (plan section 3.5).
+/// The app has two, each with its own counts: <see cref="FreshReads"/> and <see cref="Bookings"/>.
 /// </summary>
 public sealed partial class FairUseLimit
 {
+    /// <summary>
+    /// The registration key of the limit for fresh reads.
+    /// </summary>
+    public const string FreshReads = "FreshReads";
+
+    /// <summary>
+    /// The registration key of the limit for booked hours.
+    /// </summary>
+    public const string Bookings = "Bookings";
+
     public const int MaxUses = 30;
 
     public static readonly TimeSpan Window = TimeSpan.FromMinutes(10);

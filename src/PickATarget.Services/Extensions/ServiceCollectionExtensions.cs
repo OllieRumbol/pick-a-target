@@ -27,20 +27,34 @@ public static class ServiceCollectionExtensions
 
         // No retry handler: PicktimeClient tries a failed read once more itself, for every kind of failure in
         // plan section 4.1, including an answer with status false.
-        services.AddHttpClient(PicktimeClient.ReadClientName, (serviceProvider, client) =>
-        {
-            var picktime = serviceProvider.GetRequiredService<IOptions<PicktimeOptions>>().Value;
-            client.BaseAddress = new Uri(picktime.BaseUrl);
-        });
+        services.AddHttpClient(PicktimeClient.ReadClientName, SetBaseAddress);
+
+        // A booking is never sent twice, and an archer's details go to Picktime's own address only. So there is no
+        // retry handler, and no redirect is followed. Cookies are off, because all archers share this client.
+        services.AddHttpClient(BookingService.BookingClientName, SetBaseAddress)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+            });
 
         // Singletons, because PicktimeClient holds the limit of 16 reads at a time for the whole app,
-        // SharedDays holds the reads that archers share, and FairUseLimit holds the counts.
+        // SharedDays holds the reads that archers share, and each FairUseLimit holds its counts.
         services.AddSingleton<PicktimeClient>();
         services.AddSingleton<DayReader>();
         services.AddSingleton<SharedDays>();
         services.AddSingleton<WeekReader>();
-        services.AddSingleton<FairUseLimit>();
+        services.AddSingleton<BookingRequestValidator>();
+        services.AddSingleton<BookingService>();
+        services.AddKeyedSingleton<FairUseLimit>(FairUseLimit.FreshReads);
+        services.AddKeyedSingleton<FairUseLimit>(FairUseLimit.Bookings);
 
         return services;
+    }
+
+    private static void SetBaseAddress(IServiceProvider serviceProvider, HttpClient client)
+    {
+        var picktime = serviceProvider.GetRequiredService<IOptions<PicktimeOptions>>().Value;
+        client.BaseAddress = new Uri(picktime.BaseUrl);
     }
 }

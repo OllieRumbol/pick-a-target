@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using System.Globalization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Azure.Functions.Worker;
+using Microsoft.Extensions.DependencyInjection;
 using PickATarget.Services;
 
 namespace PickATarget.Functions;
@@ -19,7 +20,7 @@ public sealed class WeekFunction
     private readonly WeekReader _weekReader;
     private readonly FairUseLimit _freshReadLimit;
 
-    public WeekFunction(WeekReader weekReader, FairUseLimit freshReadLimit)
+    public WeekFunction(WeekReader weekReader, [FromKeyedServices(FairUseLimit.FreshReads)] FairUseLimit freshReadLimit)
     {
         ArgumentNullException.ThrowIfNull(weekReader);
         ArgumentNullException.ThrowIfNull(freshReadLimit);
@@ -44,7 +45,7 @@ public sealed class WeekFunction
         // A call without `fresh` has no limit, so its address is not needed.
         if (request.Query.TryGetValue(FreshParameter, out var fresh))
         {
-            if (VisitorAddress.CanBeForged(request))
+            if (VisitorAddress.HasHeadersEntry(request.Query) || VisitorAddress.HasBody(request))
             {
                 return Results.Problem(
                     title: "A call with fresh cannot have a body, or an entry with the name Headers.",
