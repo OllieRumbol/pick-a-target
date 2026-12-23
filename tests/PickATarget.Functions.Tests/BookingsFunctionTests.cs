@@ -217,6 +217,31 @@ public sealed class BookingsFunctionTests
         Assert.AreEqual(30, picktime.Bookings);
     }
 
+    // Test 12: for each outcome, and when the limit is reached. BookingServiceTests has the details in Picktime's answer.
+    [TestMethod]
+    [DataRow(HttpStatusCode.OK, Booked)]
+    [DataRow(HttpStatusCode.OK, Taken)]
+    [DataRow(HttpStatusCode.Unauthorized, Refused)]
+    [DataRow(HttpStatusCode.BadGateway, "")]
+    public async Task Run_AnyOutcomeAndTheLimit_LogsNoDetailsAndNoAddress(HttpStatusCode picktimeStatus, string picktimeBody)
+    {
+        var picktime = new Picktime(picktimeBody, picktimeStatus);
+        using var services = picktime.BuildServices();
+
+        for (var hour = 1; hour <= 31; hour++)
+        {
+            await RunAsync(services, Body(), visitor: "203.0.113.7");
+        }
+
+        var log = string.Join('\n', services.GetFakeLogCollector().GetSnapshot().Select(record => $"{record.Message} {record.Exception}"));
+        Assert.Contains("Booking.", log);
+        Assert.Contains("Fair-use limit reached.", log);
+        foreach (var detail in new[] { "Robin", "Sample", "example.com", "invented-scan-token", "203.0.113.7" })
+        {
+            Assert.DoesNotContain(detail, log, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     // Test 34: the hour may be booked, so its line must be in the log.
     [TestMethod]
     public async Task Run_ArcherClosesThePageDuringTheBooking_CarriesOnAndLogsTheOutcome()
