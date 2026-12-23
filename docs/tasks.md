@@ -136,7 +136,7 @@ Goal: the API can share reads, book one hour safely, and refuse too much use.
 
 Base branch: `release/booking-page`
 
-- [ ] **T7: Share the week between archers**
+- [x] **T7: Share the week between archers**
   - Refs: spec 6.4 rule 4, 6.7 (Freshness, Load on Picktime); plan 3.3 (`fresh`), 3.5 (Sharing the reads, Fresh days, Fresh reads), 6 (Visitor's address)
   - Depends on: T5, and check B from T6
   - Done when:
@@ -146,6 +146,11 @@ Base branch: `release/booking-page`
     - Tests 7, 8, 8a and 33 pass, and test 36 passes for fresh reads.
   - Verify: `dotnet test`
   - Notes:
+    - Approved plan change: 3.3 (a call with `fresh` and any body gets 400). Internal: 4.1 (the 20 seconds count for each day).
+    - For T8: `VisitorAddress.Read` gives the address. `VisitorAddress.CanBeForged` refuses any body, so a booking needs its own check of the body.
+    - For T8: the bookings need a `FairUseLimit` of their own. The one registered now counts only the fresh reads.
+    - The limits count a full IPv6 address. The live site has no IPv6 address (2026-12-23). If Azure adds one, count its first 64 bits.
+    - Evidence: pull request #11.
 
 - [ ] **T8: Book one hour, with its limit**
   - Refs: spec 5.2, 5.3, 6.4 rule 3, 6.5, 6.7 (Privacy, Security, Fair use, Fault finding); plan 2, 3.3 (Book one hour), 3.5 (Fair-use count), 4.2, 5, 6

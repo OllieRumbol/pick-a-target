@@ -33,9 +33,13 @@ public static class ServiceCollectionExtensions
             client.BaseAddress = new Uri(picktime.BaseUrl);
         });
 
-        // Singletons, because PicktimeClient holds the limit of 16 reads at a time for the whole app.
+        // Singletons, because PicktimeClient holds the limit of 16 reads at a time for the whole app,
+        // SharedDays holds the reads that archers share, and FairUseLimit holds the counts.
         services.AddSingleton<PicktimeClient>();
+        services.AddSingleton<DayReader>();
+        services.AddSingleton<SharedDays>();
         services.AddSingleton<WeekReader>();
+        services.AddSingleton<FairUseLimit>();
 
         return services;
     }

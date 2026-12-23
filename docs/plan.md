@@ -122,7 +122,7 @@ GET /api/week?fresh=2026-12-22,2026-12-24
 * `days` always has 8 entries, today first, in London time. `free` has all 8 half-targets, and holds start hours. The example is shortened.
 * `fresh` names the days to read from Picktime again, as spec section 6.4 needs after a booking. A day outside the 8 is ignored.
 * The status is 200 even when no day loaded. The page then shows "Picktime isn’t answering".
-* A call with `fresh` and its own `Headers` entry gets 400 with Problem Details (section 6). A call without `fresh` has no limit, so it is not checked.
+* A call with `fresh` and its own `Headers` entry, or with any body, gets 400 with Problem Details (section 6). A call without `fresh` has no limit, so it is not checked.
 
 **Book one hour**
 
@@ -177,7 +177,7 @@ Approved in the design. This plan adds nothing to it.
 
 ### 4.1 Reading a day from Picktime
 
-Each read has 5 seconds, and is tried once more when it fails. The whole week has 20 seconds. A day with any half-target missing is `loaded: false`.
+Each read has 5 seconds, and is tried once more when it fails. The whole week has 20 seconds, counted for each day from the start of its read. A day with any half-target missing is `loaded: false`.
 
 | Situation | Behaviour |
 | --- | --- |
