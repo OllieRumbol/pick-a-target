@@ -29,12 +29,20 @@ async function open(page: Page, width: number) {
     await page.evaluate(() => document.fonts.ready);
 }
 
+// In hundredths of a pixel, because Firefox gives 44.00000762939453 for a height of 44.
 async function boxOf(locator: Locator) {
     const box = await locator.boundingBox();
     if (box === null) {
         throw new Error("The element is not on the page.");
     }
-    return box;
+
+    const round = (value: number) => Math.round(value * 100) / 100;
+    return {
+        x: round(box.x),
+        y: round(box.y),
+        width: round(box.width),
+        height: round(box.height),
+    };
 }
 
 function colourOf(locator: Locator, property: "color" | "background-color") {
