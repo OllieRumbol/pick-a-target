@@ -101,7 +101,7 @@ Days go across and hours go down. Each hour on each day is one cell.
 | Faint fill | The hour has passed. |
 
 * Pointing at a cell shows the free half-targets, for example "Free: 1a, 2a, 3a". Screen readers read the same list.
-* Pressing a day heading (such as "Tue 22") opens that day in day view.
+* Pressing a day heading (such as "Tue 22") opens that day in day view. A screen reader says "Open Tue 22", so that an archer can also say the words on the button. The mock-up says the full date.
 * The heading shows the dates, for example "20 to 27 December". A week in two months shows both, for example "27 December to 3 January". Not in the mock-up.
 
 ### Day view
