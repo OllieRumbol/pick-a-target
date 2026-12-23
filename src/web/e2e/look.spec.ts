@@ -94,6 +94,37 @@ test("the band, the card and the page change with light and dark", async ({
     expect(await colourOf(card, "color")).not.toBe(lightText);
 });
 
+// axe does not report text that has exactly the colour of its background.
+test("the words on the band's controls can be read in light and dark", async ({
+    page,
+}) => {
+    const dark = "rgb(20, 23, 27)";
+    const white = "rgb(255, 255, 255)";
+    await page.emulateMedia({ colorScheme: "light" });
+    await open(page, 1280);
+    const chosen = page.getByRole("button", { name: "Week" });
+    const field = page.getByLabel("First name");
+    const target = page.getByLabel("Your target");
+
+    for (const control of [chosen, field, target]) {
+        await expect(control).toHaveCSS("background-color", white);
+        await expect(control).toHaveCSS("color", dark);
+    }
+
+    await page.emulateMedia({ colorScheme: "dark" });
+
+    // The chosen button stays white. The fields turn see-through, with white text.
+    await expect(chosen).toHaveCSS("background-color", white);
+    await expect(chosen).toHaveCSS("color", dark);
+    for (const control of [field, target]) {
+        await expect(control).toHaveCSS(
+            "background-color",
+            "rgba(255, 255, 255, 0.12)",
+        );
+        await expect(control).toHaveCSS("color", white);
+    }
+});
+
 for (const colorScheme of themes) {
     test(`the keyboard ring shows on the band in ${colorScheme} mode`, async ({
         page,
