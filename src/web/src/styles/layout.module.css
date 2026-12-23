@@ -1,0 +1,6 @@
+/* Keeps the content of the band, the page and the Book bar in line on a wide screen. */
+.wrap {
+    max-width: 1440px;
+    margin: 0 auto;
+    width: 100%;
+}

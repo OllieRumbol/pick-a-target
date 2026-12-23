@@ -1,0 +1,40 @@
+/* The design's colours and sizes (design section 8). The names are the mock-up's, so that its
+   rules carry over. The first colour is for light mode, and the second for dark mode. */
+:root {
+    color-scheme: light dark;
+
+    --brand: #2343d6;
+    --band: light-dark(
+        var(--brand),
+        color-mix(in srgb, var(--brand) 55%, #05060a)
+    );
+    --band-ink: #ffffff;
+    --band-field: light-dark(#ffffff, rgb(255 255 255 / 0.12));
+    --band-field-ink: light-dark(#14171b, #ffffff);
+    /* The chosen Day or Week. The same in light and dark, because it sits on the band. */
+    --band-chosen: #ffffff;
+    --band-chosen-ink: #14171b;
+    --page: light-dark(
+        color-mix(in srgb, var(--brand) 7%, #f7f8fa),
+        color-mix(in srgb, var(--brand) 9%, #0c0d10)
+    );
+    --bg: light-dark(#ffffff, color-mix(in srgb, var(--brand) 7%, #16181c));
+    --ink: light-dark(#14171b, #f1f3f5);
+    --soft: light-dark(#5b646e, #a7afb8);
+    --line: light-dark(#e2e6ea, #2b3036);
+    --field: light-dark(
+        color-mix(in srgb, var(--brand) 6%, #eef0f3),
+        color-mix(in srgb, var(--brand) 12%, #23262c)
+    );
+    --act: var(--brand);
+    --act-ink: #ffffff;
+    /* The same blue for text and outlines. Lighter in dark mode, so that it can be read. */
+    --act-line: light-dark(var(--brand), #a3b2ff);
+    --shadow: 0 1px 2px rgb(16 24 32 / 0.08), 0 2px 8px rgb(16 24 32 / 0.06);
+
+    --head: "Outfit Variable", system-ui, sans-serif;
+    --text: "Inter Variable", system-ui, sans-serif;
+
+    /* The space at the left and right of the page */
+    --side: max(16px, 2.5vw);
+}

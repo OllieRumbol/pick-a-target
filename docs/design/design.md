@@ -216,7 +216,7 @@ The main colour is **Cobalt**, `#2343d6`. It is used for:
 * the **Book** and **Done** buttons, filled,
 * the **Add these hours** button, as an outline (`#a3b2ff` in dark mode, so it can be read),
 * the chosen day buttons, filled,
-* the ring when you point at a free hour, and the focus ring,
+* the ring when you point at a free hour, and the focus ring. On the band the focus ring is white, so that it shows,
 * the chosen **Day** or **Week** is white on the band, with dark text,
 * a light tint on the page background (7%), the fields and the grid cells.
 

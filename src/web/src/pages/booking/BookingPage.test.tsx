@@ -1,14 +1,29 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import {
+    afterAll,
+    afterEach,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from "vitest";
+import { saveDetails } from "@/services/savedDetails";
 import type { Day } from "@/services/weekApi";
 import { BookingPage } from "./BookingPage";
 
 const server = setupServer();
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
-afterEach(() => server.resetHandlers());
+beforeEach(() => localStorage.clear());
+afterEach(() => {
+    server.resetHandlers();
+    vi.restoreAllMocks();
+});
 afterAll(() => server.close());
 
 const allFree = {
@@ -65,8 +80,15 @@ describe("BookingPage", () => {
             within(tuesday).getByText("1b: no free hours"),
         ).toBeInTheDocument();
         expect(within(tuesday).getByText("4b: 22:00")).toBeInTheDocument();
-        expect(screen.getAllByRole("region")).toHaveLength(8);
-        expect(screen.getByRole("status")).toBeEmptyDOMElement();
+        expect(
+            screen.getByRole("heading", { name: "22 to 29 December" }),
+        ).toBeInTheDocument();
+        expect(
+            within(screen.getByRole("main")).getAllByRole("region"),
+        ).toHaveLength(8);
+        expect(screen.getByRole("status")).toHaveTextContent(
+            "Pick the hours you want.",
+        );
         expect(
             screen.queryByText("Loading this week’s bookings…"),
         ).not.toBeInTheDocument();
@@ -107,9 +129,11 @@ describe("BookingPage", () => {
             await screen.findByText("Picktime isn’t answering"),
         ).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent(
-            "Picktime isn’t answering",
+            "Booking isn’t possible right now.",
         );
-        expect(screen.queryByRole("region")).not.toBeInTheDocument();
+        expect(
+            within(screen.getByRole("main")).queryByRole("region"),
+        ).not.toBeInTheDocument();
     });
 
     it("says Picktime is not answering when the API fails", async () => {
@@ -121,7 +145,7 @@ describe("BookingPage", () => {
             await screen.findByText("Picktime isn’t answering"),
         ).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent(
-            "Picktime isn’t answering",
+            "Booking isn’t possible right now.",
         );
     });
 
@@ -134,7 +158,107 @@ describe("BookingPage", () => {
             await screen.findByText("Picktime isn’t answering"),
         ).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent(
-            "Picktime isn’t answering",
+            "Booking isn’t possible right now.",
         );
+    });
+
+    it("shows the week first, and one day after the archer presses Day", async () => {
+        const user = userEvent.setup();
+        answerWeek(week());
+        render(<BookingPage />);
+        const dayButton = screen.getByRole("button", { name: "Day" });
+        const weekButton = screen.getByRole("button", { name: "Week" });
+        await screen.findByRole("heading", { name: "22 to 29 December" });
+        expect(weekButton).toHaveAttribute("aria-pressed", "true");
+        expect(dayButton).toHaveAttribute("aria-pressed", "false");
+
+        await user.click(dayButton);
+
+        expect(
+            screen.getByRole("heading", { name: "Tuesday 22 December" }),
+        ).toBeInTheDocument();
+        expect(
+            within(screen.getByRole("main")).getAllByRole("region"),
+        ).toHaveLength(1);
+        expect(dayButton).toHaveAttribute("aria-pressed", "true");
+        expect(weekButton).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("has a Book button that does nothing while nothing is picked", async () => {
+        answerWeek(week());
+
+        render(<BookingPage />);
+        await screen.findByText("Pick the hours you want.");
+
+        expect(screen.getByRole("button", { name: "Book" })).toBeDisabled();
+    });
+});
+
+describe("the archer's details", () => {
+    const robin = {
+        firstName: "Robin",
+        lastName: "Sample",
+        email: "robin@example.com",
+        target: "2b",
+    } as const;
+
+    function expectEmptyDetails() {
+        expect(screen.getByLabelText("First name")).toHaveValue("");
+        expect(screen.getByLabelText("Last name")).toHaveValue("");
+        expect(screen.getByLabelText("Email")).toHaveValue("");
+        expect(screen.getByLabelText("Your target")).toHaveValue("Any");
+        expect(
+            screen.queryByRole("button", { name: "Forget me" }),
+        ).not.toBeInTheDocument();
+    }
+
+    beforeEach(() => answerWeek(week()));
+
+    it("are empty on a first visit, with nothing to forget", async () => {
+        render(<BookingPage />);
+        await screen.findByText("Pick the hours you want.");
+
+        expectEmptyDetails();
+    });
+
+    it("fill in when they are saved, and Forget me clears them", async () => {
+        const user = userEvent.setup();
+        saveDetails(robin);
+        render(<BookingPage />);
+        await screen.findByText("Pick the hours you want.");
+        expect(screen.getByLabelText("First name")).toHaveValue("Robin");
+        expect(screen.getByLabelText("Last name")).toHaveValue("Sample");
+        expect(screen.getByLabelText("Email")).toHaveValue("robin@example.com");
+        expect(screen.getByLabelText("Your target")).toHaveValue("2b");
+        expect(
+            screen.getByText("Your details are saved on this device only."),
+        ).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Forget me" }));
+
+        expectEmptyDetails();
+        expect(localStorage).toHaveLength(0);
+        expect(screen.getByLabelText("First name")).toHaveFocus();
+    });
+
+    it("are not saved while the archer types", async () => {
+        const user = userEvent.setup();
+        render(<BookingPage />);
+        await screen.findByText("Pick the hours you want.");
+
+        await user.type(screen.getByLabelText("First name"), "Robin");
+
+        expect(localStorage).toHaveLength(0);
+    });
+
+    it("start empty when the browser refuses to save", async () => {
+        vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+            throw new DOMException("Access is denied.", "SecurityError");
+        });
+
+        render(<BookingPage />);
+        await screen.findByText("Pick the hours you want.");
+
+        expectEmptyDetails();
     });
 });

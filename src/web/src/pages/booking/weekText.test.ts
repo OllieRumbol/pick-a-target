@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dayLabel, hoursText } from "./weekText";
+import { dayLabel, hoursText, longDayLabel, weekLabel } from "./weekText";
 
 describe("dayLabel", () => {
     it.each([
@@ -24,8 +24,32 @@ describe("dayLabel on a device in another time zone", () => {
             vi.stubEnv("TZ", timeZone);
 
             expect(dayLabel("2026-12-22")).toBe("Tue 22");
+            expect(longDayLabel("2026-12-22")).toBe("Tuesday 22 December");
         },
     );
+});
+
+describe("longDayLabel", () => {
+    it.each([
+        { date: "2026-12-22", label: "Tuesday 22 December" },
+        { date: "2027-01-03", label: "Sunday 3 January" },
+    ])("gives $label for $date", ({ date, label }) => {
+        expect(longDayLabel(date)).toBe(label);
+    });
+});
+
+describe("weekLabel", () => {
+    it("names the month once for a week in one month", () => {
+        expect(weekLabel(["2026-12-20", "2026-12-21", "2026-12-27"])).toBe(
+            "20 to 27 December",
+        );
+    });
+
+    it("names both months for a week in two months", () => {
+        expect(weekLabel(["2026-12-27", "2026-12-28", "2027-01-03"])).toBe(
+            "27 December to 3 January",
+        );
+    });
 });
 
 describe("hoursText", () => {

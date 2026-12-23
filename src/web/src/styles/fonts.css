@@ -1,0 +1,19 @@
+/* The site serves its own fonts (plan section 3.5), so no visitor's address goes to Google.
+   The packages' own CSS also adds other alphabets. This page needs Latin letters only. */
+@font-face {
+    font-family: "Outfit Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2")
+        format("woff2");
+}
+
+@font-face {
+    font-family: "Inter Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+        format("woff2");
+}
