@@ -77,7 +77,7 @@ src/web/                          The page (Vite, React, TypeScript)
   public/staticwebapp.config.json Azure's runtime version and response headers
 
 src/PickATarget.Functions/        The API host: two HTTP functions, the header and error middleware,
-                                  and the log setup. Until check B, also the temporary headers function
+                                  and the log setup
 src/PickATarget.Services/         Picktime client, week reader, booking service, fair-use limit, London clock
 
 tests/PickATarget.Services.Tests/
@@ -158,9 +158,9 @@ None. Nothing is stored on the server. The shared week and the fair-use counts a
 | Fresh days after a booking | The page names the days. Each fresh read starts its own read of those days, and becomes the shared copy at once. An older read that ends later does not replace it. | The new booking must show, even when two archers finish at the same moment. The same test covered both cases. | Clear the shared copy when a booking ends: a read that is already running would still give the old answer. |
 | One hour in each booking call | Yes, one after the other | Azure stops an API call after 45 s, and an hour takes 6 to 7 s. It also gives a result for each hour as it arrives. | All hours in one call: 7 hours or more would be cut off. |
 | Refresh when the archer returns | TanStack Query, with data out of date after 60 s, and `retry: false` | It reads again when the page becomes visible and its data is old, which is spec section 6.1.7. By default it tries a failed read 3 more times. The API has already tried again, so that is off. | Hand-written timers and focus events. |
-| Fresh reads | At most 30 calls with `fresh` for one connection address in 10 minutes. After that it gets the shared copy. | A fresh read skips the shared copy, so without a limit one visitor could cause endless reads, on Picktime and on the API's allowance. 30 covers the most hours that can be booked in that time. | No limit. |
+| Fresh reads | At most 30 calls with `fresh` for one visitor's address (section 6) in 10 minutes. After that it gets the shared copy. | A fresh read skips the shared copy, so without a limit one visitor could cause endless reads, on Picktime and on the API's allowance. 30 covers the most hours that can be booked in that time. | No limit. |
 | Sending the bookings | A plain loop with `fetch` | It must never retry, or wait for the connection to come back. | TanStack Query's mutations: more settings to get right, for no gain. |
-| Fair-use count | In memory, by connection address, over the last 10 minutes | It is free, and no address is stored. | A storage table: it costs money, and stores addresses. |
+| Fair-use count | In memory, by visitor's address (section 6), over the last 10 minutes | It is free, and no address is stored. | A storage table: it costs money, and stores addresses. |
 | API style | Azure Functions with HTTP triggers | The Free plan offers nothing else. So the owner's rule to use controllers cannot apply. | Controllers. |
 | Test copies of the site | None. Only `main` is deployed. | Azure copies the settings to every test copy, so each pull request would get a public page that makes real bookings. | Azure's preview environments. |
 | Fonts | Outfit and Inter from the `@fontsource-variable` packages, served with the page. Latin letters only. | No call to Google, so no visitor's address goes there. Both have an open licence (OFL-1.1). | Google Fonts, as in the mock-up. |
@@ -222,7 +222,7 @@ Application Insights, turned on for the Static Web App. The functions write with
 | Fair-use limit reached | The count only, not the address |
 
 * The HTTP client's own log lines are kept at Warning and above. Otherwise each week read writes 256 lines, and the daily cap in section 8.1 stops the log.
-* Never logged: names, emails, the token, the connection address, or any part of a booking answer except its message.
+* Never logged: names, emails, the token, the visitor's address, or any part of a booking answer except its message.
 * To see why bookings fail, the owner opens **Logs** in Application Insights and runs a saved query. The README holds it. Many "Auth token validation error" lines mean that the token must be replaced.
 
 ---
@@ -233,6 +233,7 @@ Application Insights, turned on for the Static Web App. The functions write with
 | --- | --- |
 | Token | Only in Azure's settings and the local settings file. Never in the page, the repository or the log. |
 | What the API can do | It builds both Picktime calls itself from the date, the hour and the half-target name. It passes on no address, id or field from the page. |
+| Visitor's address | The limits use the second-to-last entry of the original `X-Forwarded-For`, without its port. Azure adds the last two entries: the visitor's address, then its own proxy's. Anything a visitor sends lands before them, so it is not used. The code reads the header from the function trigger's data, because the request itself holds only the proxy's address. A request with its own `Headers` entry, in the query string or the body, is refused, because it would replace the real headers there. Requests with no usable address share one count. |
 | Input checks | The date is one of the 8 days, the hour is 7 to 22 and has not started, the target is one of the 8, and the names and the email follow spec section 6.2. |
 | Other websites | The API sends no CORS headers and accepts only JSON, so another site's page cannot book through an archer's browser. |
 | Page headers | A content security policy that allows only the site itself, `X-Content-Type-Options`, `Referrer-Policy`, and no framing. |
@@ -294,14 +295,13 @@ Application Insights, turned on for the Static Web App. The functions write with
 | 32 | An hour that has started shows its own words. A name of 51 characters cannot be typed | 6.2.2, 6.8 | The archer is told to try again when that cannot work |
 | 33 | A caller that stops ends the read of a day, unless another caller is waiting for that day | 6.7 | Reads that nobody wants, or a waiting archer's read cut off |
 | 34 | A booking carries on to its end and is logged when the caller stops | 6.8 | An hour booked on Picktime with no line in the log |
-| 35 | The temporary function for check B returns the connection's address, the values of only `CLIENT-IP`, `X-Original-For` and `X-Forwarded-For`, the original `X-Forwarded-For` value, as the function's trigger received it, and only the names of the other headers, as JSON with `nosniff` and `no-store`, and logs nothing | 6.7 | Azure's access tokens shown to anyone, a page on the site's own address that runs a script, or a visitor's address in the log |
 
 After the first deployment, by hand:
 
 | # | Check | Spec |
 | --- | --- | --- |
 | A | The first visit after 30 minutes without use, timed 5 times, and a normal visit, timed 5 times | 6.7 |
-| B | Which request header, the original `X-Forwarded-For` value, or the connection holds the visitor's address, and that a visitor cannot forge it. A temporary function at `/api/headers` (test 35) shows them. It is removed after the check | 6.7 |
+| B | Which request header, the original `X-Forwarded-For` value, or the connection holds the visitor's address, and that a visitor cannot forge it. Done on 23 December 2026, with a temporary function that is now removed. Section 6 holds the result | 6.7 |
 | C | The free hours match Picktime's own page, for 8 half-targets on 8 days | 9 |
 | D | One real booking by the owner, its email, and its line in the log. The owner then cancels it from the email | 9 |
 | E | The owner and their friend each book from their own phone, one of them in iPhone Safari | 6.7, 9 |
@@ -353,7 +353,7 @@ One resource group, in West Europe. The Static Web App's API is in East US 2: St
 | --- | --- | --- | --- |
 | 1 | **The first visit after a quiet time is slow.** Azure stops the API when nobody uses it. Users of this service have reported 12 to 30 seconds for the next request, and one said in January 2026 that it had improved. This would break the 5 seconds in spec section 6.7. | Medium | Deploy a bare version first, before the page is built, and measure it (check A). If it is too slow: first compile the API ahead of time. If that is not enough, the owner chooses between a separate Function App, with a small storage cost, and a longer time in the spec for a first visit. |
 | 2 | The shared reads and the fair-use count are held by each copy of the app. If Azure runs two copies, or stops the app, the count can pass 30 and Picktime can get a second set of reads. | Low at club size | Accepted. An exact count needs paid storage. |
-| 3 | Azure may not pass on the visitor's address, or a visitor may be able to forge it. | Unknown | Check B, in the bare version. With no address, every archer would share one limit, so the design is settled before the limit is written. |
+| 3 | Azure may not pass on the visitor's address, or a visitor may be able to forge it. | Settled | Check B found the address, and false ones did not change it (section 6). |
 | 4 | Archers on the same connection, such as the club's Wi-Fi or a phone network, share the 30 hours. | Low | Accepted in the spec. The log shows if it happens. |
 | 5 | Picktime changes its calls, turns on a captcha, or blocks the app. | Low | The page says that it is not answering, and links to Picktime. The log shows why. |
 | 6 | The token stops working. | Low | The log shows it. The owner replaces it in the portal. |

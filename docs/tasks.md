@@ -110,14 +110,18 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - Cost analysis shows £0, one week after T5.
   - Verify: the owner reads the 10 times and the cost page
   - Notes: The cost check can wait for its week while T7 starts. This task stays unticked until then.
-    - Check B so far, on 2026-12-23: online, the connection and `CLIENT-IP` both hold the address of Azure's own proxy. It was the same on every call. False values in the address headers changed nothing. A local test showed that the trigger's data still has the whole `X-Forwarded-For` value, but the request does not.
-    - Checkpoint, 2026-12-23: next, deploy the original `X-Forwarded-For` value in `/api/headers`, and finish check B online. Then write the result in plan 6, and remove the function. Check A runs on the live site at the same time, so nothing is deployed until it ends.
-    - Carried to T8: a `Headers` entry in the query string or a JSON body replaces the real headers in the trigger's data. So a limit that reads the address there must first refuse such a request.
+    - Check B is done. Plan 6 holds the result. It was measured from one internet connection, over IPv4. The site does not answer over IPv6.
+    - Carried to T7 and T8: both limits use the visitor's address, as plan 6 says. T7 comes first, so it adds the code and its tests: the second-to-last entry, no port, and a request with its own `Headers` entry refused.
+    - Checkpoint, 2026-12-23: the times of check A, the owner's decision on them, and the cost check are still open.
     - Differences:
 
       | Source | Old | New | Owner's answer |
       | --- | --- | --- | --- |
       | Plan 7.2, test 35 and check B | Three address headers and the connection | The original `X-Forwarded-For` value too | Yes, add it, 2026-12-23 |
+      | Plan 6, visitor's address | Not described | The second-to-last entry, how a false one is refused, and one shared count when there is no address | Approve the text, 2026-12-23 |
+      | Plan 3.5 and 5 | Connection address | Visitor's address | Approve the text, 2026-12-23 |
+      | Plan 9, risk 3 | Unknown | Settled by check B | Approve the text, 2026-12-23 |
+      | Plan 3.1 and 7.2, test 35 and check B | The temporary function | Removed, and check B done | Approve the text, 2026-12-23 |
       | Spec, design and wording | None | | |
 
 ---
@@ -129,7 +133,7 @@ Goal: the API can share reads, book one hour safely, and refuse too much use.
 Base branch: `release/booking-page`
 
 - [ ] **T7: Share the week between archers**
-  - Refs: spec 6.4 rule 4, 6.7 (Freshness, Load on Picktime); plan 3.3 (`fresh`), 3.5 (Sharing the reads, Fresh days, Fresh reads)
+  - Refs: spec 6.4 rule 4, 6.7 (Freshness, Load on Picktime); plan 3.3 (`fresh`), 3.5 (Sharing the reads, Fresh days, Fresh reads), 6 (Visitor's address)
   - Depends on: T5, and check B from T6
   - Done when:
     - The branch `release/booking-page` exists on GitHub, made from `main`.
