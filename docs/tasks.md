@@ -163,7 +163,21 @@ Base branch: `release/booking-page`
     - The README holds the saved query for failed bookings, and how to replace the token.
     - Tests 2, 3, 4, 10, 11, 12, 13 and 34 pass, and test 36 passes for bookings.
   - Verify: `dotnet test`
-  - Notes: Tests and local runs use the fake Picktime only.
+  - Notes:
+    - Tests and local runs use the fake Picktime only. No real booking was made.
+    - For T15: the API does not trim the names or the email. A space round the email gets 400. The page must trim them before it sends them.
+    - For T15: a day that has gone also gets `reason: started`, for a page that stays open past midnight.
+    - The bookings and the fresh reads have separate counts, so one does not use up the other.
+    - For T18: Picktime's answers were checked against the fake Picktime only. Compare the log line of the real booking.
+    - Differences:
+
+      | Source | Old version | New version | Owner's answer |
+      | --- | --- | --- | --- |
+      | Plan 2 | The app does not start when the token is missing | Also when the token holds a space or a line break | Internal. Such a token cannot be sent |
+      | Plan 3.2 | A booking client with no retry | Also no redirects and no cookies | Internal |
+      | Plan 4.2 | No row for another status, such as a redirect | Not known | Not asked. Spec 6.5 decides it: "No clear answer" |
+      | Plan 5 | Picktime's message, cut to 200 characters | The names, the email and the token are taken out first. The app's own words when there is no answer | Internal. Spec 6.7 needs it |
+      | Spec, design and wording | None | | |
 
 ---
 
