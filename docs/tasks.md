@@ -97,7 +97,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - The deploy job fails, and does not deploy, when the token is set and `SITE_HOST_NAME` is not. So the address can never be printed without the mask.
     - The log setup runs only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set. Locally, the host prints the worker's logs. If Azure adds another setting name, such as `APPINSIGHTS_INSTRUMENTATIONKEY`, the owner replaces it with `APPLICATIONINSIGHTS_CONNECTION_STRING`, copied from the Application Insights resource, and plan 2 records it.
     - The first deploy showed that Azure adds its own access tokens to each request, in `Authorization` and `X-MS-AUTH-TOKEN`. So `/api/headers` returns values only for `CLIENT-IP`, `X-Original-For` and `X-Forwarded-For`, and only the names of the other headers. Online, none of the three held the caller's own address: `CLIENT-IP` held another public address, `X-Original-For` a loopback address, and `X-Forwarded-For` was absent. ASP.NET Core can move that value to `HttpContext.Connection.RemoteIpAddress`, so `/api/headers` shows that address too. Check B finds out if it is the visitor's.
-    - Checkpoint, 2026-12-22: pull request #6 is merged and the first deploy worked. The portal setup before the deploy is in that pull request. Its log hides the site's address. The page and `/api/week` are online with the headers of plan 6. The portal offers Application Insights only for an app with at least one function, so it comes after the first deploy. Next: deploy the limited `/api/headers` and check it online, then Application Insights, its setting name and workspace, both daily caps, the log line, and the free hours against Picktime.
+    - Checkpoint, 2026-12-22: pull request #6 is merged and the first deploy worked. The portal setup before the deploy is in that pull request. Its log hides the site's address. The page and `/api/week` are online with the headers of plan 6. The portal offers Application Insights only for an app with at least one function, so it comes after the first deploy. On 2026-12-23 Application Insights, the workspace, both daily caps, the log line and the free hours were checked. Next: the reviews and the follow-up pull request.
     - Differences:
 
       | Source | Old | New | Owner's answer |
@@ -107,6 +107,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
       | Plan 7.2, test 35 | `/api/headers` returns every request header | Values of only the three address headers, and only the names of the others | Yes, limit it, 2026-12-22 |
       | Plan 7.2, test 35 and check B | Only request headers | The connection's address too | Yes, add it, 2026-12-22 |
       | Plan 8.1 | The workspace stays where Azure puts it | Our own workspace, `log-pick-a-target`, in the project's resource group | Our own workspace, 2026-12-23 |
+      | Plan 8.1 | Under 0.1 GB of logs a month | Up to about 1.3 GB | Yes, correct the figure, 2026-12-23 |
       | Spec | None from T5. The approved plan review fixes in commit 854901d changed spec 4, plan 6 (Input checks) and plan 7.2 (tests 33 and 34). | | |
       | Design and wording | None. The page does not change. | | |
 
