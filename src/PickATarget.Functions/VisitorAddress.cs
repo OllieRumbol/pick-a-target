@@ -22,7 +22,8 @@ public static class VisitorAddress
     /// <summary>
     /// True when the request could replace the real headers in the trigger's data. The host fills that data from
     /// the query string and a JSON body first, and adds the real headers only when no entry has the name "Headers".
-    /// A request that this API limits here never needs a body, so any body counts.
+    /// A request with a limit here never needs a body, so any body counts. The host does not read a body with no
+    /// length (a chunked one) into that data, so such a body changes nothing.
     /// </summary>
     public static bool CanBeForged(HttpRequest request)
     {
