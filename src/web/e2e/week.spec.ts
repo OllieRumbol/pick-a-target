@@ -234,6 +234,15 @@ test("the headings and the Book bar never cover the hour with the keyboard's foc
             .focus();
         for (let presses = 0; presses < 9 * 8; presses++) {
             await page.keyboard.press(key);
+            // WebKit scrolls in the next frame.
+            await page.evaluate(
+                () =>
+                    new Promise((done) =>
+                        requestAnimationFrame(() =>
+                            requestAnimationFrame(done),
+                        ),
+                    ),
+            );
             const hour = page.locator(":focus");
             const box = (await hour.boundingBox())!;
             const top = (await heading.boundingBox())!;

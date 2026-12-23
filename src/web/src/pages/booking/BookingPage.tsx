@@ -72,7 +72,7 @@ export function BookingPage() {
                 onChange={setDetails}
                 firstNameRef={firstNameRef}
             />
-            <main className={styles.main} onFocus={keepInView}>
+            <main className={styles.main}>
                 <div className={layout.wrap}>
                     <section className={styles.card}>
                         <div className={styles.top}>
@@ -120,14 +120,6 @@ export function BookingPage() {
             <BookBar message={barMessage(isReading, isDown)} />
         </>
     );
-}
-
-// Safari does not use the scroll padding of the page when the Tab key moves the focus, so the
-// day headings or the Book bar could cover the control.
-function keepInView(event: React.FocusEvent) {
-    if (event.target.matches(":focus-visible")) {
-        event.target.scrollIntoView({ block: "nearest" });
-    }
 }
 
 function barMessage(isReading: boolean, isDown: boolean): string {
