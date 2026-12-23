@@ -196,12 +196,17 @@ public sealed partial class BookingService
             return null;
         }
 
-        string[] details = [request.Email, request.FirstName, request.LastName, _picktimeOptions.ScanToken];
+        // A web page's form of a name, such as O&#39;Brien, would not match what the archer typed.
+        message = WebUtility.HtmlDecode(message);
+
+        var firstName = request.FirstName.Trim();
+        var lastName = request.LastName.Trim();
+        string[] details = [request.Email.Trim(), firstName + lastName, firstName, lastName, _picktimeOptions.ScanToken];
 
         foreach (var detail in details)
         {
             // Whole words only, so that the name "Al" does not change the word "validation".
-            var wholeWord = $@"(?<!\w){Regex.Escape(detail.Trim())}(?!\w)";
+            var wholeWord = $@"(?<!\w){Regex.Escape(detail)}(?!\w)";
             message = Regex.Replace(message, wholeWord, RemovedDetail, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         }
 

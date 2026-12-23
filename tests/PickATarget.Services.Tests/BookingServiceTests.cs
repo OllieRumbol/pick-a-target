@@ -231,6 +231,21 @@ public sealed class BookingServiceTests
         }
     }
 
+    // Test 12: Picktime could write a name in another form than the archer typed.
+    [TestMethod]
+    [DataRow("Invalid name O&#39;Brien", "Invalid name [removed]")]
+    [DataRow("Invalid name O&#x27;BRIEN", "Invalid name [removed]")]
+    [DataRow("Invalid name QuillonO'Brien", "Invalid name [removed]")]
+    public async Task BookAsync_AnswerHasTheNameInAnotherForm_LogsNoName(string message, string reason)
+    {
+        var answer = new JsonObject { ["status"] = false, ["message"] = message };
+        var request = Request with { FirstName = "Quillon", LastName = "O'Brien" };
+
+        var line = await BookAndReadLineAsync(HttpStatusCode.OK, answer.ToJsonString(), request);
+
+        Assert.AreEqual(reason, line.GetStructuredStateValue("Reason"));
+    }
+
     // A short name must not spoil the reason that the owner needs.
     [TestMethod]
     public async Task BookAsync_NameIsPartOfAWordInTheMessage_KeepsTheWord()

@@ -31,8 +31,7 @@ public sealed class PicktimeOptionsValidator : IValidateOptions<PicktimeOptions>
     }
 
     /// <summary>
-    /// The token goes into a header. A line break from a careless copy would make every booking fail, and the
-    /// error would put the token in the log.
+    /// The token goes into a header. A line break from a careless copy would make every booking fail.
     /// </summary>
     private static bool IsHeaderValue(string? token)
     {

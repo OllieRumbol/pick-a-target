@@ -102,8 +102,9 @@ public sealed class BookingsFunction
 
             return body.RootElement.Deserialize<BookingRequest>(BodyOptions);
         }
-        catch (JsonException)
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException)
         {
+            // A field name with half of a surrogate pair gives InvalidOperationException when it is read.
             // Not logged, because the error can hold a part of the body.
             return null;
         }

@@ -84,6 +84,7 @@ public sealed class BookingsFunctionTests
     [DataRow("""{ "date": "2026-12-22", "hour": 17, "target": "2a", "firstName": "Robin", "lastName": "Sample", "email": null }""", DisplayName = "Null email")]
     [DataRow("""{ "date": "22/12/2026", "hour": 17, "target": "2a", "firstName": "Robin", "lastName": "Sample", "email": "robin@example.com" }""", DisplayName = "Another form of date")]
     [DataRow("""{ "date": "2026-12-22", "hour": 17.5, "target": "2a", "firstName": "Robin", "lastName": "Sample", "email": "robin@example.com" }""", DisplayName = "Half an hour")]
+    [DataRow("""{ "date": "2026-12-22", "hour": 17, "target": "2a", "firstName": "Robin", "lastName": "Sample", "email": "robin@example.com", "\ud800": 1 }""", DisplayName = "A field name that is not text")]
     public async Task Run_BodyIsNotABooking_Returns400AndSendsNothing(string body)
     {
         var picktime = new Picktime(Booked);
