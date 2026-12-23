@@ -111,8 +111,8 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
   - Verify: the owner reads the 10 times and the cost page
   - Notes: The cost check can wait for its week while T7 starts. This task stays unticked until then.
     - Check B is done. Plan 6 holds the result. It was measured from one internet connection, over IPv4. The site does not answer over IPv6.
-    - Carried to T7 and T8: both limits use the visitor's address, as plan 6 says. T7 comes first, so it adds the code and its tests: the second-to-last entry, no port, and a request with its own `Headers` entry refused.
-    - Checkpoint, 2026-12-23: the times of check A, the owner's decision on them, and the cost check are still open.
+    - Carried to T7 and T8: both limits use the visitor's address, as plan 6 says. T7 comes first, so it adds the code and its tests: the second-to-last entry, no port, and a request with its own `Headers` entry refused, in any letter case. T8 must look for that entry in the body itself, because every booking has a body.
+    - Checkpoint, 2026-12-23: the times of check A, the owner's decision on them, and the cost check are still open. `/api/headers` stays online until this change is deployed. After that, check that it answers 404.
     - Differences:
 
       | Source | Old | New | Owner's answer |
@@ -144,7 +144,7 @@ Base branch: `release/booking-page`
   - Notes:
 
 - [ ] **T8: Book one hour, with its limit**
-  - Refs: spec 5.2, 5.3, 6.4 rule 3, 6.5, 6.7 (Privacy, Security, Fair use, Fault finding); plan 2, 3.3 (Book one hour), 4.2, 5, 6
+  - Refs: spec 5.2, 5.3, 6.4 rule 3, 6.5, 6.7 (Privacy, Security, Fair use, Fault finding); plan 2, 3.3 (Book one hour), 3.5 (Fair-use count), 4.2, 5, 6
   - Depends on: T7
   - Done when:
     - `POST /api/bookings` returns each answer in plan 3.3 and 4.2.
