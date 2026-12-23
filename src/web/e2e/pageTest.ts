@@ -14,6 +14,8 @@ export const test = base.extend({
             route.fulfill({ json: { days: exampleWeek } }),
         );
         await use(page);
+        // Stops a read that is still running. WebKit would send it on to the local API.
+        await page.goto("about:blank");
     },
 });
 

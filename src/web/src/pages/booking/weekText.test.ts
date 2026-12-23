@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dayLabel, hoursText, longDayLabel, weekLabel } from "./weekText";
+import {
+    dayLabel,
+    hoursText,
+    joinWords,
+    longDayLabel,
+    weekLabel,
+} from "./weekText";
 
 describe("dayLabel", () => {
     it.each([
@@ -59,5 +65,18 @@ describe("hoursText", () => {
 
     it("says when no hour is free", () => {
         expect(hoursText([])).toBe("no free hours");
+    });
+});
+
+describe("joinWords", () => {
+    it.each([
+        { words: ["Wed 23"], text: "Wed 23" },
+        { words: ["Wed 23", "Thu 24"], text: "Wed 23 and Thu 24" },
+        {
+            words: ["Wed 23", "Thu 24", "Fri 25"],
+            text: "Wed 23, Thu 24 and Fri 25",
+        },
+    ])("gives $text", ({ words, text }) => {
+        expect(joinWords(words)).toBe(text);
     });
 });

@@ -140,8 +140,8 @@ for (const colorScheme of themes) {
         await page.emulateMedia({ colorScheme });
         await open(page, 1280);
         const onTheBand = [
-            page.getByRole("button", { name: "Day" }),
-            page.getByRole("button", { name: "Week" }),
+            page.getByRole("button", { name: "Day", exact: true }),
+            page.getByRole("button", { name: "Week", exact: true }),
             page.getByLabel("First name"),
             page.getByLabel("Last name"),
             page.getByLabel("Email"),
@@ -166,6 +166,8 @@ for (const width of [375, 1280]) {
         page,
     }) => {
         await open(page, width);
+        // A low screen, so that the page is long enough to scroll.
+        await page.setViewportSize({ width, height: 600 });
         const forgetMe = page.getByRole("button", { name: "Forget me" });
         // Put the button behind the bar, at the bottom of the screen.
         await forgetMe.evaluate((button) =>

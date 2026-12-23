@@ -1,0 +1,60 @@
+.grid {
+    --cell-height: 36px;
+
+    display: grid;
+    grid-template-columns: 40px repeat(8, minmax(0, 1fr));
+    gap: 4px;
+}
+
+/* A day heading opens that day. */
+.day {
+    align-self: end;
+    border: 0;
+    background: none;
+    border-radius: 8px;
+    color: var(--soft);
+    min-height: 44px;
+    padding: 0 0 5px;
+    font: 500 13px/1.2 var(--text);
+    text-align: center;
+}
+
+.day b {
+    display: block;
+    font: 600 19px/1.1 var(--head);
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--slot);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 2px;
+}
+
+.day:hover {
+    background: var(--cell);
+}
+
+.hour {
+    display: flex;
+    align-items: center;
+    font: 500 14px/1 var(--text);
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+}
+
+@media (max-width: 599px) {
+    .grid {
+        --cell-height: 38px;
+
+        grid-template-columns: 41px repeat(8, minmax(0, 1fr));
+        gap: 3px;
+    }
+}
+
+/* On a wide screen the rows shrink, so that the whole week fits the height of the screen. */
+@media (min-width: 840px) {
+    .grid {
+        --cell-height: clamp(22px, calc((100vh - 436px) / 16), 38px);
+
+        grid-template-columns: 60px repeat(8, minmax(0, 1fr));
+    }
+}

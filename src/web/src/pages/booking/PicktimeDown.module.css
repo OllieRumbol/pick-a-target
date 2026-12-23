@@ -1,0 +1,23 @@
+.problem {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 40px 12px 48px;
+    text-align: center;
+}
+
+.problem h3 {
+    font: 600 22px/1.2 var(--head);
+    margin: 0 0 8px;
+}
+
+.problem p {
+    color: var(--soft);
+    margin-bottom: 20px;
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}

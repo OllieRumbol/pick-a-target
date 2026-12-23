@@ -1,52 +1,52 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { londonClock, weekFrom } from "@/booking/londonTime";
 import {
     clearDetails,
     emptyDetails,
     loadDetails,
 } from "@/services/savedDetails";
-import { fetchWeek, type Week } from "@/services/weekApi";
 import layout from "@/styles/layout.module.css";
 import { BookBar } from "./BookBar";
 import styles from "./BookingPage.module.css";
+import { FreeHoursList } from "./FreeHoursList";
+import { PicktimeDown } from "./PicktimeDown";
+import { RetryLine } from "./RetryLine";
 import { SavedDetailsNote } from "./SavedDetailsNote";
 import { TopBand, type View } from "./TopBand";
-import { FreeHoursList } from "./FreeHoursList";
-import { longDayLabel, weekLabel } from "./weekText";
+import { useLondonHour } from "./useLondonHour";
+import { useWeek } from "./useWeek";
+import { WeekGrid } from "./WeekGrid";
+import { WeekKey } from "./WeekKey";
+import { dayLabel, joinWords, longDayLabel, weekLabel } from "./weekText";
 import { YourDetails } from "./YourDetails";
-
-type WeekState =
-    { kind: "loading" } | { kind: "failed" } | { kind: "loaded"; week: Week };
 
 export function BookingPage() {
     const [view, setView] = useState<View>("week");
+    const [openedDate, setOpenedDate] = useState<string | null>(null);
     const [savedDetails, setSavedDetails] = useState(loadDetails);
     const [details, setDetails] = useState(savedDetails ?? emptyDetails);
-    const [weekState, setWeekState] = useState<WeekState>({ kind: "loading" });
     const firstNameRef = useRef<HTMLInputElement>(null);
+    const headingRef = useRef<HTMLHeadingElement>(null);
+    const now = useLondonHour();
+    const { week, loadedAt, hasFailed, isReading, readAgain } = useWeek();
 
-    useEffect(() => {
-        const controller = new AbortController();
+    const isWeekView = view === "week";
+    const isDown = week === undefined && hasFailed;
+    const dates = week?.days.map((day) => day.date) ?? weekFrom(now.date);
+    const missingDays = week?.days.filter((day) => !day.loaded) ?? [];
+    // Today, until the archer opens another day. Also when that day is over.
+    const shownDate = dates.find((date) => date === openedDate) ?? dates[0];
 
-        fetchWeek(controller.signal)
-            .then((week) =>
-                // Plan section 3.3: the status is 200 even when no day loaded.
-                setWeekState(
-                    week.days.some((day) => day.loaded)
-                        ? { kind: "loaded", week }
-                        : { kind: "failed" },
-                ),
-            )
-            .catch((error: unknown) => {
-                // The page has gone, so nobody sees the answer.
-                if (controller.signal.aborted) {
-                    return;
-                }
-                console.error(error);
-                setWeekState({ kind: "failed" });
-            });
+    function openDay(date: string) {
+        setOpenedDate(date);
+        setView("day");
+    }
 
-        return () => controller.abort();
-    }, []);
+    function tryAgain() {
+        readAgain();
+        // The button goes away when the read works, so the keyboard needs a new place.
+        headingRef.current?.focus();
+    }
 
     function forgetDetails() {
         clearDetails();
@@ -66,44 +66,59 @@ export function BookingPage() {
             />
             <main className={styles.main}>
                 <div className={layout.wrap}>
-                    {weekState.kind === "loaded" && (
-                        <LoadedCard week={weekState.week} view={view} />
-                    )}
-                    {weekState.kind === "failed" && (
-                        <section className={styles.card}>
-                            <h2 className={styles.heading}>
-                                Picktime isn’t answering
+                    <section className={styles.card}>
+                        <div className={styles.top}>
+                            <h2 ref={headingRef} tabIndex={-1}>
+                                {isWeekView
+                                    ? weekLabel(dates)
+                                    : longDayLabel(shownDate)}
                             </h2>
-                        </section>
-                    )}
+                            {isWeekView && !isDown && <WeekKey />}
+                        </div>
+                        {week !== undefined && hasFailed && (
+                            <RetryLine
+                                text={`Couldn’t get the latest bookings. These are from ${londonClock(loadedAt)}.`}
+                                onRetry={tryAgain}
+                            />
+                        )}
+                        {isWeekView && missingDays.length > 0 && (
+                            <RetryLine
+                                text={`${joinWords(missingDays.map((day) => dayLabel(day.date)))} didn’t load, so you can’t pick those hours yet.`}
+                                onRetry={tryAgain}
+                            />
+                        )}
+                        {isDown && <PicktimeDown onRetry={tryAgain} />}
+                        {isWeekView && !isDown && (
+                            <WeekGrid
+                                dates={dates}
+                                week={week}
+                                now={now}
+                                onOpenDay={openDay}
+                            />
+                        )}
+                        {!isWeekView && week !== undefined && (
+                            <FreeHoursList
+                                days={week.days.filter(
+                                    (day) => day.date === shownDate,
+                                )}
+                            />
+                        )}
+                    </section>
                     {savedDetails !== null && (
                         <SavedDetailsNote onForget={forgetDetails} />
                     )}
                 </div>
             </main>
-            <BookBar message={barMessages[weekState.kind]} />
+            <BookBar message={barMessage(isReading, isDown)} />
         </>
     );
 }
 
-const barMessages: Record<WeekState["kind"], string> = {
-    loading: "Loading this week’s bookings…",
-    failed: "Booking isn’t possible right now.",
-    loaded: "Pick the hours you want.",
-};
-
-function LoadedCard({ week, view }: { week: Week; view: View }) {
-    // Until T12 adds the day buttons, day view shows today.
-    const days = view === "week" ? week.days : week.days.slice(0, 1);
-    const heading =
-        view === "week"
-            ? weekLabel(days.map((day) => day.date))
-            : longDayLabel(days[0].date);
-
-    return (
-        <section className={styles.card}>
-            <h2 className={styles.heading}>{heading}</h2>
-            <FreeHoursList days={days} />
-        </section>
-    );
+function barMessage(isReading: boolean, isDown: boolean): string {
+    if (isReading) {
+        return "Loading this week’s bookings…";
+    }
+    return isDown
+        ? "Booking isn’t possible right now."
+        : "Pick the hours you want.";
 }
