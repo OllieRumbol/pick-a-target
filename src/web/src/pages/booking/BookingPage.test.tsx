@@ -88,6 +88,13 @@ function without(...dates: string[]): Day[] {
 
 const weekIsShown = () => screen.findByText("Pick the hours you want.");
 
+const barStatus = () =>
+    within(screen.getByRole("contentinfo")).getByRole("status");
+
+// An hour at the side of the grid, and not in the list of a time field.
+const queryHour = (time: string) =>
+    screen.queryByText(time, { ignore: "option" });
+
 const hourCell = (name: string) => screen.getByRole("button", { name });
 
 function comeBack() {
@@ -104,9 +111,7 @@ describe("week view", () => {
 
         renderPage();
 
-        expect(screen.getByRole("status")).toHaveTextContent(
-            "Loading this week’s bookings…",
-        );
+        expect(barStatus()).toHaveTextContent("Loading this week’s bookings…");
         expect(
             screen.getByRole("heading", { name: "20 to 27 December" }),
         ).toBeInTheDocument();
@@ -272,12 +277,12 @@ describe("when Picktime is not answering", () => {
         expect(link).toHaveAttribute("href", "https://www.picktime.com/thwac");
         expect(link).toHaveAttribute("target", "_blank");
         expect(link).toHaveAttribute("rel", "noopener");
-        expect(screen.getByRole("status")).toHaveTextContent(
+        expect(barStatus()).toHaveTextContent(
             "Booking isn’t possible right now.",
         );
         expect(screen.getByRole("button", { name: "Book" })).toBeDisabled();
         // No grid and no key.
-        expect(screen.queryByText("07:00")).not.toBeInTheDocument();
+        expect(queryHour("07:00")).not.toBeInTheDocument();
         expect(screen.queryByText("Your pick")).not.toBeInTheDocument();
     }
 
@@ -385,9 +390,7 @@ describe("coming back to the page", () => {
         expect(
             hourCell("Thursday 24 December, 18:00, full"),
         ).toBeInTheDocument();
-        expect(screen.getByRole("status")).toHaveTextContent(
-            "Pick the hours you want.",
-        );
+        expect(barStatus()).toHaveTextContent("Pick the hours you want.");
     });
 
     it("takes the line away when Try again works", async () => {
@@ -418,18 +421,25 @@ describe("the Day and Week buttons", () => {
         await weekIsShown();
         expect(weekButton).toHaveAttribute("aria-pressed", "true");
         expect(dayButton).toHaveAttribute("aria-pressed", "false");
+        const oneDayHour = "Target 1a, Sunday 20 December, 20:00, free";
         expect(
-            screen.queryByRole("group", { name: "Days" }),
+            screen.queryByRole("button", { name: oneDayHour }),
         ).not.toBeInTheDocument();
+        // The only day buttons are the ones in "Add hours by day and time".
+        expect(
+            within(
+                screen.getByRole("region", {
+                    name: "Add hours by day and time",
+                }),
+            ).getByRole("group", { name: "Days" }),
+        ).toBe(screen.getByRole("group", { name: "Days" }));
 
         await user.click(dayButton);
 
         expect(
             screen.getByRole("heading", { name: "Sunday 20 December" }),
         ).toBeInTheDocument();
-        expect(
-            hourCell("Target 1a, Sunday 20 December, 20:00, free"),
-        ).toBeInTheDocument();
+        expect(hourCell(oneDayHour)).toBeInTheDocument();
         expect(dayButton).toHaveAttribute("aria-pressed", "true");
         expect(weekButton).toHaveAttribute("aria-pressed", "false");
     });
@@ -446,7 +456,7 @@ describe("day view", () => {
     }
 
     const bookedCount = (time: string) =>
-        screen.getByText(time).parentElement!.lastElementChild;
+        queryHour(time)!.parentElement!.lastElementChild;
 
     it("has a button for each day, and shows the day that is pressed", async () => {
         const user = await openDayView();
@@ -579,9 +589,7 @@ describe("day view", () => {
             hourCell("Target 1a, Tuesday 22 December, 17:00, loading"),
         ).toBeDisabled();
         expect(bookedCount("17:00")).toHaveTextContent("");
-        expect(screen.getByRole("status")).toHaveTextContent(
-            "Loading this week’s bookings…",
-        );
+        expect(barStatus()).toHaveTextContent("Loading this week’s bookings…");
     });
 
     it("says when the day did not load, and loads it with Try again", async () => {
@@ -599,7 +607,7 @@ describe("day view", () => {
         expect(
             within(alert).getByRole("link", { name: "Open Picktime" }),
         ).toHaveAttribute("href", "https://www.picktime.com/thwac");
-        expect(screen.queryByText("07:00")).not.toBeInTheDocument();
+        expect(queryHour("07:00")).not.toBeInTheDocument();
 
         answerWeek();
         await user.click(screen.getByRole("button", { name: "Try again" }));
@@ -624,7 +632,7 @@ describe("day view", () => {
         expect(screen.getByRole("alert")).toHaveTextContent(
             "Picktime isn’t answering",
         );
-        expect(screen.queryByText("07:00")).not.toBeInTheDocument();
+        expect(queryHour("07:00")).not.toBeInTheDocument();
         expect(screen.queryByText("Your pick")).not.toBeInTheDocument();
         expect(
             screen.getByRole("button", { name: "Tue 22" }),
@@ -632,30 +640,30 @@ describe("day view", () => {
     });
 });
 
+async function openPage(target: YourTarget = "2b", days?: Day[]) {
+    const user = userEvent.setup();
+    saveDetails({
+        firstName: "Robin",
+        lastName: "Sample",
+        email: "robin@example.com",
+        target,
+    });
+    answerWeek(days);
+    renderPage();
+    await weekIsShown();
+    return user;
+}
+
+// The words after the day and the hour differ, so this looks at the start.
+const inWeek = (day: string, time: string) =>
+    screen.getByRole("button", { name: new RegExp(`^${day}, ${time},`) });
+
+const chips = () =>
+    screen
+        .queryAllByRole("listitem")
+        .map((chip) => chip.textContent.replace("×", ""));
+
 describe("picking hours", () => {
-    async function openPage(target: YourTarget = "2b", days?: Day[]) {
-        const user = userEvent.setup();
-        saveDetails({
-            firstName: "Robin",
-            lastName: "Sample",
-            email: "robin@example.com",
-            target,
-        });
-        answerWeek(days);
-        renderPage();
-        await weekIsShown();
-        return user;
-    }
-
-    // The words after the day and the hour differ, so this looks at the start.
-    const inWeek = (day: string, time: string) =>
-        screen.getByRole("button", { name: new RegExp(`^${day}, ${time},`) });
-
-    const chips = () =>
-        screen
-            .queryAllByRole("listitem")
-            .map((chip) => chip.textContent.replace("×", ""));
-
     const tuesday = "Tuesday 22 December";
 
     it("picks an hour with a click, and unpicks it with the next", async () => {
@@ -678,9 +686,7 @@ describe("picking hours", () => {
             "false",
         );
         expect(chips()).toEqual([]);
-        expect(screen.getByRole("status")).toHaveTextContent(
-            "Pick the hours you want.",
-        );
+        expect(barStatus()).toHaveTextContent("Pick the hours you want.");
     });
 
     it.each(["{Enter}", " "])(
@@ -869,7 +875,7 @@ describe("picking hours", () => {
         await user.click(screen.getByRole("button", { name: "Open Tue 22" }));
 
         expect(
-            screen.getByText("18:00").parentElement!.lastElementChild,
+            queryHour("18:00")!.parentElement!.lastElementChild,
         ).toHaveTextContent("4");
     });
 
@@ -925,7 +931,7 @@ describe("picking hours", () => {
 
             await user.click(remove("07:00 to 08:00"));
             expect(chips()).toEqual([]);
-            expect(screen.getByRole("status")).toHaveFocus();
+            expect(barStatus()).toHaveFocus();
         });
 
         it("removes every pick with Clear, and no booked hour", async () => {
@@ -945,7 +951,7 @@ describe("picking hours", () => {
 
             expect(chips()).toEqual([]);
             expect(names()).toEqual(before);
-            expect(screen.getByRole("status")).toHaveFocus();
+            expect(barStatus()).toHaveFocus();
             expect(screen.getByRole("button", { name: "Book" })).toBeDisabled();
         });
 
@@ -953,11 +959,11 @@ describe("picking hours", () => {
             const user = await openPage();
             await pickHours(user, "10:00", "11:00", "12:00", "17:00", "18:00");
             await pickHours(user, "19:00");
-            expect(screen.getByRole("status")).toBeEmptyDOMElement();
+            expect(barStatus()).toBeEmptyDOMElement();
 
             await pickHours(user, "20:00");
 
-            expect(screen.getByRole("status")).toHaveTextContent(
+            expect(barStatus()).toHaveTextContent(
                 "Tuesday 22 December has more than 3 hours in a row. The club asks for 3-hour blocks. You can still book.",
             );
             expect(
@@ -965,8 +971,186 @@ describe("picking hours", () => {
             ).toBeEnabled();
 
             await pickHours(user, "20:00");
-            expect(screen.getByRole("status")).toBeEmptyDOMElement();
+            expect(barStatus()).toBeEmptyDOMElement();
         });
+    });
+});
+
+describe("adding hours by day and time", () => {
+    const card = () =>
+        screen.queryByRole("region", { name: "Add hours by day and time" });
+    const inCard = () => within(card()!);
+    const addButton = () =>
+        inCard().getByRole("button", { name: "Add these hours" });
+    const message = () => inCard().getByRole("status");
+    const pressedDays = () =>
+        inCard()
+            .queryAllByRole("button", { pressed: true })
+            .map((day) => day.textContent);
+
+    async function addHours(
+        user: UserEvent,
+        days: string[],
+        from: string,
+        to: string,
+    ) {
+        for (const day of days) {
+            await user.click(inCard().getByRole("button", { name: day }));
+        }
+        await user.selectOptions(inCard().getByLabelText("From"), from);
+        await user.selectOptions(inCard().getByLabelText("to"), to);
+        await user.click(addButton());
+    }
+
+    it("adds to the picks, says what happened, and is ready for the next add", async () => {
+        const user = await openPage();
+        await user.click(inWeek("Monday 21 December", "07:00"));
+
+        await addHours(user, ["Thu 24", "Tue 22"], "17:00", "20:00");
+
+        expect(message()).toHaveTextContent(
+            /^Added 4 hours\. Tue 22: on 2a, as 2b is booked\. Thu 24: on 1b, as 2b is booked, 18:00 and 19:00 are full\.$/,
+        );
+        expect(chips()).toEqual([
+            "Mon 21, 2b, 07:00 to 08:00",
+            "Tue 22, 2a, 17:00 to 20:00",
+            "Thu 24, 1b, 17:00 to 18:00",
+        ]);
+        expect(pressedDays()).toEqual([]);
+        expect(addButton()).toBeDisabled();
+        expect(message()).toHaveFocus();
+        expect(inCard().getByLabelText("From")).toHaveDisplayValue("17:00");
+        expect(inCard().getByLabelText("to")).toHaveDisplayValue("20:00");
+    });
+
+    it("uses Your target as it is now", async () => {
+        const user = await openPage();
+        await user.selectOptions(screen.getByLabelText("Your target"), "4a");
+
+        await addHours(user, ["Wed 23"], "07:00", "09:00");
+
+        expect(chips()).toEqual(["Wed 23, 4a, 07:00 to 09:00"]);
+    });
+
+    it("names the hours that have passed today", async () => {
+        const user = await openPage();
+
+        await addHours(user, ["Sun 20"], "18:00", "21:00");
+
+        expect(message()).toHaveTextContent(
+            "Added 1 hour. Sun 20: 18:00 and 19:00 have passed.",
+        );
+    });
+
+    it("says when a day did not load, and adds the other days", async () => {
+        const user = await openPage("2b", without("2026-12-23"));
+
+        await addHours(user, ["Tue 22", "Wed 23"], "07:00", "08:00");
+
+        expect(message()).toHaveTextContent(
+            "Added 1 hour. Wed 23 didn’t load.",
+        );
+    });
+
+    it("needs a day, and a second press takes it back", async () => {
+        const user = await openPage();
+        const tuesday = inCard().getByRole("button", { name: "Tue 22" });
+        expect(addButton()).toBeDisabled();
+
+        await user.click(tuesday);
+        expect(pressedDays()).toEqual(["Tue 22"]);
+        expect(addButton()).toBeEnabled();
+
+        await user.click(tuesday);
+        expect(pressedDays()).toEqual([]);
+        expect(addButton()).toBeDisabled();
+    });
+
+    it("cannot add while the week loads, but takes the days", async () => {
+        const user = userEvent.setup();
+        let answer = () => {};
+        const isReady = new Promise<void>((done) => (answer = done));
+        server.use(
+            http.get("/api/week", async () => {
+                await isReady;
+                return HttpResponse.json({ days: exampleWeek });
+            }),
+        );
+        renderPage();
+
+        await user.click(inCard().getByRole("button", { name: "Tue 22" }));
+        expect(pressedDays()).toEqual(["Tue 22"]);
+        expect(addButton()).toBeDisabled();
+
+        answer();
+        await weekIsShown();
+        expect(addButton()).toBeEnabled();
+    });
+
+    it("starts at 17:00 to 20:00, and keeps to later than From", async () => {
+        const user = await openPage();
+        const from = inCard().getByLabelText("From");
+        const to = inCard().getByLabelText("to");
+        const optionsOf = (field: HTMLElement) =>
+            within(field)
+                .getAllByRole("option")
+                .map((option) => option.textContent);
+        expect(from).toHaveDisplayValue("17:00");
+        expect(to).toHaveDisplayValue("20:00");
+        expect([optionsOf(from)[0], optionsOf(from).at(-1)]).toEqual([
+            "07:00",
+            "22:00",
+        ]);
+        expect([optionsOf(to)[0], optionsOf(to).at(-1)]).toEqual([
+            "08:00",
+            "23:00",
+        ]);
+
+        await user.selectOptions(from, "20:00");
+        expect(to).toHaveDisplayValue("21:00");
+
+        await user.selectOptions(to, "10:00");
+        expect(from).toHaveDisplayValue("09:00");
+
+        await user.selectOptions(from, "07:00");
+        expect(to).toHaveDisplayValue("10:00");
+    });
+
+    it("is in week view only, and keeps the days and times", async () => {
+        const user = await openPage();
+        await user.click(inCard().getByRole("button", { name: "Tue 22" }));
+        await user.selectOptions(inCard().getByLabelText("From"), "18:00");
+
+        await user.click(screen.getByRole("button", { name: "Day" }));
+        expect(card()).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Week" }));
+        expect(pressedDays()).toEqual(["Tue 22"]);
+        expect(inCard().getByLabelText("From")).toHaveDisplayValue("18:00");
+    });
+
+    it("is not there when Picktime is down", async () => {
+        failWeek();
+        renderPage();
+
+        await screen.findByText("Picktime isn’t answering");
+
+        expect(card()).not.toBeInTheDocument();
+    });
+
+    it("loses its message with Clear, and keeps it with ×", async () => {
+        const user = await openPage();
+        await addHours(user, ["Tue 22", "Fri 25"], "07:00", "08:00");
+
+        await user.click(
+            screen.getAllByRole("button", { name: /^Remove / })[0],
+        );
+        expect(message()).toHaveTextContent("Added 2 hours.");
+
+        await user.click(
+            screen.getByRole("button", { name: "Clear all your picks" }),
+        );
+        expect(message()).toBeEmptyDOMElement();
     });
 });
 

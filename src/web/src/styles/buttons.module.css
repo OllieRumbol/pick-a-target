@@ -21,6 +21,7 @@
 .outline {
     display: flex;
     align-items: center;
+    justify-content: center;
     text-decoration: none;
     background: none;
     color: var(--act-line);
@@ -30,4 +31,10 @@
     padding: 0 18px;
     font-weight: 600;
     white-space: nowrap;
+}
+
+.outline:disabled {
+    border-color: var(--line);
+    color: var(--soft);
+    cursor: default;
 }

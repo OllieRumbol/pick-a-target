@@ -5,6 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { findLayoutFaults } from "./layoutFaults.ts";
 import { expect, test } from "./pageTest.ts";
+import { weekIsShown } from "./weekStates.ts";
 
 const widths = [360, 375, 600, 840, 1024, 1280, 1600];
 const themes = ["light", "dark"] as const;
@@ -27,9 +28,7 @@ async function open(page: Page, width: number) {
         page.getByRole("heading", { name: "20 to 27 December" }),
     ).toBeVisible();
     // The heading also shows while the week loads.
-    await expect(page.getByRole("status")).toHaveText(
-        "Pick the hours you want.",
-    );
+    await weekIsShown(page);
     await page.evaluate(() => document.fonts.ready);
 }
 
