@@ -1,6 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import {
@@ -13,6 +13,7 @@ import {
     it,
     vi,
 } from "vitest";
+import type { YourTarget } from "@/booking/hours";
 import { createQueryClient } from "@/services/queryClient";
 import { saveDetails } from "@/services/savedDetails";
 import type { Day } from "@/services/weekApi";
@@ -624,14 +625,297 @@ describe("day view", () => {
     });
 });
 
-describe("the Book button", () => {
-    it("does nothing while nothing is picked", async () => {
-        answerWeek();
-
+describe("picking hours", () => {
+    async function openPage(target: YourTarget = "2b", days?: Day[]) {
+        const user = userEvent.setup();
+        saveDetails({
+            firstName: "Robin",
+            lastName: "Sample",
+            email: "robin@example.com",
+            target,
+        });
+        answerWeek(days);
         renderPage();
         await weekIsShown();
+        return user;
+    }
 
-        expect(screen.getByRole("button", { name: "Book" })).toBeDisabled();
+    // The words after the day and the hour differ, so this looks at the start.
+    const inWeek = (day: string, time: string) =>
+        screen.getByRole("button", { name: new RegExp(`^${day}, ${time},`) });
+
+    const chips = () =>
+        screen
+            .queryAllByRole("listitem")
+            .map((chip) => chip.textContent.replace("×", ""));
+
+    const tuesday = "Tuesday 22 December";
+
+    it("picks an hour with a click, and unpicks it with the next", async () => {
+        const user = await openPage();
+
+        await user.click(inWeek(tuesday, "10:00"));
+
+        const picked = hourCell(`${tuesday}, 10:00, your pick, target 2b`);
+        expect(picked).toHaveTextContent("2b");
+        expect(picked).toHaveAttribute("aria-pressed", "true");
+        expect(chips()).toEqual(["Tue 22, 2b, 10:00 to 11:00"]);
+
+        await user.click(picked);
+
+        expect(inWeek(tuesday, "10:00")).toHaveAccessibleName(
+            /free targets 1a, 1b, 2a, 2b/,
+        );
+        expect(inWeek(tuesday, "10:00")).toHaveAttribute(
+            "aria-pressed",
+            "false",
+        );
+        expect(chips()).toEqual([]);
+        expect(screen.getByRole("status")).toHaveTextContent(
+            "Pick the hours you want.",
+        );
+    });
+
+    it.each(["{Enter}", " "])(
+        "picks and unpicks with the key '%s', and keeps its place",
+        async (key) => {
+            const user = await openPage();
+            // The keyboard also works after the mouse.
+            await user.click(inWeek(tuesday, "07:00"));
+            inWeek(tuesday, "10:00").focus();
+
+            await user.keyboard(key);
+            expect(inWeek(tuesday, "10:00")).toHaveAccessibleName(/your pick/);
+            expect(inWeek(tuesday, "10:00")).toHaveFocus();
+
+            await user.keyboard(key);
+            expect(inWeek(tuesday, "10:00")).toHaveAccessibleName(/free/);
+            expect(inWeek(tuesday, "10:00")).toHaveFocus();
+        },
+    );
+
+    it("picks and unpicks with a finger, one hour for each tap", async () => {
+        const user = await openPage();
+        const tap = (time: string) =>
+            user.pointer({
+                keys: "[TouchA]",
+                target: inWeek(tuesday, time),
+            });
+
+        await tap("10:00");
+        await tap("13:00");
+        expect(chips()).toEqual([
+            "Tue 22, 2b, 10:00 to 11:00",
+            "Tue 22, 2b, 13:00 to 14:00",
+        ]);
+
+        await tap("10:00");
+        expect(chips()).toEqual(["Tue 22, 2b, 13:00 to 14:00"]);
+    });
+
+    it("picks nothing with the right button of the mouse", async () => {
+        const user = await openPage();
+
+        await user.pointer({
+            keys: "[MouseRight]",
+            target: inWeek(tuesday, "10:00"),
+        });
+
+        expect(chips()).toEqual([]);
+    });
+
+    it("picks nothing in an hour that is full or past", async () => {
+        const user = await openPage();
+
+        await user.click(inWeek("Thursday 24 December", "18:00"));
+        await user.click(inWeek("Sunday 20 December", "19:00"));
+
+        expect(chips()).toEqual([]);
+    });
+
+    it("picks nothing on a day that did not load", async () => {
+        const user = await openPage("2b", without("2026-12-22"));
+
+        await user.click(inWeek(tuesday, "10:00"));
+
+        expect(chips()).toEqual([]);
+    });
+
+    it("uses Your target as it is now, and another one where it is booked", async () => {
+        const user = await openPage("2b");
+        // 2b is booked. 2a is free all evening, but 1a is booked at 18:00.
+        await user.click(inWeek(tuesday, "19:00"));
+        await user.selectOptions(screen.getByLabelText("Your target"), "4b");
+        await user.click(inWeek(tuesday, "10:00"));
+
+        expect(chips()).toEqual([
+            "Tue 22, 4b, 10:00 to 11:00",
+            "Tue 22, 2a, 19:00 to 20:00",
+        ]);
+    });
+
+    // Spec 6.1 rule 8, and plan test 31.
+    it("shows a pick from one view in the other", async () => {
+        const user = await openPage();
+        await user.click(inWeek(tuesday, "10:00"));
+
+        await user.click(screen.getByRole("button", { name: "Open Tue 22" }));
+        const picked = hourCell(`Target 2b, ${tuesday}, 10:00, your pick`);
+        expect(picked).toHaveAttribute("aria-pressed", "true");
+        expect(hourCell(`Target 2a, ${tuesday}, 10:00, free`)).toHaveAttribute(
+            "aria-pressed",
+            "false",
+        );
+
+        // In day view the archer picks the exact half-target.
+        await user.click(hourCell(`Target 4b, ${tuesday}, 10:00, free`));
+        await user.click(hourCell(`Target 3a, ${tuesday}, 11:00, free`));
+        await user.click(screen.getByRole("button", { name: "Week" }));
+
+        expect(
+            hourCell(`${tuesday}, 10:00, your pick, targets 2b, 4b`),
+        ).toBeInTheDocument();
+        expect(
+            hourCell(`${tuesday}, 11:00, your pick, target 3a`),
+        ).toBeInTheDocument();
+
+        // One press in week view takes away both.
+        await user.click(inWeek(tuesday, "10:00"));
+        expect(chips()).toEqual(["Tue 22, 3a, 11:00 to 12:00"]);
+    });
+
+    it.each([
+        { targets: ["2a"], text: "2a", spoken: "target 2a" },
+        { targets: ["2b", "2a"], text: "2a 2b", spoken: "targets 2a, 2b" },
+        {
+            targets: ["4b", "2a", "3a"],
+            text: "2a +2",
+            spoken: "targets 2a, 3a, 4b",
+        },
+    ])(
+        "shows $text in week view for the picks $targets",
+        async ({ targets, text, spoken }) => {
+            const user = await openPage();
+            await user.click(
+                screen.getByRole("button", { name: "Open Tue 22" }),
+            );
+            for (const target of targets) {
+                await user.click(
+                    hourCell(`Target ${target}, ${tuesday}, 10:00, free`),
+                );
+            }
+            await user.click(screen.getByRole("button", { name: "Week" }));
+
+            expect(
+                hourCell(`${tuesday}, 10:00, your pick, ${spoken}`),
+            ).toHaveTextContent(text);
+        },
+    );
+
+    it("counts a picked half-target as not booked in day view", async () => {
+        const user = await openPage();
+        await user.click(inWeek(tuesday, "18:00"));
+        await user.click(screen.getByRole("button", { name: "Open Tue 22" }));
+
+        expect(
+            screen.getByText("18:00").parentElement!.lastElementChild,
+        ).toHaveTextContent("4");
+    });
+
+    describe("in the Book bar", () => {
+        async function pickHours(user: UserEvent, ...times: string[]) {
+            for (const time of times) {
+                await user.click(inWeek(tuesday, time));
+            }
+        }
+
+        it("counts the hours on the button, and is grey with none", async () => {
+            const user = await openPage();
+            expect(screen.getByRole("button", { name: "Book" })).toBeDisabled();
+            expect(
+                screen.queryByRole("button", { name: "Clear all your picks" }),
+            ).not.toBeInTheDocument();
+
+            await pickHours(user, "10:00");
+            expect(
+                screen.getByRole("button", { name: "Book 1 hour" }),
+            ).toBeEnabled();
+
+            await pickHours(user, "11:00");
+            expect(
+                screen.getByRole("button", { name: "Book 2 hours" }),
+            ).toBeEnabled();
+        });
+
+        // Plan test 29.
+        it("removes one run with its ×, and moves the keyboard to the next", async () => {
+            const user = await openPage();
+            await pickHours(user, "07:00", "09:00", "10:00", "13:00");
+            expect(chips()).toEqual([
+                "Tue 22, 2b, 07:00 to 08:00",
+                "Tue 22, 2b, 09:00 to 11:00",
+                "Tue 22, 2b, 13:00 to 14:00",
+            ]);
+            const remove = (hours: string) =>
+                screen.getByRole("button", {
+                    name: `Remove ${tuesday}, target 2b, ${hours}`,
+                });
+
+            await user.click(remove("09:00 to 11:00"));
+            expect(chips()).toEqual([
+                "Tue 22, 2b, 07:00 to 08:00",
+                "Tue 22, 2b, 13:00 to 14:00",
+            ]);
+            expect(remove("13:00 to 14:00")).toHaveFocus();
+
+            // The last chip has none after it.
+            await user.click(remove("13:00 to 14:00"));
+            expect(remove("07:00 to 08:00")).toHaveFocus();
+
+            await user.click(remove("07:00 to 08:00"));
+            expect(chips()).toEqual([]);
+            expect(screen.getByRole("status")).toHaveFocus();
+        });
+
+        it("removes every pick with Clear, and no booked hour", async () => {
+            const user = await openPage();
+            const names = () =>
+                screen
+                    .getAllByRole("button", { name: /December, / })
+                    .map((cell) => cell.ariaLabel);
+            const before = names();
+            await pickHours(user, "10:00", "17:00");
+            await user.click(inWeek("Saturday 26 December", "19:00"));
+            expect(chips()).toHaveLength(3);
+
+            await user.click(
+                screen.getByRole("button", { name: "Clear all your picks" }),
+            );
+
+            expect(chips()).toEqual([]);
+            expect(names()).toEqual(before);
+            expect(screen.getByRole("status")).toHaveFocus();
+            expect(screen.getByRole("button", { name: "Book" })).toBeDisabled();
+        });
+
+        it("warns for more than 3 hours in a row, and can still book", async () => {
+            const user = await openPage();
+            await pickHours(user, "10:00", "11:00", "12:00", "17:00", "18:00");
+            await pickHours(user, "19:00");
+            expect(screen.getByRole("status")).toBeEmptyDOMElement();
+
+            await pickHours(user, "20:00");
+
+            expect(screen.getByRole("status")).toHaveTextContent(
+                "Tuesday 22 December has more than 3 hours in a row. The club asks for 3-hour blocks. You can still book.",
+            );
+            expect(
+                screen.getByRole("button", { name: "Book 7 hours" }),
+            ).toBeEnabled();
+
+            await pickHours(user, "20:00");
+            expect(screen.getByRole("status")).toBeEmptyDOMElement();
+        });
     });
 });
 

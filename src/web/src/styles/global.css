@@ -4,11 +4,18 @@
 }
 
 /* The Book bar covers the bottom of the screen, and the day headings of the week cover the
-   top. This keeps a control clear of them when the keyboard moves there. The bar is 125px high
-   on a phone and the headings are 49px, and the ring needs a little more. */
+   top. This keeps a control clear of them when the keyboard moves there. The headings are 49px
+   high, and the ring needs a little more. The bar is highest with the 3-hour warning. */
 html {
     scroll-padding-top: 56px;
-    scroll-padding-bottom: 136px;
+    scroll-padding-bottom: 209px;
+}
+
+/* The warning takes one line, and the Book button sits beside the picks. */
+@media (min-width: 600px) {
+    html {
+        scroll-padding-bottom: 136px;
+    }
 }
 
 body {

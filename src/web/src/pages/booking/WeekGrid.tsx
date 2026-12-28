@@ -1,28 +1,32 @@
-import { allHours, type LondonHour } from "@/booking/hours";
+import { allHours, type LondonHour, type PickedHour } from "@/booking/hours";
 import { hourState } from "@/booking/hourState";
 import type { Week } from "@/services/weekApi";
 import { HourCell } from "./HourCell";
+import type { HourPicking } from "./useHourPicking";
 import styles from "./WeekGrid.module.css";
-import {
-    dayLabel,
-    dayOfMonth,
-    hourLabel,
-    longDayLabel,
-    shortWeekday,
-} from "./weekText";
+import { dayLabel, dayOfMonth, hourLabel, shortWeekday } from "./weekText";
 
 type WeekGridProps = {
     dates: string[];
     // Undefined until the week has loaded.
     week: Week | undefined;
     now: LondonHour;
+    picks: PickedHour[];
+    picking: HourPicking;
     onOpenDay: (date: string) => void;
 };
 
 // Days across and hours down (design section 5).
-export function WeekGrid({ dates, week, now, onOpenDay }: WeekGridProps) {
+export function WeekGrid({
+    dates,
+    week,
+    now,
+    picks,
+    picking,
+    onOpenDay,
+}: WeekGridProps) {
     return (
-        <div className={styles.grid}>
+        <div className={styles.grid} {...picking}>
             <div className={styles.days}>
                 <span />
                 {dates.map((date) => (
@@ -43,13 +47,15 @@ export function WeekGrid({ dates, week, now, onOpenDay }: WeekGridProps) {
                     {dates.map((date) => (
                         <HourCell
                             key={date}
+                            date={date}
+                            hour={hour}
                             state={hourState(
                                 week?.days.find((day) => day.date === date),
                                 date,
                                 hour,
                                 now,
+                                picks,
                             )}
-                            when={`${longDayLabel(date)}, ${hourLabel(hour)}`}
                         />
                     ))}
                 </HourRow>

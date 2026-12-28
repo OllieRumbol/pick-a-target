@@ -1,22 +1,32 @@
-import { allHours, type LondonHour } from "@/booking/hours";
+import { allHours, type LondonHour, type PickedHour } from "@/booking/hours";
 import { targetState, type TargetState } from "@/booking/hourState";
 import { halfTargetNames, type Day } from "@/services/weekApi";
 import styles from "./DayGrid.module.css";
 import { ReadProblem } from "./ReadProblem";
 import { TargetCell } from "./TargetCell";
 import { TargetPicture } from "./TargetPicture";
-import { dayLabel, hourLabel, longDayLabel } from "./weekText";
+import type { HourPicking } from "./useHourPicking";
+import { dayLabel, hourLabel } from "./weekText";
 
 type DayGridProps = {
     date: string;
     // Undefined until the week has loaded.
     day: Day | undefined;
     now: LondonHour;
+    picks: PickedHour[];
+    picking: HourPicking;
     onRetry: () => void;
 };
 
 // The 8 half-targets across and hours down (design section 5).
-export function DayGrid({ date, day, now, onRetry }: DayGridProps) {
+export function DayGrid({
+    date,
+    day,
+    now,
+    picks,
+    picking,
+    onRetry,
+}: DayGridProps) {
     if (day?.loaded === false) {
         return (
             <ReadProblem
@@ -28,7 +38,7 @@ export function DayGrid({ date, day, now, onRetry }: DayGridProps) {
     }
 
     return (
-        <div className={styles.grid}>
+        <div className={styles.grid} {...picking}>
             <span />
             {[1, 2, 3, 4].map((target) => (
                 <div key={target} className={styles.picture}>
@@ -58,7 +68,7 @@ export function DayGrid({ date, day, now, onRetry }: DayGridProps) {
                     date={date}
                     hour={hour}
                     states={halfTargetNames.map((name) =>
-                        targetState(day, date, hour, name, now),
+                        targetState(day, date, hour, name, now, picks),
                     )}
                 />
             ))}
@@ -76,7 +86,7 @@ type HourRowProps = {
 function HourRow({ date, hour, states }: HourRowProps) {
     // Nothing to count while the week loads, or when the hour has passed.
     const isCounted = states.every(
-        (state) => state === "free" || state === "booked",
+        (state) => state !== "loading" && state !== "past",
     );
     const booked = states.filter((state) => state === "booked").length;
 
@@ -86,8 +96,10 @@ function HourRow({ date, hour, states }: HourRowProps) {
             {halfTargetNames.map((name, index) => (
                 <TargetCell
                     key={name}
+                    date={date}
+                    hour={hour}
+                    target={name}
                     state={states[index]}
-                    what={`Target ${name}, ${longDayLabel(date)}, ${hourLabel(hour)}`}
                 />
             ))}
             <span

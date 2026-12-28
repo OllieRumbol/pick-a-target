@@ -1,15 +1,21 @@
 import type { HourState } from "@/booking/hourState";
+import type { GridHour } from "@/booking/picks";
 import { halfTargetNames, type HalfTargetName } from "@/services/weekApi";
 import styles from "./HourCell.module.css";
+import { hourData } from "./useHourPicking";
+import { hourLabel, longDayLabel } from "./weekText";
 
 type HourCellProps = {
+    date: string;
+    hour: number;
     state: HourState;
-    // The day and the hour, such as "Tuesday 22 December, 17:00".
-    when: string;
 };
 
-// One hour of one day in week view. T13 makes a press pick the hour.
-export function HourCell({ state, when }: HourCellProps) {
+// One hour of one day in week view. The grid handles the press.
+export function HourCell({ date, hour, state }: HourCellProps) {
+    const when = `${longDayLabel(date)}, ${hourLabel(hour)}`;
+    const gridHour: GridHour = { date, hour, target: null };
+
     if (state.kind === "free") {
         const names = state.free.join(", ");
         return (
@@ -18,8 +24,26 @@ export function HourCell({ state, when }: HourCellProps) {
                 type="button"
                 title={`Free: ${names}`}
                 aria-label={`${when}, free targets ${names}`}
+                aria-pressed={false}
+                {...hourData(gridHour)}
             >
                 <TargetBars free={state.free} />
+            </button>
+        );
+    }
+
+    if (state.kind === "mine") {
+        const names = state.targets.join(", ");
+        const spoken = state.targets.length === 1 ? "target" : "targets";
+        return (
+            <button
+                className={`${styles.cell} ${styles.mine}`}
+                type="button"
+                aria-label={`${when}, your pick, ${spoken} ${names}`}
+                aria-pressed={true}
+                {...hourData(gridHour)}
+            >
+                {shortNames(state.targets)}
             </button>
         );
     }
@@ -35,6 +59,13 @@ export function HourCell({ state, when }: HourCellProps) {
             {text}
         </button>
     );
+}
+
+// The cell of a phone has room for two names, so 2a, 3a and 4b give "2a +2".
+function shortNames(targets: HalfTargetName[]): string {
+    return targets.length > 2
+        ? `${targets[0]} +${targets.length - 1}`
+        : targets.join(" ");
 }
 
 const words = {

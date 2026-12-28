@@ -35,6 +35,8 @@ export function findLayoutFaults(page: Page): Promise<string[]> {
                 (line) => line.width > 0,
             );
             const box = parent.getBoundingClientRect();
+            // The picks in the Book bar scroll sideways, so they can be outside the screen.
+            const canScroll = parent.closest("footer ul") !== null;
 
             if (parseFloat(getComputedStyle(parent).fontSize) < 13) {
                 faults.push(`text under 13 px: ${words}`);
@@ -44,8 +46,8 @@ export function findLayoutFaults(page: Page): Promise<string[]> {
                     (line) =>
                         line.left < box.left - 1 ||
                         line.right > box.right + 1 ||
-                        line.left < 0 ||
-                        line.right > root.clientWidth,
+                        (!canScroll &&
+                            (line.left < 0 || line.right > root.clientWidth)),
                 )
             ) {
                 faults.push(`text outside its box: ${words}`);

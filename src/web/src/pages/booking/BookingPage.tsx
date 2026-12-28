@@ -1,6 +1,14 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import type { PickedHour } from "@/booking/hours";
 import { londonClock, weekFrom } from "@/booking/londonTime";
+import {
+    addPicks,
+    isPicked,
+    removePicks,
+    removeRun,
+    type GridHour,
+} from "@/booking/picks";
 import {
     clearDetails,
     emptyDetails,
@@ -16,6 +24,7 @@ import { ReadProblem } from "./ReadProblem";
 import { RetryLine } from "./RetryLine";
 import { SavedDetailsNote } from "./SavedDetailsNote";
 import { TopBand, type View } from "./TopBand";
+import { useHourPicking } from "./useHourPicking";
 import { useLondonHour } from "./useLondonHour";
 import { useWeek } from "./useWeek";
 import { WeekGrid } from "./WeekGrid";
@@ -28,10 +37,17 @@ export function BookingPage() {
     const [openedDate, setOpenedDate] = useState<string | null>(null);
     const [savedDetails, setSavedDetails] = useState(loadDetails);
     const [details, setDetails] = useState(savedDetails ?? emptyDetails);
+    // The same picks for both views.
+    const [picks, setPicks] = useState<PickedHour[]>([]);
     const firstNameRef = useRef<HTMLInputElement>(null);
     const headingRef = useRef<HTMLHeadingElement>(null);
     const now = useLondonHour();
     const { week, loadedAt, hasFailed, isReading, readAgain } = useWeek();
+
+    const picking = useHourPicking({
+        isPicked: (hour) => isPicked(picks, hour),
+        onPick: changePicks,
+    });
 
     const isWeekView = view === "week";
     const isDown = week === undefined && hasFailed;
@@ -39,6 +55,22 @@ export function BookingPage() {
     const missingDays = week?.days.filter((day) => !day.loaded) ?? [];
     // Today, until the archer opens another day. Also when that day is over.
     const shownDate = dates.find((date) => date === openedDate) ?? dates[0];
+
+    function changePicks(hours: GridHour[], pick: boolean) {
+        if (week === undefined) {
+            return;
+        }
+
+        const newPicks = pick
+            ? addPicks(picks, hours, {
+                  week,
+                  now,
+                  yourTarget: details.target,
+              })
+            : removePicks(picks, hours);
+        // At once, so that the next step of a fast drag starts from these picks.
+        flushSync(() => setPicks(newPicks));
+    }
 
     function openDay(date: string) {
         // At once, so that a screen reader reads the new day when the focus moves.
@@ -122,6 +154,8 @@ export function BookingPage() {
                                 dates={dates}
                                 week={week}
                                 now={now}
+                                picks={picks}
+                                picking={picking}
                                 onOpenDay={openDay}
                             />
                         )}
@@ -132,6 +166,8 @@ export function BookingPage() {
                                     (day) => day.date === shownDate,
                                 )}
                                 now={now}
+                                picks={picks}
+                                picking={picking}
                                 onRetry={tryAgain}
                             />
                         )}
@@ -141,7 +177,12 @@ export function BookingPage() {
                     )}
                 </div>
             </main>
-            <BookBar message={barMessage(isReading, isDown)} />
+            <BookBar
+                message={barMessage(isReading, isDown)}
+                picks={picks}
+                onRemove={(run) => setPicks(removeRun(picks, run))}
+                onClear={() => setPicks([])}
+            />
         </>
     );
 }

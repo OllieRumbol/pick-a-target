@@ -23,10 +23,25 @@
     color: var(--soft);
 }
 
-/* The button sits beside the message. */
+/* Under the picks and the button. */
+.note {
+    order: 1;
+    font-size: 15px;
+}
+
+/* Takes no room, but stays on the page for a screen reader. */
+.note:empty {
+    position: absolute;
+}
+
+/* The button sits beside the message or the picks. */
 @media (min-width: 600px) {
     .row {
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
+    }
+
+    .note {
+        grid-column: 1 / -1;
     }
 }
