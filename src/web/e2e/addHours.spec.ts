@@ -216,21 +216,20 @@ for (const width of [375, 600]) {
     test(`a press just over the Book bar still shows the whole message at ${width} px`, async ({
         page,
     }) => {
-        await page.setViewportSize({ width, height: 700 });
+        await page.setViewportSize({ width, height: 900 });
         await openWeek(page);
         await choose(page, allDays, "07:00", "23:00");
-        const bar = page.getByRole("contentinfo");
-        const barTop = (await bar.boundingBox())!.y;
-        await addButton(page).evaluate(
-            (button, top) =>
-                window.scrollBy(
-                    0,
-                    button.getBoundingClientRect().bottom - top + 4,
-                ),
-            barTop,
-        );
+        await page.evaluate(() => window.scrollTo(0, 0));
+        // A window that ends the page's own part just under the button.
+        const button = (await addButton(page).boundingBox())!;
+        const bar = (await page.getByRole("contentinfo").boundingBox())!;
+        await page.setViewportSize({
+            width,
+            height: Math.ceil(button.y + button.height + 4 + bar.height),
+        });
 
-        await addButton(page).click();
+        // Playwright's own click can scroll the page first.
+        await addButton(page).dispatchEvent("click");
 
         await expect(message(page)).toContainText("Added 111 hours.");
         await expectWholeMessage(page);
