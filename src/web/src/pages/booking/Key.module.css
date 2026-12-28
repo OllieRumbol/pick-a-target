@@ -69,11 +69,26 @@
     background: var(--booked);
 }
 
-.pick {
+.square {
     width: 16px;
     height: 16px;
     border-radius: 5px;
+}
+
+.free {
+    background: var(--cell);
+}
+
+.striped {
+    background: var(--booked-stripes);
+}
+
+.pick {
     background: var(--mine);
+}
+
+.past {
+    background: color-mix(in srgb, var(--cell) 45%, transparent);
 }
 
 /* The pairs are in two rows, the same shape as the cells. */

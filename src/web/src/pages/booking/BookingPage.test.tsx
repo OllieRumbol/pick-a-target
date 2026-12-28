@@ -410,6 +410,9 @@ describe("the Day and Week buttons", () => {
         await weekIsShown();
         expect(weekButton).toHaveAttribute("aria-pressed", "true");
         expect(dayButton).toHaveAttribute("aria-pressed", "false");
+        expect(
+            screen.queryByRole("group", { name: "Days" }),
+        ).not.toBeInTheDocument();
 
         await user.click(dayButton);
 
@@ -417,10 +420,207 @@ describe("the Day and Week buttons", () => {
             screen.getByRole("heading", { name: "Sunday 20 December" }),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole("region", { name: "Sun 20" }),
-        ).toHaveTextContent("1a: 20:00, 21:00, 22:00");
+            hourCell("Target 1a, Sunday 20 December, 20:00, free"),
+        ).toBeInTheDocument();
         expect(dayButton).toHaveAttribute("aria-pressed", "true");
         expect(weekButton).toHaveAttribute("aria-pressed", "false");
+    });
+});
+
+describe("day view", () => {
+    async function openDayView(days?: Day[]) {
+        const user = userEvent.setup();
+        answerWeek(days);
+        renderPage();
+        await weekIsShown();
+        await user.click(screen.getByRole("button", { name: "Day" }));
+        return user;
+    }
+
+    const bookedCount = (time: string) =>
+        screen.getByText(time).parentElement!.lastElementChild;
+
+    it("has a button for each day, and shows the day that is pressed", async () => {
+        const user = await openDayView();
+        const days = within(screen.getByRole("group", { name: "Days" }));
+        expect(
+            days.getAllByRole("button").map((button) => button.textContent),
+        ).toEqual([
+            "Sun 20",
+            "Mon 21",
+            "Tue 22",
+            "Wed 23",
+            "Thu 24",
+            "Fri 25",
+            "Sat 26",
+            "Sun 27",
+        ]);
+        expect(
+            days.getByRole("button", { pressed: true }),
+        ).toHaveAccessibleName("Sun 20");
+
+        await user.click(days.getByRole("button", { name: "Tue 22" }));
+
+        expect(
+            days.getByRole("button", { pressed: true }),
+        ).toHaveAccessibleName("Tue 22");
+        expect(
+            screen.getByRole("heading", { name: "Tuesday 22 December" }),
+        ).toBeInTheDocument();
+        expect(
+            hourCell("Target 2b, Tuesday 22 December, 17:00, booked"),
+        ).toBeInTheDocument();
+    });
+
+    it("says what is free, booked and past, and only a free hour works", async () => {
+        const user = await openDayView();
+
+        expect(
+            hourCell("Target 2a, Sunday 20 December, 20:00, free"),
+        ).toBeEnabled();
+        expect(
+            hourCell("Target 2a, Sunday 20 December, 19:00, past"),
+        ).toBeDisabled();
+
+        await user.click(screen.getByRole("button", { name: "Tue 22" }));
+        expect(
+            hourCell("Target 2a, Tuesday 22 December, 17:00, free"),
+        ).toBeEnabled();
+        expect(
+            hourCell("Target 2b, Tuesday 22 December, 17:00, booked"),
+        ).toBeDisabled();
+    });
+
+    it("counts the booked half-targets of each hour that has not passed", async () => {
+        const user = await openDayView();
+        expect(bookedCount("19:00")).toHaveTextContent("");
+        expect(bookedCount("20:00")).toHaveTextContent("0");
+
+        await user.click(screen.getByRole("button", { name: "Thu 24" }));
+
+        expect(bookedCount("12:00")).toHaveTextContent("1");
+        expect(bookedCount("17:00")).toHaveTextContent("5");
+        expect(bookedCount("18:00")).toHaveTextContent("8");
+    });
+
+    // Spec 6.1 rule 8.
+    it("shows the same hours as free as week view does", async () => {
+        const user = await openDayView();
+        const freeInDayView: string[] = [];
+        for (const day of within(
+            screen.getByRole("group", { name: "Days" }),
+        ).getAllByRole("button")) {
+            await user.click(day);
+            for (const cell of document.querySelectorAll("main button")) {
+                const [, target, hour] =
+                    /^Target (..), (.*), free$/.exec(cell.ariaLabel ?? "") ??
+                    [];
+                if (hour !== undefined) {
+                    freeInDayView.push(`${hour}, ${target}`);
+                }
+            }
+        }
+
+        await user.click(screen.getByRole("button", { name: "Week" }));
+        const freeInWeekView = [
+            ...document.querySelectorAll("main button"),
+        ].flatMap((cell) => {
+            const [, hour, targets] =
+                /^(.*), free targets (.*)$/.exec(cell.ariaLabel ?? "") ?? [];
+            return (
+                targets?.split(", ").map((target) => `${hour}, ${target}`) ?? []
+            );
+        });
+
+        // All the free hours of the example week.
+        const freeHours = exampleWeek.flatMap((day) =>
+            Object.values(day.free ?? {}).flat(),
+        );
+        expect(freeInWeekView).toHaveLength(freeHours.length);
+        expect(freeInDayView.sort()).toEqual(freeInWeekView.sort());
+    });
+
+    it("explains the colours", async () => {
+        await openDayView();
+
+        // The last "Booked" is the heading of the count, which has a word and a square.
+        expect(screen.getAllByText("Booked")).toHaveLength(2);
+        for (const words of ["Free", "Your pick", "Past"]) {
+            expect(screen.getByText(words)).toBeInTheDocument();
+        }
+    });
+
+    it("shows the days and the hours while the week loads", async () => {
+        const user = userEvent.setup();
+        server.use(http.get("/api/week", () => new Promise(() => {})));
+        renderPage();
+
+        await user.click(screen.getByRole("button", { name: "Day" }));
+        expect(
+            screen.getAllByRole("button", { name: /loading$/ }),
+        ).toHaveLength(
+            // 8 half-targets in the 3 hours that are left today.
+            8 * 3,
+        );
+        expect(
+            hourCell("Target 1a, Sunday 20 December, 19:00, past"),
+        ).toBeDisabled();
+        await user.click(screen.getByRole("button", { name: "Tue 22" }));
+
+        expect(
+            hourCell("Target 1a, Tuesday 22 December, 17:00, loading"),
+        ).toBeDisabled();
+        expect(bookedCount("17:00")).toHaveTextContent("");
+        expect(screen.getByRole("status")).toHaveTextContent(
+            "Loading this week’s bookings…",
+        );
+    });
+
+    it("says when the day did not load, and loads it with Try again", async () => {
+        const user = await openDayView(without("2026-12-23"));
+        // The other days show as usual.
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Wed 23" }));
+
+        const alert = screen.getByRole("alert");
+        expect(
+            within(alert).getByRole("heading", { name: "Wed 23 didn’t load" }),
+        ).toBeInTheDocument();
+        expect(alert).toHaveTextContent("Try again, or pick another day.");
+        expect(
+            within(alert).getByRole("link", { name: "Open Picktime" }),
+        ).toHaveAttribute("href", "https://www.picktime.com/thwac");
+        expect(screen.queryByText("07:00")).not.toBeInTheDocument();
+
+        answerWeek();
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+
+        await screen.findByRole("button", {
+            name: "Target 1a, Wednesday 23 December, 17:00, free",
+        });
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        expect(
+            screen.getByRole("heading", { name: "Wednesday 23 December" }),
+        ).toHaveFocus();
+    });
+
+    it("says when Picktime is not answering, with no grid and no key", async () => {
+        const user = userEvent.setup();
+        failWeek();
+        renderPage();
+        await screen.findByRole("alert");
+
+        await user.click(screen.getByRole("button", { name: "Day" }));
+
+        expect(screen.getByRole("alert")).toHaveTextContent(
+            "Picktime isn’t answering",
+        );
+        expect(screen.queryByText("07:00")).not.toBeInTheDocument();
+        expect(screen.queryByText("Your pick")).not.toBeInTheDocument();
+        expect(
+            screen.getByRole("button", { name: "Tue 22" }),
+        ).toBeInTheDocument();
     });
 });
 

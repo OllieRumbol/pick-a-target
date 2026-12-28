@@ -1,11 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-    dayLabel,
-    hoursText,
-    joinWords,
-    longDayLabel,
-    weekLabel,
-} from "./weekText";
+import { dayLabel, joinWords, longDayLabel, weekLabel } from "./weekText";
 
 describe("dayLabel", () => {
     it.each([
@@ -55,16 +49,6 @@ describe("weekLabel", () => {
         expect(weekLabel(["2026-12-27", "2026-12-28", "2027-01-03"])).toBe(
             "27 December to 3 January",
         );
-    });
-});
-
-describe("hoursText", () => {
-    it("lists the start hours as times", () => {
-        expect(hoursText([7, 8, 17])).toBe("07:00, 08:00, 17:00");
-    });
-
-    it("says when no hour is free", () => {
-        expect(hoursText([])).toBe("no free hours");
     });
 });
 

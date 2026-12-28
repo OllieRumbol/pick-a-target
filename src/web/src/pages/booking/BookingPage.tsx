@@ -9,8 +9,10 @@ import {
 import layout from "@/styles/layout.module.css";
 import { BookBar } from "./BookBar";
 import styles from "./BookingPage.module.css";
-import { FreeHoursList } from "./FreeHoursList";
-import { PicktimeDown } from "./PicktimeDown";
+import { DayButtons } from "./DayButtons";
+import { DayGrid } from "./DayGrid";
+import { DayKey } from "./DayKey";
+import { ReadProblem } from "./ReadProblem";
 import { RetryLine } from "./RetryLine";
 import { SavedDetailsNote } from "./SavedDetailsNote";
 import { TopBand, type View } from "./TopBand";
@@ -74,14 +76,27 @@ export function BookingPage() {
             />
             <main className={styles.main}>
                 <div className={layout.wrap}>
+                    {!isWeekView && (
+                        <DayButtons
+                            dates={dates}
+                            shownDate={shownDate}
+                            onOpenDay={setOpenedDate}
+                        />
+                    )}
                     <section className={styles.card}>
-                        <div className={styles.top}>
+                        <div
+                            className={
+                                isWeekView
+                                    ? `${styles.top} ${styles.stacked}`
+                                    : styles.top
+                            }
+                        >
                             <h2 ref={headingRef} tabIndex={-1}>
                                 {isWeekView
                                     ? weekLabel(dates)
                                     : longDayLabel(shownDate)}
                             </h2>
-                            {isWeekView && !isDown && <WeekKey />}
+                            {!isDown && (isWeekView ? <WeekKey /> : <DayKey />)}
                         </div>
                         {week !== undefined && hasFailed && (
                             <RetryLine
@@ -95,7 +110,13 @@ export function BookingPage() {
                                 onRetry={tryAgain}
                             />
                         )}
-                        {isDown && <PicktimeDown onRetry={tryAgain} />}
+                        {isDown && (
+                            <ReadProblem
+                                title="Picktime isn’t answering"
+                                text="This page can’t show what’s free or book anything without it. Try again in a minute."
+                                onRetry={tryAgain}
+                            />
+                        )}
                         {isWeekView && !isDown && (
                             <WeekGrid
                                 dates={dates}
@@ -104,11 +125,14 @@ export function BookingPage() {
                                 onOpenDay={openDay}
                             />
                         )}
-                        {!isWeekView && week !== undefined && (
-                            <FreeHoursList
-                                days={week.days.filter(
+                        {!isWeekView && !isDown && (
+                            <DayGrid
+                                date={shownDate}
+                                day={week?.days.find(
                                     (day) => day.date === shownDate,
                                 )}
+                                now={now}
+                                onRetry={tryAgain}
                             />
                         )}
                     </section>

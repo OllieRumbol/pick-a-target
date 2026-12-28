@@ -1,17 +1,16 @@
 import buttons from "@/styles/buttons.module.css";
-import styles from "./PicktimeDown.module.css";
+import styles from "./ReadProblem.module.css";
 
 const picktimeUrl = "https://www.picktime.com/thwac";
 
-// Takes the place of the grid when no day could be read.
-export function PicktimeDown({ onRetry }: { onRetry: () => void }) {
+type ReadProblemProps = { title: string; text: string; onRetry: () => void };
+
+// Takes the place of a grid when Picktime gave nothing to show in it.
+export function ReadProblem({ title, text, onRetry }: ReadProblemProps) {
     return (
         <div className={styles.problem} role="alert">
-            <h3>Picktime isn’t answering</h3>
-            <p>
-                This page can’t show what’s free or book anything without it.
-                Try again in a minute.
-            </p>
+            <h3>{title}</h3>
+            <p>{text}</p>
             <div className={styles.choices}>
                 <button
                     className={buttons.filled}

@@ -37,9 +37,16 @@
     );
     --slot: light-dark(#c9d0d8, #454c55);
     --booked: light-dark(#dc2f3d, #e5484d);
+    --booked-stripes: repeating-linear-gradient(
+        135deg,
+        var(--booked) 0 6px,
+        light-dark(#b51f2c, #b8323b) 6px 8px
+    );
     --full: light-dark(#dc2f3d, #cf3339);
     --full-ink: #ffffff;
     --mine: #ffd23f;
+    /* An error, and a busy hour. */
+    --bad: light-dark(#c2202f, #ff8f99);
     --act: var(--brand);
     --act-ink: #ffffff;
     /* The same blue for text and outlines. Lighter in dark mode, so that it can be read. */

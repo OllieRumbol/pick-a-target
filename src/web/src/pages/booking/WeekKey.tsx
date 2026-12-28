@@ -1,4 +1,4 @@
-import styles from "./WeekKey.module.css";
+import styles from "./Key.module.css";
 
 // What the bars and the colours in week view mean (design section 5).
 export function WeekKey() {
@@ -34,7 +34,7 @@ export function WeekKey() {
                 Booked, like 3a here
             </span>
             <span className={styles.item}>
-                <i className={styles.pick} />
+                <i className={`${styles.square} ${styles.pick}`} />
                 Your pick
             </span>
         </div>

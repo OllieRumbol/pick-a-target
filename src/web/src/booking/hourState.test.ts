@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Day } from "@/services/weekApi";
 import { dayWith } from "@/test/exampleWeek";
-import { hourState } from "./hourState";
+import { hourState, targetState } from "./hourState";
 import type { LondonHour } from "./hours";
 
 const date = "2026-12-22";
@@ -52,5 +52,27 @@ describe("hourState", () => {
         expect(hourState(shown, date, 19, { date, hour: 19 })).toEqual({
             kind: "past",
         });
+    });
+});
+
+describe("targetState", () => {
+    it.each([
+        { target: "1a", state: "free" },
+        { target: "2b", state: "booked" },
+    ] as const)("gives $state for $target at 17:00", ({ target, state }) => {
+        expect(targetState(day, date, 17, target, morning)).toBe(state);
+    });
+
+    it("gives loading before the week has loaded", () => {
+        expect(targetState(undefined, date, 17, "1a", morning)).toBe("loading");
+    });
+
+    it.each([
+        { name: "loaded", shown: day },
+        { name: "still loading", shown: undefined },
+    ])("gives past for a started hour when the day is $name", ({ shown }) => {
+        expect(targetState(shown, date, 19, "1a", { date, hour: 19 })).toBe(
+            "past",
+        );
     });
 });

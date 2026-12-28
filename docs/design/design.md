@@ -109,7 +109,9 @@ Days go across and hours go down. Each hour on each day is one cell.
 
 One day, with the eight half-targets across: 1a, 1b, 2a, 2b, 3a, 3b, 4a, 4b.
 
+* A button for each of the eight days sits over the grid. Pressing one shows that day. A screen reader calls the row "Days", which the mock-up leaves out.
 * A small target picture sits over each pair.
+* The names 1a to 4b stay at the top of the screen while the hours scroll, so that you can always see which half-target a column is. Not in the mock-up.
 * Each cell is one hour on one half-target: grey free, red with stripes booked, gold your pick, faint past.
 * A **Booked** column on the right counts how many half-targets are booked in that hour. The number is red when more than 5 of 8 are booked.
 * The heading is the full date, for example "Tuesday 22 December".
@@ -195,7 +197,7 @@ There are two ways to pick, and they can be mixed.
 
 | Case | What the page shows |
 | --- | --- |
-| Loading | The days and hours, with plain cells that pulse. The bar says "Loading this week’s bookings…". You can fill in your details, but not pick. An hour that has passed looks past, and a screen reader says "past". The mock-up says "loading". |
+| Loading | The days and hours, with plain cells that pulse. The bar says "Loading this week’s bookings…". You can fill in your details, but not pick. An hour that has passed looks past, and a screen reader says "past". The mock-up says "loading". In day view a screen reader also says the half-target, which the mock-up leaves out. |
 | Picktime does not answer | In place of the grid: "Picktime isn’t answering", with **Try again** and **Open Picktime**. The bar says "Booking isn’t possible right now." |
 | One day did not load | A line over the grid, "Wed 23 didn’t load, so you can’t pick those hours yet.", with **Try again**. That day shows "?" in each hour. The other days work. In day view, that day shows "Wed 23 didn’t load". |
 | You come back to the page, and a pick has been taken | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has just been booked, so it is no longer in your picks." For several: "2 hours have just been booked, so they are no longer in your picks: Tue 22, 2a, 18:00 and Thu 24, 1b, 17:00." Not in the mock-up. |
@@ -217,7 +219,7 @@ The main colour is **Cobalt**, `#2343d6`. It is used for:
 * the **Book** and **Done** buttons, filled,
 * the **Add these hours** button, as an outline (`#a3b2ff` in dark mode, so it can be read),
 * the chosen day buttons, filled,
-* the ring when you point at a free hour, and the focus ring. On the band the focus ring is white, so that it shows,
+* the ring when you point at a free hour, and the focus ring. On the band the focus ring is white, so that it shows. Round an hour it shows whole, where the mock-up covers part of it,
 * the chosen **Day** or **Week** is white on the band, with dark text,
 * a light tint on the page background (7%), the fields and the grid cells.
 

@@ -34,14 +34,6 @@ export function weekLabel(dates: string[]): string {
     return `${from} to ${dayAndMonth(last)}`;
 }
 
-// [7, 17] gives "07:00, 17:00".
-export function hoursText(hours: number[]): string {
-    if (hours.length === 0) {
-        return "no free hours";
-    }
-    return hours.map(hourLabel).join(", ");
-}
-
 // 7 gives "07:00".
 export function hourLabel(hour: number): string {
     return `${String(hour).padStart(2, "0")}:00`;
