@@ -8,6 +8,7 @@ import { findLayoutFaults } from "./layoutFaults.ts";
 import { expect, test } from "./pageTest.ts";
 import {
     answerWeek,
+    readFocusedHour,
     states,
     themes,
     weekIsShown,
@@ -162,7 +163,7 @@ test("the headings and the Book bar never cover the hour with the keyboard's foc
     await page.setViewportSize({ width: 375, height: 553 });
     await page.goto("/");
     await weekIsShown(page);
-    const bookBar = page.getByRole("contentinfo");
+    const bookBar = (await page.getByRole("contentinfo").elementHandle())!;
     const heading = page.getByRole("button", { name: "Open Tue 22" });
     const covered: string[] = [];
 
@@ -172,27 +173,9 @@ test("the headings and the Book bar never cover the hour with the keyboard's foc
             .focus();
         for (let presses = 0; presses < 9 * 8; presses++) {
             await page.keyboard.press(key);
-            // WebKit scrolls in the next frame.
-            await page.evaluate(
-                () =>
-                    new Promise((done) =>
-                        requestAnimationFrame(() =>
-                            requestAnimationFrame(done),
-                        ),
-                    ),
-            );
-            const hour = page.locator(":focus");
-            const box = (await hour.boundingBox())!;
-            const top = (await heading.boundingBox())!;
-            const bottom = (await bookBar.boundingBox())!;
-            // Half a pixel, because browsers round positions.
-            if (
-                box.y < top.y + top.height - 0.5 ||
-                box.y + box.height > bottom.y + 0.5
-            ) {
-                covered.push(
-                    `${key}: ${await hour.getAttribute("aria-label")}`,
-                );
+            const hour = await readFocusedHour(heading, bookBar);
+            if (hour.isCovered) {
+                covered.push(`${key}: ${hour.name}`);
             }
         }
     }
