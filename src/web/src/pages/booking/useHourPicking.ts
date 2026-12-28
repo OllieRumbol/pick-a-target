@@ -14,7 +14,7 @@ export type HourPicking = ReturnType<typeof useHourPicking>;
 type Point = { x: number; y: number };
 
 // `from` is null when the mouse has left the grid.
-type Drag = { pick: boolean; from: Point | null };
+type Drag = { pick: boolean; from: Point | null; isDown: boolean };
 
 // Less than the height and the width of an hour.
 const stepPx = 8;
@@ -34,29 +34,32 @@ export function useHourPicking({ isPicked, onPick }: Actions) {
 
         // A drag from a picked hour unpicks.
         const pick = !isPicked(hour);
-        const newDrag = { pick, from: pointOf(event) };
+        const newDrag = { pick, from: pointOf(event), isDown: true };
         drag.current = newDrag;
-        // On the window, because the button can come up outside the grid. The browser sends the
-        // click straight after this, so the drag ends after the click.
+        // On the window, because the button can come up outside the grid.
         window.addEventListener(
             "pointerup",
-            () =>
+            () => {
+                newDrag.isDown = false;
+                // The click comes straight after this, and has to know about the press.
                 setTimeout(() => {
                     if (drag.current === newDrag) {
                         drag.current = null;
                     }
-                }),
+                });
+            },
             { once: true },
         );
         onPick([hour], pick);
     }
 
     function onPointerMove(event: PointerEvent) {
+        if (!drag.current?.isDown) {
+            return;
+        }
         // The browser does not always say that the button came up, such as after a menu.
         if (event.buttons === 0) {
             drag.current = null;
-        }
-        if (drag.current === null) {
             return;
         }
 
