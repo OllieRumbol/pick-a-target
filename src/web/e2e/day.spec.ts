@@ -113,6 +113,10 @@ test("the number of booked half-targets turns red when more than 5 are booked", 
     await expect(count("17:00")).toHaveCSS("color", "rgb(91, 100, 110)");
     await expect(count("18:00")).toHaveText("8");
     await expect(count("18:00")).toHaveCSS("color", "rgb(194, 32, 47)");
+
+    // A lighter red on the dark card. axe does not check a text of one character.
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(count("18:00")).toHaveCSS("color", "rgb(255, 143, 153)");
 });
 
 test("a red square takes the place of the word Booked before 840 px", async ({
@@ -165,6 +169,33 @@ test("the names of the half-targets stay in view while the hours scroll on a pho
     const hourBox = (await hour.boundingBox())!;
     expect(Math.round(nameBox.x)).toBe(Math.round(hourBox.x));
     expect(Math.round(nameBox.width)).toBe(Math.round(hourBox.width));
+});
+
+test("the pulsing hours do not lie over the names while the week loads", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 375, height: 553 });
+    await states.loading(page);
+    await openDay(page, "Tue 22");
+    const name = page.getByText("2a", { exact: true }).last();
+    // The middle of the 12:00 hour goes behind the names.
+    await page
+        .getByRole("button", { name: /^Target 2a, .* 12:00, loading$/ })
+        .evaluate((hour) => {
+            const { top, height } = hour.getBoundingClientRect();
+            window.scrollBy(0, top + height / 2 - 12);
+        });
+
+    const isOnTop = await name.evaluate((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        // elementsFromPoint also gives a disabled button.
+        return (
+            document.elementsFromPoint(x + width / 2, y + height / 2)[0] ===
+            element
+        );
+    });
+
+    expect(isOnTop).toBe(true);
 });
 
 test("the names and the Book bar never cover the hour with the keyboard's focus", async ({

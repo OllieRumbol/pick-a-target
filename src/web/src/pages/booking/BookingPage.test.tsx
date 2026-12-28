@@ -410,6 +410,9 @@ describe("the Day and Week buttons", () => {
         await weekIsShown();
         expect(weekButton).toHaveAttribute("aria-pressed", "true");
         expect(dayButton).toHaveAttribute("aria-pressed", "false");
+        expect(
+            screen.queryByRole("group", { name: "Days" }),
+        ).not.toBeInTheDocument();
 
         await user.click(dayButton);
 
