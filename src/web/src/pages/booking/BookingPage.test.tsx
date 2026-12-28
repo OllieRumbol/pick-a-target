@@ -1116,6 +1116,24 @@ describe("adding hours by day and time", () => {
         expect(to).toHaveDisplayValue("10:00");
     });
 
+    it("lets go of a day that is over", async () => {
+        const user = await openPage();
+        await user.click(inCard().getByRole("button", { name: "Sun 20" }));
+        expect(addButton()).toBeEnabled();
+
+        // The same week from Monday, after midnight.
+        answerWeek(exampleWeek.slice(1));
+        vi.setSystemTime(new Date("2026-12-21T00:01:00Z"));
+        comeBack();
+        await waitFor(() =>
+            expect(
+                inCard().queryByRole("button", { name: "Sun 20" }),
+            ).not.toBeInTheDocument(),
+        );
+
+        expect(addButton()).toBeDisabled();
+    });
+
     it("is in week view only, and keeps the days and times", async () => {
         const user = await openPage();
         await user.click(inCard().getByRole("button", { name: "Tue 22" }));

@@ -7,6 +7,17 @@ import { findLayoutFaults } from "./layoutFaults.ts";
 import { expect, test } from "./pageTest.ts";
 import { barStatus, themes, weekIsShown, widths } from "./weekStates.ts";
 
+const allDays = [
+    "Sun 20",
+    "Mon 21",
+    "Tue 22",
+    "Wed 23",
+    "Thu 24",
+    "Fri 25",
+    "Sat 26",
+    "Sun 27",
+];
+
 const card = (page: Page) =>
     page.getByRole("region", { name: "Add hours by day and time" });
 
@@ -38,6 +49,17 @@ async function choose(page: Page, days: string[], from: string, to: string) {
 async function add(page: Page, days: string[], from: string, to: string) {
     await choose(page, days, from, to);
     await addButton(page).click();
+}
+
+// On the screen, and not under the Book bar.
+async function expectWholeMessage(page: Page) {
+    // WebKit scrolls a frame later, so this looks until it is true.
+    await expect(async () => {
+        const text = (await message(page).boundingBox())!;
+        const bar = (await page.getByRole("contentinfo").boundingBox())!;
+        expect(text.y).toBeGreaterThanOrEqual(0);
+        expect(text.y + text.height).toBeLessThanOrEqual(bar.y);
+    }).toPass({ timeout: 2000 });
 }
 
 test.describe("the worked examples", () => {
@@ -128,16 +150,6 @@ for (const colorScheme of themes) {
         await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
         await openWeek(page);
         // The longest message, and then days that are chosen for the next add.
-        const allDays = [
-            "Sun 20",
-            "Mon 21",
-            "Tue 22",
-            "Wed 23",
-            "Thu 24",
-            "Fri 25",
-            "Sat 26",
-            "Sun 27",
-        ];
         await add(page, allDays, "07:00", "23:00");
         await choose(page, ["Tue 22", "Thu 24"], "17:00", "20:00");
         await page.evaluate(() => document.fonts.ready);
@@ -200,6 +212,31 @@ test("the fields and the button are where the design has them", async ({
     }
 });
 
+for (const width of [375, 600]) {
+    test(`a press just over the Book bar still shows the whole message at ${width} px`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width, height: 700 });
+        await openWeek(page);
+        await choose(page, allDays, "07:00", "23:00");
+        const bar = page.getByRole("contentinfo");
+        const barTop = (await bar.boundingBox())!.y;
+        await addButton(page).evaluate(
+            (button, top) =>
+                window.scrollBy(
+                    0,
+                    button.getBoundingClientRect().bottom - top + 4,
+                ),
+            barTop,
+        );
+
+        await addButton(page).click();
+
+        await expect(message(page)).toContainText("Added 111 hours.");
+        await expectWholeMessage(page);
+    });
+}
+
 for (const width of [375, 1280]) {
     test(`the keyboard adds hours and lands on the whole message at ${width} px`, async ({
         page,
@@ -215,13 +252,7 @@ for (const width of [375, 1280]) {
 
         await expect(message(page)).toBeFocused();
         await expect(message(page)).toContainText("Added 4 hours.");
-        // WebKit scrolls a frame later, so this looks until it is true.
-        await expect(async () => {
-            const text = (await message(page).boundingBox())!;
-            const bar = (await page.getByRole("contentinfo").boundingBox())!;
-            expect(text.y).toBeGreaterThanOrEqual(0);
-            expect(text.y + text.height).toBeLessThanOrEqual(bar.y);
-        }).toPass({ timeout: 2000 });
+        await expectWholeMessage(page);
 
         // The next Tab goes on to the grid.
         await page.keyboard.press("Tab");
