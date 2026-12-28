@@ -163,7 +163,7 @@ test("the headings and the Book bar never cover the hour with the keyboard's foc
     await page.setViewportSize({ width: 375, height: 553 });
     await page.goto("/");
     await weekIsShown(page);
-    const bookBar = (await page.getByRole("contentinfo").elementHandle())!;
+    const bookBar = await page.getByRole("contentinfo").elementHandle();
     const heading = page.getByRole("button", { name: "Open Tue 22" });
     const covered: string[] = [];
 

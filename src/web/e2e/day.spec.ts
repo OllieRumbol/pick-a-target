@@ -384,7 +384,7 @@ for (const { key, from, to } of [
         await openPage(page);
         await openDay(page, "Tue 22");
         const name = page.getByText("2a", { exact: true }).last();
-        const bookBar = (await page.getByRole("contentinfo").elementHandle())!;
+        const bookBar = await page.getByRole("contentinfo").elementHandle();
         const covered: (string | null)[] = [];
 
         await page.getByRole("button", { name: from }).focus();
