@@ -33,6 +33,14 @@ async function openWeek(page: Page) {
     await page.getByLabel("Your target").selectOption("2b");
 }
 
+const afterTwoFrames = (page: Page) =>
+    page.evaluate(
+        () =>
+            new Promise((done) =>
+                requestAnimationFrame(() => requestAnimationFrame(done)),
+            ),
+    );
+
 async function middleOf(hour: Locator) {
     const box = (await hour.boundingBox())!;
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -354,6 +362,54 @@ test("the × removes one run and Clear removes the rest, and the bookings stay",
     expect(await names()).toEqual(before);
 });
 
+for (const width of [375, 1280]) {
+    test(`the buttons of the Book bar do not scroll the page at ${width} px`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width, height: 600 });
+        await openWeek(page);
+        for (const day of [monday, tuesday, wednesday]) {
+            await inWeek(page, day, "09:00").click();
+        }
+        const remove = chips(page).getByRole("button");
+        const pageStays = async (what: string) => {
+            // The browser scrolls in the next frame.
+            await afterTwoFrames(page);
+            const place = await page.evaluate(() => scrollY);
+            expect(place, what).toBe(0);
+        };
+        await page.evaluate(() => scrollTo(0, 0));
+
+        await remove.first().click();
+        await expect(chips(page)).toHaveCount(2);
+        await pageStays("after ×");
+        await page.keyboard.press("Tab");
+        await pageStays("after Tab");
+        await clear(page).click();
+        await expect(chips(page)).toHaveCount(0);
+        await pageStays("after Clear");
+    });
+}
+
+test("after a ×, the next × is in view on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 });
+    await openWeek(page);
+    for (const time of ["07:00", "09:00", "11:00", "13:00", "15:00"]) {
+        await inWeek(page, monday, time).click();
+    }
+
+    await chips(page).first().getByRole("button").click();
+
+    const next = chips(page).first().getByRole("button");
+    await expect(next).toBeFocused();
+    const row = (await page
+        .getByRole("list", { name: "Your picks" })
+        .boundingBox())!;
+    const box = (await next.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(row.x - 0.5);
+    expect(box.x + box.width).toBeLessThanOrEqual(row.x + row.width + 0.5);
+});
+
 test("the keyboard's ring on the × is dark, and inside the pick", async ({
     page,
 }) => {
@@ -513,6 +569,10 @@ for (const width of [375, 600]) {
             "Wednesday 23 December has more than 3 hours in a row.",
         );
         const bookBar = page.getByRole("contentinfo");
+        // The room of a scrollbar under many picks, as on a Windows computer.
+        await page
+            .getByRole("list", { name: "Your picks" })
+            .evaluate((row) => (row.style.paddingBottom = "11px"));
         const covered: string[] = [];
 
         // Down the free hours of the week, from the top of the screen.
@@ -520,14 +580,7 @@ for (const width of [375, 600]) {
         for (let presses = 0; presses < 7 * 8; presses++) {
             await page.keyboard.press("Tab");
             // WebKit scrolls in the next frame.
-            await page.evaluate(
-                () =>
-                    new Promise((done) =>
-                        requestAnimationFrame(() =>
-                            requestAnimationFrame(done),
-                        ),
-                    ),
-            );
+            await afterTwoFrames(page);
             const hour = page.locator(":focus");
             const box = (await hour.boundingBox())!;
             const bar = (await bookBar.boundingBox())!;

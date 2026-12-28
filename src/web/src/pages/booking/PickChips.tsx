@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import type { Run } from "@/booking/runs";
 import styles from "./PickChips.module.css";
 import { dayLabel, hourLabel, longDayLabel } from "./weekText";
@@ -19,21 +20,22 @@ export function PickChips({
     onLastGone,
 }: PickChipsProps) {
     function remove(run: Run, event: MouseEvent) {
-        // The pressed button goes away, so the keyboard needs a new place.
         const chip = event.currentTarget.closest("li");
         const nextChip =
             chip?.nextElementSibling ?? chip?.previousElementSibling;
+        // At once, so that the row scrolls to where the next chip is without this one.
+        flushSync(() => onRemove(run));
+        // The pressed button has gone, so the keyboard needs a new place.
         if (nextChip) {
             nextChip.querySelector("button")?.focus();
         } else {
             onLastGone();
         }
-        onRemove(run);
     }
 
     function clear() {
+        flushSync(onClear);
         onLastGone();
-        onClear();
     }
 
     return (

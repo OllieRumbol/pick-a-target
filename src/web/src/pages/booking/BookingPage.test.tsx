@@ -1,5 +1,12 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import {
+    act,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+    within,
+} from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -711,6 +718,50 @@ describe("picking hours", () => {
 
         await tap("10:00");
         expect(chips()).toEqual(["Tue 22, 2b, 13:00 to 14:00"]);
+    });
+
+    // React Aria lists what screen readers send, in isVirtualEvent.ts and usePress.ts.
+    describe("with a screen reader", () => {
+        const mouse = { pointerType: "mouse", button: 0 };
+
+        it("picks once for a press that looks like a mouse", async () => {
+            await openPage();
+            const hour = inWeek(tuesday, "10:00");
+
+            fireEvent.pointerDown(hour, {
+                ...mouse,
+                buttons: 1,
+                width: 1,
+                height: 1,
+            });
+            fireEvent.pointerUp(hour, mouse);
+            fireEvent.click(hour, { detail: 0 });
+
+            expect(chips()).toEqual(["Tue 22, 2b, 10:00 to 11:00"]);
+        });
+
+        it("picks the hour of the click, when the press is in the wrong place", async () => {
+            await openPage();
+
+            fireEvent.pointerDown(inWeek(tuesday, "13:00"), {
+                ...mouse,
+                buttons: 1,
+                width: 0,
+                height: 0,
+            });
+            fireEvent.click(inWeek(tuesday, "10:00"), { detail: 1 });
+
+            expect(chips()).toEqual(["Tue 22, 2b, 10:00 to 11:00"]);
+        });
+
+        it("picks for a click with no press before it, also after the mouse", async () => {
+            const user = await openPage();
+            await user.click(inWeek(tuesday, "10:00"));
+
+            fireEvent.click(inWeek(tuesday, "11:00"), { detail: 1 });
+
+            expect(chips()).toEqual(["Tue 22, 2b, 10:00 to 12:00"]);
+        });
     });
 
     it("picks nothing with the right button of the mouse", async () => {

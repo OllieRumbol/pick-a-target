@@ -13,6 +13,9 @@ export type HourPicking = ReturnType<typeof useHourPicking>;
 
 type Point = { x: number; y: number };
 
+// `from` is null when the mouse has left the grid.
+type Drag = { pick: boolean; from: Point | null };
+
 // Less than the height and the width of an hour.
 const stepPx = 8;
 
@@ -20,23 +23,31 @@ const stepPx = 8;
 // that the page still scrolls. The keyboard presses them. The result goes on the grid, and
 // `hourData` on each hour.
 export function useHourPicking({ isPicked, onPick }: Actions) {
-    const drag = useRef<{ pick: boolean; from: Point | null } | null>(null);
-    const usesMouse = useRef(false);
+    // From the press of the mouse until just after its click.
+    const drag = useRef<Drag | null>(null);
 
     function onPointerDown(event: PointerEvent) {
-        usesMouse.current = event.pointerType === "mouse";
         const hour = hourOf(event.target);
-        if (!usesMouse.current || event.button !== 0 || hour === null) {
+        if (!isMouse(event) || event.button !== 0 || hour === null) {
             return;
         }
 
         // A drag from a picked hour unpicks.
         const pick = !isPicked(hour);
-        drag.current = { pick, from: pointOf(event) };
-        // On the window, because the button can come up outside the grid.
-        window.addEventListener("pointerup", () => (drag.current = null), {
-            once: true,
-        });
+        const newDrag = { pick, from: pointOf(event) };
+        drag.current = newDrag;
+        // On the window, because the button can come up outside the grid. The browser sends the
+        // click straight after this, so the drag ends after the click.
+        window.addEventListener(
+            "pointerup",
+            () =>
+                setTimeout(() => {
+                    if (drag.current === newDrag) {
+                        drag.current = null;
+                    }
+                }),
+            { once: true },
+        );
         onPick([hour], pick);
     }
 
@@ -70,10 +81,14 @@ export function useHourPicking({ isPicked, onPick }: Actions) {
     }
 
     function onClick(event: MouseEvent) {
+        // The press that this click belongs to has picked already.
+        if (drag.current !== null) {
+            drag.current = null;
+            return;
+        }
+
         const hour = hourOf(event.target);
-        // The mouse has picked already. A press of a key has no clicks to count.
-        const isMouseClick = usesMouse.current && event.detail > 0;
-        if (hour !== null && !isMouseClick) {
+        if (hour !== null) {
             onPick([hour], !isPicked(hour));
         }
     }
@@ -106,6 +121,12 @@ function hourOf(element: EventTarget | null): GridHour | null {
         hour: Number(hour),
         target: (target as HalfTargetName | undefined) ?? null,
     };
+}
+
+// A screen reader can send a press that says it is a mouse, with no size and in the wrong
+// place. Its click is in the right place.
+function isMouse({ pointerType, width, height }: PointerEvent): boolean {
+    return pointerType === "mouse" && !(width === 0 && height === 0);
 }
 
 function pointOf({ clientX, clientY }: PointerEvent): Point {
