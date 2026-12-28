@@ -279,7 +279,7 @@ Application Insights, turned on for the Static Web App. The functions write with
 | 12 | No log line has the name, email, token or address used in the test, for each outcome | 6.7 | Personal details in the log |
 | 13 | The app does not start without a token | 5.3 | Every booking fails and nobody knows why |
 | 14 | The worked examples, as rules, and the order for equally free half-targets | 6.3.4, 6.6 | The wrong half-target chosen |
-| 15 | With **Any**, equally free half-targets are all chosen over many tries | 6.3.4 | Every new archer sent to 1a |
+| 15 | **Your target** starts on 1a, and offers the 8 half-targets only | 6.2.1 | A new archer with no target to pick with |
 | 16 | The 3-hour warning shows for 4 hours in a row, and not for two blocks of 3 | 6.3.6 | A missing or false warning |
 | 17 | The worked examples in the browser, from picking to the pop-up | 6.6 | The parts work alone but not together |
 | 18 | Bookings go one at a time and in time order. One that fails does not stop the rest. Two presses send each hour once | 6.4, 6.8 | Lost or double bookings |

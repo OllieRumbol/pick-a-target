@@ -78,7 +78,7 @@ The owner's example week, which the design must make easy:
 
 * First name, last name and email are required before booking. They are the fields Picktime needs.
 * The fields stop at the longest name and email that the app accepts, so there is no message for this.
-* **Your target** is the half-target you prefer. The app uses it first when it picks a target for you (section 6).
+* **Your target** is the half-target you prefer. The app uses it first when it picks a target for you (section 6). It starts on 1a for a new archer. The mock-up also offers **Any**, and starts on it.
 * The mock-up fills in "Robin", "Sample" and "robin@example.com" as sample text.
 
 ## 5. The grid
@@ -138,7 +138,6 @@ There are two ways to pick, and they can be mixed.
   1. The half-target you picked for the hour before or after, so a run stays on one target.
   2. **Your target**.
   3. The half-target that is free for the most time around that hour: the 2 hours before it and the 2 hours after it. When several are equal, the first in the order 1a to 4b.
-* With **Your target** on **Any**, step 2 is left out, and equally free half-targets are chosen at random.
 
 ### With "Add hours by day and time" (week view)
 
@@ -209,7 +208,7 @@ There are two ways to pick, and they can be mixed.
 
 ### Your saved details
 
-* On a first visit the fields are empty, and **Your target** is on **Any**.
+* On a first visit the fields are empty, and **Your target** is on 1a.
 * After a booking, a line under the grid says "Your details are saved on this device only." with **Forget me**. That clears the four fields, and the line goes away.
 
 ## 8. The look
@@ -294,7 +293,7 @@ All pictures use the owner's example week, unless the name says otherwise.
 | `pictures/day-desktop.png` | Day view of Tuesday 22, with the picked hours in gold |
 | `pictures/day-desktop-dark.png` | The same, in dark mode |
 | `pictures/day-phone-whole-page.png` | Day view on a phone, the whole page |
-| `pictures/first-visit-desktop.png`, `first-visit-phone.png` | A first visit: empty details, and **Any** target |
+| `pictures/first-visit-desktop.png`, `first-visit-phone.png` | A first visit: empty details. The page starts on 1a, not on **Any** |
 | `pictures/loading-desktop.png`, `loading-phone.png` | While the bookings load |
 | `pictures/picktime-down-desktop.png`, `picktime-down-phone.png` | Picktime does not answer |
 | `pictures/one-day-missing-desktop.png`, `one-day-missing-phone.png` | Wednesday did not load |

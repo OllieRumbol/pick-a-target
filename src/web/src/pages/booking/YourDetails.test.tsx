@@ -18,11 +18,11 @@ function EmptyDetails() {
 }
 
 describe("YourDetails", () => {
-    it("starts empty, on Any, and takes what the archer types", async () => {
+    it("starts empty, on 1a, and takes what the archer types", async () => {
         const user = userEvent.setup();
         render(<EmptyDetails />);
         const target = screen.getByRole("combobox", { name: "Your target" });
-        expect(target).toHaveValue("Any");
+        expect(target).toHaveValue("1a");
 
         await user.type(screen.getByLabelText("First name"), "Robin");
         await user.type(screen.getByLabelText("Last name"), "Sample");
@@ -35,12 +35,12 @@ describe("YourDetails", () => {
         expect(target).toHaveValue("3a");
     });
 
-    it("offers Any and the 8 half-targets", () => {
+    it("offers the 8 half-targets, and no other choice", () => {
         render(<EmptyDetails />);
 
         expect(
             screen.getAllByRole("option").map((option) => option.textContent),
-        ).toEqual(["Any", "1a", "1b", "2a", "2b", "3a", "3b", "4a", "4b"]);
+        ).toEqual(["1a", "1b", "2a", "2b", "3a", "3b", "4a", "4b"]);
     });
 
     // Spec section 6.2: a name has at most 50 characters, and an email at most 254.

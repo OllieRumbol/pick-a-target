@@ -1,7 +1,6 @@
 import { useId, type Ref } from "react";
-import type { YourTarget } from "@/booking/hours";
 import type { Details } from "@/services/savedDetails";
-import { halfTargetNames } from "@/services/weekApi";
+import { halfTargetNames, type HalfTargetName } from "@/services/weekApi";
 import layout from "@/styles/layout.module.css";
 import styles from "./YourDetails.module.css";
 
@@ -61,11 +60,11 @@ export function YourDetails({
                         onChange={(event) =>
                             onChange({
                                 ...details,
-                                target: event.target.value as YourTarget,
+                                target: event.target.value as HalfTargetName,
                             })
                         }
                     >
-                        {["Any", ...halfTargetNames].map((target) => (
+                        {halfTargetNames.map((target) => (
                             <option key={target}>{target}</option>
                         ))}
                     </select>

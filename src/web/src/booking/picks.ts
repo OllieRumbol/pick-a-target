@@ -2,13 +2,7 @@
 
 import type { HalfTargetName, Week } from "@/services/weekApi";
 import { chooseHalfTarget } from "./chooseHalfTarget";
-import {
-    isFree,
-    picksAt,
-    type LondonHour,
-    type PickedHour,
-    type YourTarget,
-} from "./hours";
+import { isFree, picksAt, type LondonHour, type PickedHour } from "./hours";
 import type { Run } from "./runs";
 
 // One hour in the grid. In day view it is on one half-target. In week view the target is
@@ -22,7 +16,7 @@ export type GridHour = {
 type Situation = {
     week: Week;
     now: LondonHour;
-    yourTarget: YourTarget;
+    yourTarget: HalfTargetName;
 };
 
 export function isPicked(picks: PickedHour[], gridHour: GridHour): boolean {

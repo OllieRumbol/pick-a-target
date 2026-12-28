@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { halfTargetNames, type HalfTargetName } from "@/services/weekApi";
 import { dayWith } from "@/test/exampleWeek";
 import { chooseHalfTarget } from "./chooseHalfTarget";
-import type { PickedHour, YourTarget } from "./hours";
+import type { PickedHour } from "./hours";
 
 const date = "2026-12-22";
 const now = { date: "2026-12-20", hour: 19 };
@@ -13,22 +13,11 @@ function pick(hour: number, target: HalfTargetName): PickedHour {
 
 function choose(
     booked: Parameters<typeof dayWith>[1],
-    yourTarget: YourTarget,
+    yourTarget: HalfTargetName,
     picks: PickedHour[] = [],
 ) {
     const day = dayWith(date, booked);
     return chooseHalfTarget({ day, now, picks, yourTarget }, 18);
-}
-
-// Every half-target chosen for 18:00, over enough tries that a missing one is not bad luck.
-function chooseManyTimes(
-    booked: Parameters<typeof dayWith>[1],
-    picks: PickedHour[] = [],
-) {
-    const chosen = Array.from({ length: 500 }, () =>
-        choose(booked, "Any", picks),
-    );
-    return [...new Set(chosen)].sort();
 }
 
 describe("chooseHalfTarget", () => {
@@ -110,7 +99,6 @@ describe("chooseHalfTarget", () => {
         );
 
         expect(choose(full, "2b")).toBeNull();
-        expect(choose(full, "Any")).toBeNull();
     });
 
     it("gives null when the hour has started", () => {
@@ -119,21 +107,5 @@ describe("chooseHalfTarget", () => {
         expect(
             chooseHalfTarget({ day, now, picks: [], yourTarget: "2b" }, 19),
         ).toBeNull();
-    });
-});
-
-describe("chooseHalfTarget with Any", () => {
-    it("chooses each equally free half-target over many tries", () => {
-        expect(chooseManyTimes({})).toEqual([...halfTargetNames]);
-    });
-
-    it("never chooses one that is booked or free for less time", () => {
-        expect(chooseManyTimes({ "1a": [18], "2a": [17], "4b": [20] })).toEqual(
-            ["1b", "2b", "3a", "3b", "4a"],
-        );
-    });
-
-    it("still keeps a run on one half-target", () => {
-        expect(chooseManyTimes({}, [pick(17, "3b")])).toEqual(["3b"]);
     });
 });

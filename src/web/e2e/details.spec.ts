@@ -38,7 +38,7 @@ async function expectDetails(page: Page, details: typeof robin) {
     await expect(page.getByLabel("Your target")).toHaveValue(details.target);
 }
 
-const empty = { firstName: "", lastName: "", email: "", target: "Any" };
+const empty = { firstName: "", lastName: "", email: "", target: "1a" };
 
 test("a first visit has empty details, and nothing to forget", async ({
     page,

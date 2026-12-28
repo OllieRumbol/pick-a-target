@@ -1,20 +1,19 @@
 // The archer's details, saved in this browser only (plan section 3.3).
 
-import type { YourTarget } from "@/booking/hours";
-import { halfTargetNames } from "@/services/weekApi";
+import { halfTargetNames, type HalfTargetName } from "@/services/weekApi";
 
 export type Details = {
     firstName: string;
     lastName: string;
     email: string;
-    target: YourTarget;
+    target: HalfTargetName;
 };
 
 export const emptyDetails: Details = {
     firstName: "",
     lastName: "",
     email: "",
-    target: "Any",
+    target: "1a",
 };
 
 const storageKey = "pick-a-target.details";
@@ -63,13 +62,10 @@ function isDetails(value: unknown): value is Details {
         typeof firstName === "string" &&
         typeof lastName === "string" &&
         typeof email === "string" &&
-        isYourTarget(target)
+        isHalfTarget(target)
     );
 }
 
-function isYourTarget(value: unknown): value is YourTarget {
-    return (
-        value === "Any" ||
-        (halfTargetNames as readonly unknown[]).includes(value)
-    );
+function isHalfTarget(value: unknown): value is HalfTargetName {
+    return (halfTargetNames as readonly unknown[]).includes(value);
 }

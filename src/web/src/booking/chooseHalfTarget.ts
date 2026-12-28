@@ -7,14 +7,13 @@ import {
     type LoadedDay,
     type LondonHour,
     type PickedHour,
-    type YourTarget,
 } from "./hours";
 
 type Situation = {
     day: LoadedDay;
     now: LondonHour;
     picks: PickedHour[];
-    yourTarget: YourTarget;
+    yourTarget: HalfTargetName;
 };
 
 // Chooses the half-target for one hour in week view. Gives null when none is free.
@@ -44,7 +43,7 @@ export function chooseHalfTarget(
     }
 
     // 2. Your target.
-    if (yourTarget !== "Any" && freeTargets.includes(yourTarget)) {
+    if (freeTargets.includes(yourTarget)) {
         return yourTarget;
     }
 
@@ -54,8 +53,7 @@ export function chooseHalfTarget(
 }
 
 // Chooses the half-target that is free for the most of these hours. When several are
-// equal, Your target comes first, then the first in the order 1a to 4b. With Any, it is
-// one of them at random, so that new archers are not all sent to the same target.
+// equal, Your target comes first, then the first in the order 1a to 4b.
 export function mostFreeTarget(
     situation: Situation,
     targets: readonly HalfTargetName[],
@@ -69,10 +67,6 @@ export function mostFreeTarget(
     const equallyFree = targets.filter(
         (target) => countFree(target) === highestCount,
     );
-
-    if (yourTarget === "Any") {
-        return equallyFree[Math.floor(Math.random() * equallyFree.length)];
-    }
 
     return equallyFree.includes(yourTarget) ? yourTarget : equallyFree[0];
 }

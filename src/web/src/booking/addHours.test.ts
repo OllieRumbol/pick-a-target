@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { halfTargetNames, type Day } from "@/services/weekApi";
 import { dayWith, exampleNow, exampleWeek } from "@/test/exampleWeek";
 import { addHours } from "./addHours";
-import type { PickedHour, YourTarget } from "./hours";
+import type { PickedHour } from "./hours";
 
 const tuesday = "2026-12-22";
 const wednesday = "2026-12-23";
@@ -13,14 +13,13 @@ const sunday = "2026-12-27";
 type Options = {
     days?: Day[];
     picks?: PickedHour[];
-    yourTarget?: YourTarget;
 };
 
 function add(
     dates: string[],
     from: number,
     to: number,
-    { days = exampleWeek, picks = [], yourTarget = "2b" }: Options = {},
+    { days = exampleWeek, picks = [] }: Options = {},
 ) {
     return addHours({
         days,
@@ -29,7 +28,7 @@ function add(
         to,
         now: exampleNow,
         picks,
-        yourTarget,
+        yourTarget: "2b",
     });
 }
 
@@ -78,18 +77,11 @@ describe("addHours, the worked examples in spec section 6.6", () => {
         expect(again[1].full).toEqual([18, 19]);
     });
 
-    it("with Any, adds both hours on one half-target, which can be any of the 8", () => {
-        const chosen = Array.from({ length: 500 }, () => {
-            const picks = allPicks(
-                add([wednesday], 7, 9, { yourTarget: "Any" }),
-            );
-
-            expect(picks.map((pick) => pick.hour)).toEqual([7, 8]);
-            expect(picks[0].target).toBe(picks[1].target);
-            return picks[0].target;
-        });
-
-        expect([...new Set(chosen)].sort()).toEqual([...halfTargetNames]);
+    it("adds Wednesday on 2b, 07:00 to 09:00, when all 8 are free", () => {
+        expect(allPicks(add([wednesday], 7, 9))).toEqual([
+            { date: wednesday, hour: 7, target: "2b" },
+            { date: wednesday, hour: 8, target: "2b" },
+        ]);
     });
 });
 
@@ -140,7 +132,7 @@ describe("addHours, choosing one half-target for the whole time", () => {
         ]);
     });
 
-    it("with Any, keeps the hours that need another half-target together", () => {
+    it("keeps the hours that need another half-target together", () => {
         const others = halfTargetNames.filter((target) => target !== "2b");
         const booked = {
             ...Object.fromEntries(
@@ -150,32 +142,11 @@ describe("addHours, choosing one half-target for the whole time", () => {
         };
         const days = [dayWith(tuesday, booked)];
 
-        for (let attempt = 0; attempt < 100; attempt++) {
-            const picks = allPicks(
-                add([tuesday], 17, 22, { days, yourTarget: "Any" }),
-            );
-
-            expect(picks).toHaveLength(5);
-            expect(picks[3].target).toBe(picks[4].target);
-        }
-    });
-
-    it("with Any, never starts on one that is free for less of the time", () => {
-        const days = [dayWith(tuesday, { "1a": [17], "3b": [18], "4b": [19] })];
-
-        const chosen = Array.from({ length: 500 }, () =>
-            allPicks(add([tuesday], 17, 20, { days, yourTarget: "Any" })).map(
+        expect(
+            allPicks(add([tuesday], 17, 22, { days })).map(
                 (pick) => pick.target,
             ),
-        ).flat();
-
-        expect([...new Set(chosen)].sort()).toEqual([
-            "1b",
-            "2a",
-            "2b",
-            "3a",
-            "4a",
-        ]);
+        ).toEqual(["2b", "2b", "2b", "1a", "1a"]);
     });
 });
 
