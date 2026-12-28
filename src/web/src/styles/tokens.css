@@ -45,6 +45,7 @@
     --full: light-dark(#dc2f3d, #cf3339);
     --full-ink: #ffffff;
     --mine: #ffd23f;
+    --mine-ink: #15171a;
     /* An error, and a busy hour. */
     --bad: light-dark(#c2202f, #ff8f99);
     --act: var(--brand);

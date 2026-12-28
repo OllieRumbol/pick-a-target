@@ -6,7 +6,7 @@ It sits on top of [Picktime](https://www.picktime.com/thwac), the club's booking
 
 ## Status
 
-The design is approved, and the page is being built from it. The frame of the page and your details are ready. The week shows as a grid of target bars, and one day as a grid of half-targets. The page does not book yet. The API can book one hour.
+The design is approved, and the page is being built from it. The frame of the page and your details are ready. The week shows as a grid of target bars, and one day as a grid of half-targets. You can pick hours in both. The page does not book yet. The API can book one hour.
 
 ## Run it on your computer
 

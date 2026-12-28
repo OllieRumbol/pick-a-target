@@ -239,7 +239,7 @@ Base branch: `release/booking-page`
     - Four approved differences from the mock-up are in design sections 5, 7 and 8.
     - Evidence: pull request #16
 
-- [ ] **T13: Pick hours in the grid**
+- [x] **T13: Pick hours in the grid**
   - Refs: spec 6.3; design 6 (In the grid, Your picks in the Book bar, The club's 3-hour limit)
   - Depends on: T9, T12
   - Done when:
@@ -249,6 +249,11 @@ Base branch: `release/booking-page`
     - Tests 28, 29 and 31 pass.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - Six approved differences from the mock-up are in design sections 5 and 6.
+    - For T14 and T15: `BookingPage` holds `picks`, one list for both views. The chips, **Clear** and the warning follow from it.
+    - For T14 and T15: `scroll-margin-bottom` in `global.css` keeps controls clear of the Book bar. Raise it if the bar gets higher.
+    - For T15: **Book** is on when there are picks, but it books nothing yet.
+    - Evidence: pull request #17
 
 - [ ] **T14: Add hours by day and time**
   - Refs: spec 6.3, 6.6; design 6 (With "Add hours by day and time")

@@ -1,20 +1,29 @@
 import type { TargetState } from "@/booking/hourState";
+import type { HalfTargetName } from "@/services/weekApi";
 import styles from "./HourCell.module.css";
+import { hourData } from "./useHourPicking";
+import { hourLabel, longDayLabel } from "./weekText";
 
 type TargetCellProps = {
+    date: string;
+    hour: number;
+    target: HalfTargetName;
     state: TargetState;
-    // The half-target, the day and the hour, such as "Target 1a, Tuesday 22 December, 17:00".
-    what: string;
 };
 
-// One hour on one half-target in day view. T13 makes a press pick the hour.
-export function TargetCell({ state, what }: TargetCellProps) {
+// One hour on one half-target in day view. The grid handles the press.
+export function TargetCell({ date, hour, target, state }: TargetCellProps) {
+    const canPress = state === "free" || state === "mine";
+    const spoken = state === "mine" ? "your pick" : state;
+
     return (
         <button
             className={`${styles.cell} ${styles[state]}`}
             type="button"
-            disabled={state !== "free"}
-            aria-label={`${what}, ${state}`}
+            disabled={!canPress}
+            aria-label={`Target ${target}, ${longDayLabel(date)}, ${hourLabel(hour)}, ${spoken}`}
+            aria-pressed={canPress ? state === "mine" : undefined}
+            {...hourData({ date, hour, target })}
         />
     );
 }
