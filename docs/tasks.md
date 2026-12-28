@@ -233,6 +233,16 @@ Base branch: `release/booking-page`
     - Test 25 passes for day view.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - For T13: a free half-target in day view is a button that does nothing yet. Add the picks in `TargetCell`. `targetState` says what it shows. The names 1a to 4b stay at the top of the screen, so the scroll padding matters in both views.
+    - For T13 to T16: `e2e/weekStates.ts` opens each state of the page, and holds the design's widths and themes.
+    - `FreeHoursList` and `hoursText` are gone. `PicktimeDown` is now `ReadProblem`, which a missing day uses too.
+    - Differences:
+
+      | Source | Old version | New version | Owner's answer |
+      | --- | --- | --- | --- |
+      | Design, the names 1a to 4b on a phone | They scroll away | They stay at the top of the screen | Keep them in view, 28 December 2026 |
+      | Design, an hour's spoken name while day view loads | "Tuesday 22 December, 17:00, loading" on all 8 half-targets | "Target 1a, Tuesday 22 December, 17:00, loading" | Say the half-target, 28 December 2026 |
+      | Spec, plan | None | None | None needed |
 
 - [ ] **T13: Pick hours in the grid**
   - Refs: spec 6.3; design 6 (In the grid, Your picks in the Book bar, The club's 3-hour limit)

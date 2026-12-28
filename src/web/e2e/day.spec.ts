@@ -1,0 +1,253 @@
+// Day view in its states (plan tests 21 and 30), and its layout (plan test 25).
+
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+import { findLayoutFaults } from "./layoutFaults.ts";
+import { expect, test } from "./pageTest.ts";
+import { states, themes, weekIsShown, widths } from "./weekStates.ts";
+
+const red = "rgb(220, 47, 61)";
+
+async function openDay(page: Page, day: string) {
+    await page.getByRole("button", { name: "Day", exact: true }).click();
+    await page.getByRole("button", { name: day, exact: true }).click();
+}
+
+async function openPage(page: Page) {
+    await page.goto("/");
+    await weekIsShown(page);
+}
+
+// The day to look at in each state. Thursday has the busiest hours, and today has past ones.
+const dayStates = {
+    "a busy day": { open: openPage, day: "Thu 24" },
+    today: { open: openPage, day: "Sun 20" },
+    loading: { open: states.loading, day: "Tue 22" },
+    "Picktime down": { open: states["Picktime down"], day: "Tue 22" },
+    "one day missing": { open: states["one day missing"], day: "Wed 23" },
+    "old bookings": { open: states["old bookings"], day: "Tue 22" },
+};
+
+for (const colorScheme of themes) {
+    test.describe(`in ${colorScheme} mode`, () => {
+        // Without motion, axe does not read a colour in the middle of the pulse.
+        test.use({ colorScheme, contextOptions: { reducedMotion: "reduce" } });
+
+        for (const [name, { open, day }] of Object.entries(dayStates)) {
+            test(`${name}: no fault in the layout or the accessibility`, async ({
+                page,
+            }) => {
+                await open(page);
+                await openDay(page, day);
+                await page.evaluate(() => document.fonts.ready);
+
+                for (const width of widths) {
+                    await page.setViewportSize({ width, height: 900 });
+                    expect
+                        .soft(await findLayoutFaults(page), `at ${width} px`)
+                        .toEqual([]);
+                }
+                for (const width of [375, 1280]) {
+                    await page.setViewportSize({ width, height: 900 });
+                    const { violations } = await new AxeBuilder({
+                        page,
+                    }).analyze();
+                    expect.soft(violations, `at ${width} px`).toEqual([]);
+                }
+            });
+        }
+    });
+}
+
+test("the day that did not load shows a message in place of its hours", async ({
+    page,
+}) => {
+    await states["one day missing"](page);
+
+    await openDay(page, "Wed 23");
+
+    const alert = page.getByRole("alert");
+    await expect(
+        alert.getByRole("heading", { name: "Wed 23 didn’t load" }),
+    ).toBeVisible();
+    await expect(
+        alert.getByRole("button", { name: "Try again" }),
+    ).toBeVisible();
+    await expect(page.getByText("07:00")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Thu 24", exact: true }).click();
+    await expect(alert).toHaveCount(0);
+    await expect(page.getByText("07:00")).toBeVisible();
+});
+
+test("a booked half-target is red, and a past one is not", async ({ page }) => {
+    await openPage(page);
+    await openDay(page, "Tue 22");
+    const cell = (name: string) => page.getByRole("button", { name });
+    const picture = async (name: string) =>
+        cell(name).evaluate((e) => getComputedStyle(e).backgroundImage);
+
+    expect(
+        await picture("Target 2b, Tuesday 22 December, 17:00, booked"),
+    ).toContain(red);
+    expect(await picture("Target 2a, Tuesday 22 December, 17:00, free")).toBe(
+        "none",
+    );
+
+    await page.getByRole("button", { name: "Sun 20", exact: true }).click();
+    // 1a was booked at 19:00, and the hour has started.
+    expect(await picture("Target 1a, Sunday 20 December, 19:00, past")).toBe(
+        "none",
+    );
+});
+
+test("the number of booked half-targets turns red when more than 5 are booked", async ({
+    page,
+}) => {
+    await openPage(page);
+    await openDay(page, "Thu 24");
+    const count = (time: string) =>
+        page.getByText(time).locator("xpath=following-sibling::span");
+
+    await expect(count("17:00")).toHaveText("5");
+    await expect(count("17:00")).toHaveCSS("color", "rgb(91, 100, 110)");
+    await expect(count("18:00")).toHaveText("8");
+    await expect(count("18:00")).toHaveCSS("color", "rgb(194, 32, 47)");
+});
+
+test("a red square takes the place of the word Booked before 840 px", async ({
+    page,
+}) => {
+    await openPage(page);
+    await openDay(page, "Tue 22");
+    const word = page.locator("b", { hasText: "Booked" });
+    const square = page.getByRole("img", { name: "Booked" });
+
+    await page.setViewportSize({ width: 839, height: 900 });
+    await expect(word).toBeHidden();
+    await expect(square).toBeVisible();
+
+    await page.setViewportSize({ width: 840, height: 900 });
+    await expect(word).toBeVisible();
+    await expect(square).toBeHidden();
+});
+
+test("the whole day fits the height of a laptop's screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openPage(page);
+    await openDay(page, "Tue 22");
+
+    const last = await page
+        .getByRole("button", { name: /^Target 4b, .* 22:00, free$/ })
+        .boundingBox();
+    const bookBar = await page.getByRole("contentinfo").boundingBox();
+
+    expect(last!.y + last!.height).toBeLessThan(bookBar!.y);
+});
+
+test("the names of the half-targets stay in view while the hours scroll on a phone", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 375, height: 553 });
+    await openPage(page);
+    await openDay(page, "Tue 22");
+    const name = page.getByText("2a", { exact: true }).last();
+    const hour = page.getByRole("button", {
+        name: "Target 2a, Tuesday 22 December, 22:00, free",
+    });
+
+    await hour.scrollIntoViewIfNeeded();
+
+    await expect(name).toBeInViewport({ ratio: 1 });
+    // Nothing lies over the name, and it is over its own column.
+    await name.click({ trial: true });
+    const nameBox = (await name.boundingBox())!;
+    const hourBox = (await hour.boundingBox())!;
+    expect(Math.round(nameBox.x)).toBe(Math.round(hourBox.x));
+    expect(Math.round(nameBox.width)).toBe(Math.round(hourBox.width));
+});
+
+test("the names and the Book bar never cover the hour with the keyboard's focus", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 375, height: 553 });
+    await openPage(page);
+    await openDay(page, "Tue 22");
+    const name = page.getByText("2a", { exact: true }).last();
+    const bookBar = page.getByRole("contentinfo");
+    const covered: string[] = [];
+
+    // Every hour that is free on Tuesday: 8 targets for 16 hours, less the 11 booked.
+    async function moveThroughTheHours(from: string, key: string) {
+        await page.getByRole("button", { name: from }).focus();
+        for (let presses = 1; presses < 8 * 16 - 11; presses++) {
+            await page.keyboard.press(key);
+            // WebKit scrolls in the next frame.
+            await page.evaluate(
+                () =>
+                    new Promise((done) =>
+                        requestAnimationFrame(() =>
+                            requestAnimationFrame(done),
+                        ),
+                    ),
+            );
+            const hour = page.locator(":focus");
+            const box = (await hour.boundingBox())!;
+            const top = (await name.boundingBox())!;
+            const bottom = (await bookBar.boundingBox())!;
+            // Half a pixel, because browsers round positions.
+            if (
+                box.y < top.y + top.height - 0.5 ||
+                box.y + box.height > bottom.y + 0.5
+            ) {
+                covered.push(
+                    `${key}: ${await hour.getAttribute("aria-label")}`,
+                );
+            }
+        }
+        return page.locator(":focus").getAttribute("aria-label");
+    }
+
+    const first = "Target 1a, Tuesday 22 December, 07:00, free";
+    const last = "Target 4b, Tuesday 22 December, 22:00, free";
+    expect(await moveThroughTheHours(first, "Tab")).toBe(last);
+    expect(await moveThroughTheHours(last, "Shift+Tab")).toBe(first);
+    expect(covered).toEqual([]);
+});
+
+test("the hours pulse while the week loads, unless the device asks for less motion", async ({
+    page,
+}) => {
+    await states.loading(page);
+    await openDay(page, "Tue 22");
+    const cell = page.getByRole("button", {
+        name: "Target 1a, Tuesday 22 December, 17:00, loading",
+    });
+
+    await expect(cell).not.toHaveCSS("animation-name", "none");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(cell).toHaveCSS("animation-name", "none");
+});
+
+test("an hour turns past while the day is open, and its number goes", async ({
+    page,
+}) => {
+    await page.clock.setFixedTime(new Date("2026-12-20T19:59:59Z"));
+    await openPage(page);
+    await openDay(page, "Sun 20");
+    const count = page
+        .getByText("20:00")
+        .locator("xpath=following-sibling::span");
+    await expect(count).toHaveText("0");
+
+    await page.clock.setFixedTime(new Date("2026-12-20T20:00:00Z"));
+
+    // The page looks at the clock every 5 seconds.
+    const started = page.getByRole("button", {
+        name: "Target 1a, Sunday 20 December, 20:00, past",
+    });
+    await expect(started).toBeVisible({ timeout: 10_000 });
+    await expect(started).toBeDisabled();
+    await expect(count).toHaveText("");
+});

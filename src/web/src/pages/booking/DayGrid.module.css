@@ -1,0 +1,108 @@
+.grid {
+    --cell-height: 34px;
+
+    display: grid;
+    grid-template-columns: 42px repeat(8, minmax(0, 1fr)) 20px;
+    gap: 2px 3px;
+}
+
+.heads,
+.row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+}
+
+/* The names stay at the top of the screen while the hours scroll, as the day headings do in
+   week view. The 5px and the 2px are for the ring of the keyboard, for the same reasons. */
+.heads {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin-top: -5px;
+    padding-top: 5px;
+    background: linear-gradient(var(--bg) 0 0) no-repeat top / 100%
+        calc(100% - 2px);
+}
+
+/* A little more space before each "a", so that the halves of a target look like a pair. */
+.heads > :nth-child(2n):not(:last-child),
+.row > :nth-child(2n):not(:last-child) {
+    margin-left: 5px;
+}
+
+.picture {
+    grid-column: span 2;
+    justify-self: center;
+    width: min(56px, 100%);
+    margin-left: 5px;
+}
+
+.picture svg {
+    display: block;
+    width: 100%;
+}
+
+.head {
+    align-self: end;
+    padding-bottom: 4px;
+    font: 600 15px/1.1 var(--head);
+    text-align: center;
+}
+
+/* On a narrow screen a red square takes the place of the word. */
+.countWord {
+    display: none;
+    font-weight: 600;
+}
+
+.countSquare {
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin: auto;
+    border-radius: 4px;
+    background: var(--booked-stripes);
+}
+
+.hour {
+    display: flex;
+    align-items: center;
+    font: 500 14px/1 var(--text);
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+}
+
+.count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 600 14px/1 var(--head);
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+}
+
+.busy {
+    color: var(--bad);
+}
+
+/* On a wide screen the rows shrink, so that the whole day fits the height of the screen. */
+@media (min-width: 840px) {
+    .grid {
+        --cell-height: clamp(21px, calc((100vh - 560px) / 16), 38px);
+
+        grid-template-columns: 60px repeat(8, minmax(0, 1fr)) 70px;
+    }
+
+    .picture {
+        width: 32px;
+    }
+
+    .countWord {
+        display: inline;
+    }
+
+    .countSquare {
+        display: none;
+    }
+}

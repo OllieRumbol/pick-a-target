@@ -10,10 +10,19 @@
     box-shadow: var(--shadow);
 }
 
-/* The heading, with the key under it. */
+/* The heading, with the key beside it when there is room. */
 .top {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+/* The key of the week is bigger, so it is always under the heading on a narrow screen. */
+.stacked {
+    flex-flow: column nowrap;
     gap: 10px;
     align-items: flex-start;
     margin-bottom: 14px;
@@ -48,10 +57,9 @@
 
 /* Wide enough for the dates and the whole key on one line. */
 @media (min-width: 1024px) {
-    .top {
+    .stacked {
         flex-direction: row;
         align-items: center;
-        justify-content: space-between;
         margin-bottom: 12px;
     }
 }
