@@ -20,10 +20,9 @@ import {
     it,
     vi,
 } from "vitest";
-import type { YourTarget } from "@/booking/hours";
 import { createQueryClient } from "@/services/queryClient";
 import { saveDetails } from "@/services/savedDetails";
-import type { Day } from "@/services/weekApi";
+import type { Day, HalfTargetName } from "@/services/weekApi";
 import { exampleWeek } from "@/test/exampleWeek";
 import { BookingPage } from "./BookingPage";
 
@@ -640,7 +639,7 @@ describe("day view", () => {
     });
 });
 
-async function openPage(target: YourTarget = "2b", days?: Day[]) {
+async function openPage(target: HalfTargetName = "2b", days?: Day[]) {
     const user = userEvent.setup();
     saveDetails({
         firstName: "Robin",
@@ -1184,7 +1183,7 @@ describe("the archer's details", () => {
         expect(screen.getByLabelText("First name")).toHaveValue("");
         expect(screen.getByLabelText("Last name")).toHaveValue("");
         expect(screen.getByLabelText("Email")).toHaveValue("");
-        expect(screen.getByLabelText("Your target")).toHaveValue("Any");
+        expect(screen.getByLabelText("Your target")).toHaveValue("1a");
         expect(
             screen.queryByRole("button", { name: "Forget me" }),
         ).not.toBeInTheDocument();

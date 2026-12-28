@@ -189,7 +189,7 @@ Base branch: `release/booking-page`
     - For T11: the rules take the date and the hour in London (`LondonHour`), and do not read the device's clock. T11 makes that value.
     - For T13: the rules never change the picks they get. T13 adds and removes them, and writes the warning for the day that `findDayOverLimit` gives.
     - For T14: `addHours` gives one result for each day: not loaded, added, full and past. T14 writes the message from it.
-    - For T13 to T16: `src/test/exampleWeek.ts` is the mock-up's week. With **Any**, the mock-up can pick a half-target named "Any". That is its fault, so do not copy it.
+    - For T13 to T16: `src/test/exampleWeek.ts` is the mock-up's week. The mock-up still offers **Any** as **Your target**, but the page does not. Do not copy it.
     - Evidence: pull request #13.
 
 - [x] **T10: Build the page frame and your details**

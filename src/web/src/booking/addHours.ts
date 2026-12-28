@@ -1,6 +1,10 @@
 // "Add hours by day and time" (spec section 6.3, and the design, section 6).
 
-import { halfTargetNames, type Day } from "@/services/weekApi";
+import {
+    halfTargetNames,
+    type Day,
+    type HalfTargetName,
+} from "@/services/weekApi";
 import { chooseHalfTarget, mostFreeTarget } from "./chooseHalfTarget";
 import {
     hasStarted,
@@ -9,7 +13,6 @@ import {
     type LoadedDay,
     type LondonHour,
     type PickedHour,
-    type YourTarget,
 } from "./hours";
 
 type HoursToAdd = {
@@ -19,7 +22,7 @@ type HoursToAdd = {
     to: number;
     now: LondonHour;
     picks: PickedHour[];
-    yourTarget: YourTarget;
+    yourTarget: HalfTargetName;
 };
 
 // What happened on one day. An hour that was picked already is in none of the lists.

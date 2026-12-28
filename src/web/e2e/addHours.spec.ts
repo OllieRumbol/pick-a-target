@@ -32,10 +32,10 @@ const chips = (page: Page) =>
 const yourPicks = (page: Page) =>
     page.getByRole("button", { name: /your pick, target/ });
 
-async function openWeek(page: Page, target = "2b") {
+async function openWeek(page: Page) {
     await page.goto("/");
     await weekIsShown(page);
-    await page.getByLabel("Your target").selectOption(target);
+    await page.getByLabel("Your target").selectOption("2b");
 }
 
 async function choose(page: Page, days: string[], from: string, to: string) {
@@ -101,17 +101,13 @@ test.describe("the worked examples", () => {
         ]);
     });
 
-    test("Any, Wednesday, 07:00 to 09:00, on one half-target", async ({
-        page,
-    }) => {
-        await openWeek(page, "Any");
+    test("Wednesday, 07:00 to 09:00, when all 8 are free", async ({ page }) => {
+        await openWeek(page);
 
         await add(page, ["Wed 23"], "07:00", "09:00");
 
         await expect(message(page)).toHaveText("Added 2 hours.");
-        await expect(chips(page)).toHaveText([
-            /^Wed 23, [1-4][ab], 07:00 to 09:00/,
-        ]);
+        await expect(chips(page)).toHaveText([/^Wed 23, 2b, 07:00 to 09:00/]);
     });
 
     test("four hours in a row show the warning, and Book stays on", async ({

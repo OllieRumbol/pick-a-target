@@ -17,9 +17,6 @@ export type PickedHour = {
 // The date and the hour in London now. At 17:45 the hour is 17.
 export type LondonHour = { date: string; hour: number };
 
-// "Your target" in the archer's details.
-export type YourTarget = HalfTargetName | "Any";
-
 // An hour starts on the hour, so the hour that London is in now has started.
 export function hasStarted(
     date: string,

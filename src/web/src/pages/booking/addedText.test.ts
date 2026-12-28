@@ -55,15 +55,6 @@ describe("addedText", () => {
         );
     });
 
-    it("with Any, names the half-targets only when there are several", () => {
-        expect(addedText([day(saturday, { 17: "3a", 18: "3a" })], "Any")).toBe(
-            "Added 2 hours.",
-        );
-        expect(addedText([day(saturday, { 17: "3a", 18: "4b" })], "Any")).toBe(
-            "Added 2 hours. Sat 26: on 3a and 4b.",
-        );
-    });
-
     it("names the hours that are full or have passed", () => {
         const one = [day(saturday, {}, { past: [17], full: [18] })];
         const several = [
