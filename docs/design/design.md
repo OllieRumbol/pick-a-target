@@ -97,7 +97,7 @@ Days go across and hours go down. Each hour on each day is one cell.
 | --- | --- |
 | Eight bars in four pairs | Each pair is one target. The left bar is "a", the right bar is "b". A grey bar is free. A red bar is booked. On screens of 600 px and over, the pairs are in one row. On phones they are in two rows: targets 1 and 2 above, 3 and 4 below. |
 | Red with the word "Full" | All eight half-targets are booked. You cannot pick it. |
-| Gold with a target name, such as "2a" | Your pick, on that half-target. |
+| Gold with a target name, such as "2a" | Your pick, on that half-target. Two picks in one hour show both names, "2a 2b". Three or more show the first name and a count, "2a +2", because more names do not fit on a phone. The mock-up shows every name. A screen reader says them all, "targets 2a, 3a, 4b". |
 | Faint fill | The hour has passed. |
 
 * Pointing at a cell shows the free half-targets, for example "Free: 1a, 2a, 3a". Screen readers read the same list.
@@ -131,7 +131,8 @@ There are two ways to pick, and they can be mixed.
 ### In the grid
 
 * **With a mouse:** press and drag over hours to pick several at once. Dragging from a picked hour unpicks.
-* **With a finger:** tap each hour. Tapping does not drag, so the page still scrolls.
+* **With a finger:** tap each hour. Tapping does not drag, so the page still scrolls. An hour that a tap unpicks keeps no blue edge. In day view, the space beside an "a" takes taps too, so each half has the same room. The mock-up does neither.
+* **With the keyboard:** Enter or Space picks an hour, and unpicks it.
 * In day view you pick the exact half-target.
 * In week view the app picks the half-target for you, in this order:
   1. The half-target you picked for the hour before or after, so a run stays on one target.
@@ -155,6 +156,7 @@ There are two ways to pick, and they can be mixed.
 
 * Hours next to each other on the same half-target join into one gold chip, for example "Tue 22, 2a, 17:00 to 20:00".
 * The **×** on a chip removes that run. **Clear**, at the right of the chips, removes every pick. It shows only when something is picked.
+* For the keyboard and a screen reader, four things differ from the mock-up. The ring on the **×** is dark and inside the chip, so that the row does not cut it off. After a **×** or **Clear**, the keyboard goes to the next chip, or to the message in the bar. The **×** also says the time, for example "Remove Tuesday 22 December, target 2a, 17:00 to 20:00". The row of chips is called "Your picks".
 * With nothing picked, the bar says "Pick the hours you want." and the **Book** button is grey and does nothing.
 * The button counts the hours, for example **Book 6 hours**.
 

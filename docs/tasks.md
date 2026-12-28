@@ -249,6 +249,16 @@ Base branch: `release/booking-page`
     - Tests 28, 29 and 31 pass.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - Differences from the approved mock-up. None from the spec, the plan or the words in design section 6.
+
+      | # | Mock-up | Built | Owner's answer |
+      | --- | --- | --- | --- |
+      | 1 | Week view shows the name of every pick in an hour. On a phone, 3 names or more do not fit | Two names at most, then a count: "2a +2" | Approved, 28 December 2026 |
+      | 2 | The keyboard's ring on × is blue, and the row of chips cuts it off | A dark ring inside the chip | Approved, 28 December 2026 |
+      | 3 | × is spoken "Remove Tuesday 22 December, target 2a". Two picks in an hour are spoken "target 2a 2b". The row of chips has no spoken name | "…, target 2a, 17:00 to 20:00", "targets 2a, 2b", and "Your picks" | Approved, 28 December 2026 |
+      | 4 | After × or **Clear**, the keyboard loses its place | It goes to the next chip, or to the message in the bar | Approved, 28 December 2026 |
+      | 5 | After a tap unpicks an hour on a phone, a blue edge stays on it | No edge on a touch screen | Approved, 28 December 2026 |
+      | 6 | At 360 px, an "a" square takes taps on 25 px and a "b" on 30 px | The space beside the "a" takes taps too, so both have 31 px. It looks the same | Approved, 28 December 2026 |
 
 - [ ] **T14: Add hours by day and time**
   - Refs: spec 6.3, 6.6; design 6 (With "Add hours by day and time")
