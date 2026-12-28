@@ -255,7 +255,7 @@ Base branch: `release/booking-page`
     - For T15: **Book** is on when there are picks, but it books nothing yet.
     - Evidence: pull request #17
 
-- [ ] **T14: Add hours by day and time**
+- [x] **T14: Add hours by day and time**
   - Refs: spec 6.3, 6.6; design 6 (With "Add hours by day and time")
   - Depends on: T13
   - Done when:
@@ -263,15 +263,10 @@ Base branch: `release/booking-page`
     - The picking and the warning in the first six rows of spec 6.6 work in the browser, with the messages in the design.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
-    - The card keeps its days and times while the archer looks at day view. **Clear** in the Book bar also empties the message, as in the mock-up.
-    - For T15: **Done** clears the picks, so it can use `clearPicks` in `BookingPage`, which also empties the card's message.
-    - The week's grid is lower on the page now, so browser tests that drag use a window 1200 px high.
-    - Differences. Spec: None. Plan: None. Wording: None. Design: the table.
-
-    | Mock-up | This page | Owner's answer |
-    | --- | --- | --- |
-    | After an add, the keyboard loses its place, and the Book bar can hide part of the message | The keyboard goes to the message. The page moves only when the bar hides part of it | Approved, 28 December 2026 |
-    | The card's title is a level 3 heading, before the level 2 heading of the week | Both are level 2 | Approved, 28 December 2026 |
+    - Two approved differences from the mock-up are in design section 6.
+    - For T15: **Done** clears the picks. `clearPicks` in `BookingPage` does that, and also empties the card's message.
+    - For later browser tests: the grid is lower on the page now, so a drag needs a window 1200 px high.
+    - Evidence: pull request #18
 
 - [ ] **T15: Book the picks**
   - Refs: spec 6.1 rule 7, 6.2 rules 2 and 3, 6.4, 6.5, 6.8; design 7; plan 3.3 (Book one hour), 3.5 (One hour in each booking call), 4.2, 4.3
