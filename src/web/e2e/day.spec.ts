@@ -2,9 +2,16 @@
 
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { exampleWeek } from "../src/test/exampleWeek.ts";
 import { findLayoutFaults } from "./layoutFaults.ts";
 import { expect, test } from "./pageTest.ts";
-import { states, themes, weekIsShown, widths } from "./weekStates.ts";
+import {
+    answerWeek,
+    states,
+    themes,
+    weekIsShown,
+    widths,
+} from "./weekStates.ts";
 
 const red = "rgb(220, 47, 61)";
 
@@ -118,6 +125,155 @@ test("the number of booked half-targets turns red when more than 5 are booked", 
     await page.emulateMedia({ colorScheme: "dark" });
     await expect(count("18:00")).toHaveCSS("color", "rgb(255, 143, 153)");
 });
+
+test("the number is already red when 6 are booked", async ({ page }) => {
+    // Everything is booked at 18:00 on Thursday. Here 1a and 1b are free.
+    await answerWeek(
+        page,
+        exampleWeek.map((day) =>
+            day.loaded && day.date === "2026-12-24"
+                ? {
+                      ...day,
+                      free: {
+                          ...day.free,
+                          "1a": [...day.free["1a"], 18],
+                          "1b": [...day.free["1b"], 18],
+                      },
+                  }
+                : day,
+        ),
+    );
+    await openPage(page);
+    await openDay(page, "Thu 24");
+
+    const count = page
+        .getByText("18:00")
+        .locator("xpath=following-sibling::span");
+    await expect(count).toHaveText("6");
+    await expect(count).toHaveCSS("color", "rgb(194, 32, 47)");
+});
+
+test("a whole target picture sits over each pair", async ({ page }) => {
+    await openPage(page);
+    await openDay(page, "Tue 22");
+
+    for (const width of [375, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const target of [1, 2, 3, 4]) {
+            const picture = page.getByRole("img", { name: `Target ${target}` });
+            const box = (await picture.boundingBox())!;
+            const cellBox = async (half: string) =>
+                (await page
+                    .getByRole("button", {
+                        name: `Target ${target}${half}, Tuesday 22 December, 07:00`,
+                    })
+                    .boundingBox())!;
+            const a = await cellBox("a");
+            const b = await cellBox("b");
+            const middleOfPair = (a.x + b.x + b.width) / 2;
+            expect(Math.abs(box.x + box.width / 2 - middleOfPair)).toBeLessThan(
+                1,
+            );
+
+            // The names under the picture do not cover its last pixels.
+            const isWhole = await picture.evaluate((svg) => {
+                const { x, bottom, width } = svg.getBoundingClientRect();
+                return svg.contains(
+                    document.elementFromPoint(x + width / 2, bottom - 1),
+                );
+            });
+            expect(isWhole, `target ${target} at ${width} px`).toBe(true);
+        }
+    }
+});
+
+test("the key is beside the date on a wide screen, and under it on a phone", async ({
+    page,
+}) => {
+    await openPage(page);
+    await openDay(page, "Tue 22");
+    const heading = page.getByRole("heading", { name: "Tuesday 22 December" });
+    const isBeside = async () => {
+        const date = (await heading.boundingBox())!;
+        const firstInKey = (await page
+            .getByText("Free", { exact: true })
+            .boundingBox())!;
+        return firstInKey.y < date.y + date.height;
+    };
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    expect(await isBeside()).toBe(true);
+
+    await page.setViewportSize({ width: 375, height: 900 });
+    expect(await isBeside()).toBe(false);
+});
+
+for (const view of ["Day", "Week"]) {
+    test(`the hours around it do not cover the keyboard's ring in ${view} view`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 375, height: 900 });
+        await openPage(page);
+        await openDay(page, "Tue 22");
+        await page.getByRole("button", { name: view, exact: true }).click();
+        const hour = page.getByRole("button", {
+            name:
+                view === "Day"
+                    ? "Target 2a, Tuesday 22 December, 09:00, free"
+                    : "Tuesday 22 December, 09:00, free targets",
+        });
+        await hour.focus();
+        // A key press, so that the browser shows the ring.
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Shift+Tab");
+        await expect(hour).toBeFocused();
+
+        const box = (await hour.boundingBox())!;
+        const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        // The ring is from 2 to 5 px outside the hour.
+        const ring = {
+            above: { x: middle.x, y: box.y - 3.5 },
+            right: { x: box.x + box.width + 3.5, y: middle.y },
+            below: { x: middle.x, y: box.y + box.height + 3.5 },
+            left: { x: box.x - 3.5, y: middle.y },
+        };
+        const colours = await coloursAt(page, Object.values(ring));
+        expect(colours).toEqual(Array(4).fill(colours[0]));
+        expect(colours[0]).toBe(
+            await hour.evaluate((e) => getComputedStyle(e).outlineColor),
+        );
+    });
+}
+
+// The colours on the screen, which also show what is covered.
+async function coloursAt(page: Page, points: { x: number; y: number }[]) {
+    const picture = (await page.screenshot()).toString("base64");
+    return page.evaluate(
+        async ({ picture, points }) => {
+            const bytes = Uint8Array.from(atob(picture), (c) =>
+                c.charCodeAt(0),
+            );
+            const image = await createImageBitmap(new Blob([bytes]));
+            const canvas = document.createElement("canvas");
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const context = canvas.getContext("2d")!;
+            context.drawImage(image, 0, 0);
+            // The picture is bigger than the page on a screen like Safari's.
+            const scale = image.width / window.innerWidth;
+            return points.map(({ x, y }) => {
+                const [r, g, b] = context.getImageData(
+                    Math.floor(x * scale),
+                    Math.floor(y * scale),
+                    1,
+                    1,
+                ).data;
+                return `rgb(${r}, ${g}, ${b})`;
+            });
+        },
+        { picture, points },
+    );
+}
 
 test("a red square takes the place of the word Booked before 840 px", async ({
     page,

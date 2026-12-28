@@ -36,6 +36,8 @@
     justify-self: center;
     width: min(56px, 100%);
     margin-left: 5px;
+    /* Over the names, whose background reaches 3px into the picture. */
+    z-index: 2;
 }
 
 .picture svg {

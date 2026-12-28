@@ -13,6 +13,11 @@
     cursor: default;
 }
 
+/* So that the next hours do not cover the ring, which is wider than the gap. */
+.cell:focus-visible {
+    position: relative;
+}
+
 .free:hover {
     background: var(--cell-hover);
     box-shadow: inset 0 0 0 2px var(--act-line);
