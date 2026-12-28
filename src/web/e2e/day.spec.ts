@@ -201,8 +201,11 @@ test("the key is beside the date on a wide screen, and under it on a phone", asy
         return firstInKey.y < date.y + date.height;
     };
 
-    await page.setViewportSize({ width: 1280, height: 900 });
-    expect(await isBeside()).toBe(true);
+    // The key of the week is still under its heading at 840 px.
+    for (const width of [840, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(await isBeside(), `at ${width} px`).toBe(true);
+    }
 
     await page.setViewportSize({ width: 375, height: 900 });
     expect(await isBeside()).toBe(false);
