@@ -475,6 +475,27 @@ test("a pick in one view shows in the other", async ({ page }) => {
     await expect(inWeek(page, tuesday, "11:00")).toHaveText("4a");
 });
 
+// Spec section 6.6.
+test("the same 3 hours on two targets show the warning, and Book stays on", async ({
+    page,
+}) => {
+    await openWeek(page);
+    await page.getByRole("button", { name: "Open Tue 22" }).click();
+
+    for (const target of ["3a", "3b"]) {
+        for (const time of ["11:00", "12:00", "13:00"]) {
+            await inDay(page, target, time).click();
+        }
+    }
+
+    await expect(barStatus(page)).toHaveText(
+        "Tuesday 22 December has more than 3 hours at a time, counting all targets. The club asks for 3-hour blocks. You can still book.",
+    );
+    await expect(
+        page.getByRole("button", { name: "Book 6 hours" }),
+    ).toBeEnabled();
+});
+
 // Each scene of picks, made in day view because every half-target can be picked there.
 const scenes = {
     "one pick": { "2a": ["17:00"] },
@@ -599,7 +620,7 @@ for (const width of [375, 600]) {
             await inWeek(page, wednesday, time).click();
         }
         await expect(barStatus(page)).toContainText(
-            "Wednesday 23 December has more than 3 hours in a row.",
+            "Wednesday 23 December has more than 3 hours at a time, counting all targets.",
         );
         const bookBar = page.getByRole("contentinfo");
         // A scrollbar of 17px under many picks, as on a Windows computer.

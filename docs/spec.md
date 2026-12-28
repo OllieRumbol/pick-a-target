@@ -214,7 +214,7 @@ These are visible to anyone who opens the club's public booking page.
 3. Picks on different days and half-targets SHALL go into one booking.
 4. WHEN **Your target** is booked, and several other half-targets are equally free, THE SYSTEM SHALL choose the first of them in the order 1a to 4b.
 5. An archer can remove one pick, or clear every pick with one press. This changes picks only, never hours that are already booked.
-6. WHEN an archer picks more than 3 hours in a row on one day, THE SYSTEM SHALL warn that the club asks for 3-hour blocks. This is a warning only. **Book** still books every picked hour.
+6. WHEN an archer picks more than 3 hours in one unbroken stretch of a day, counting the hours on every half-target, THE SYSTEM SHALL warn that the club asks for 3-hour blocks. An hour picked on two half-targets counts as 2 hours. This is a warning only. **Book** still books every picked hour.
 
 ### 6.4 Booking
 
@@ -246,6 +246,7 @@ The owner's example week, on Sunday 20 December 2026, with **Your target** set t
 | Add Wed 23, 07:00 to 09:00, when all 8 are free | 2 hours added, both on 2b |
 | Pick Tue 22, 17:00 to 21:00 | The 3-hour warning shows. **Book** still books all 4 hours. |
 | Pick Tue 22, 10:00 to 13:00 and 17:00 to 20:00 | No warning. These are two 3-hour blocks. |
+| Pick Tue 22, 11:00 to 14:00, on both 3a and 3b | The 3-hour warning shows. **Book** still books all 6 hours. |
 | Press **Book** for the 6 hours added in the first two rows | 6 hours are booked, one result for each |
 | Press **Book** with no email | Nothing is booked. The email field is marked. |
 | Press **Book**, and someone took Tue 18:00 first | 5 hours are booked. Tue 18:00 shows Taken. |

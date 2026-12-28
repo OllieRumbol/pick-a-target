@@ -963,7 +963,7 @@ describe("picking hours", () => {
             await pickHours(user, "20:00");
 
             expect(barStatus()).toHaveTextContent(
-                "Tuesday 22 December has more than 3 hours in a row. The club asks for 3-hour blocks. You can still book.",
+                "Tuesday 22 December has more than 3 hours at a time, counting all targets. The club asks for 3-hour blocks. You can still book.",
             );
             expect(
                 screen.getByRole("button", { name: "Book 7 hours" }),

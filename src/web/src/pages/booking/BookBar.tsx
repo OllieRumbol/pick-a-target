@@ -64,5 +64,5 @@ function limitWarning(picks: PickedHour[]): string {
     const date = findDayOverLimit(picks);
     return date === null
         ? ""
-        : `${longDayLabel(date)} has more than 3 hours in a row. The club asks for 3-hour blocks. You can still book.`;
+        : `${longDayLabel(date)} has more than 3 hours at a time, counting all targets. The club asks for 3-hour blocks. You can still book.`;
 }

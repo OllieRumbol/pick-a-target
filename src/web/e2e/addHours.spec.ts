@@ -119,7 +119,7 @@ test.describe("the worked examples", () => {
 
         await expect(chips(page)).toHaveText([/^Tue 22, 2a, 17:00 to 21:00/]);
         await expect(barStatus(page)).toContainText(
-            "Tuesday 22 December has more than 3 hours in a row.",
+            "Tuesday 22 December has more than 3 hours at a time, counting all targets.",
         );
         await expect(
             page.getByRole("button", { name: "Book 4 hours" }),
