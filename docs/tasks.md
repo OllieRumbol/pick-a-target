@@ -266,6 +266,7 @@ Base branch: `release/booking-page`
     - Two approved differences from the mock-up are in design section 6.
     - For T15: **Done** clears the picks. `clearPicks` in `BookingPage` does that, and also empties the card's message.
     - For later browser tests: the grid is lower on the page now, so a drag needs a window 1200 px high.
+    - Outside this task, at the owner's request: an hour that has passed is a small dash in both views (design section 5).
     - Evidence: pull request #18
 
 - [ ] **T15: Book the picks**
