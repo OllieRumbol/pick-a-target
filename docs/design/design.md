@@ -260,6 +260,8 @@ These colours mean the same thing everywhere, whatever the main colour:
 
 A target roundel from the outside in: white, black, blue `#1c9ad6`, red `#d62839`, gold `#ffd400`.
 
+The icon in the browser tab is the same roundel, without its outline, on a cobalt square with rounded corners. It is `src/web/public/favicon.svg`.
+
 ### Sizes for fingers
 
 * On phones, fields and buttons are at least 44 px high. On screens 1024 px or wider, the fields are 42 px high.

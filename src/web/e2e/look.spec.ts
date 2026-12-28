@@ -55,6 +55,16 @@ function colourOf(locator: Locator, property: "color" | "background-color") {
     );
 }
 
+test("the browser tab has an icon", async ({ page }) => {
+    await page.goto("/");
+    const icon = page.locator('link[rel="icon"]');
+    await expect(icon).toHaveAttribute("href", "/favicon.svg");
+
+    // A missing file would get the page itself, as text/html.
+    const response = await page.request.get("/favicon.svg");
+    expect(response.headers()["content-type"]).toContain("image/svg+xml");
+});
+
 for (const colorScheme of themes) {
     test.describe(`in ${colorScheme} mode`, () => {
         test.use({ colorScheme });
