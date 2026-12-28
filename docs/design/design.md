@@ -87,7 +87,7 @@ The owner's example week, which the design must make easy:
 
 * Eight days: today and the next seven. In the mock-up that is Sunday 20 to Sunday 27 December.
 * Hours down the side, one row for each start time, from 07:00 to 22:00.
-* Past hours today are a faint fill. You cannot pick them.
+* Past hours today are a small dash, with no fill. You cannot pick them. The mock-up shows a faint fill, which looks almost the same as a free hour in dark mode.
 
 ### Week view
 
@@ -98,7 +98,7 @@ Days go across and hours go down. Each hour on each day is one cell.
 | Eight bars in four pairs | Each pair is one target. The left bar is "a", the right bar is "b". A grey bar is free. A red bar is booked. On screens of 600 px and over, the pairs are in one row. On phones they are in two rows: targets 1 and 2 above, 3 and 4 below. |
 | Red with the word "Full" | All eight half-targets are booked. You cannot pick it. |
 | Gold with a target name, such as "2a" | Your pick, on that half-target. Two picks in one hour show both names, "2a 2b". Three or more show the first name and a count, "2a +2", because more names do not fit on a phone. The mock-up shows every name. A screen reader says them all, "targets 2a, 3a, 4b". |
-| Faint fill | The hour has passed. |
+| A small dash | The hour has passed. The key does not explain it. |
 
 * Pointing at a cell shows the free half-targets, for example "Free: 1a, 2a, 3a". Screen readers read the same list.
 * Pressing a day heading (such as "Tue 22") opens that day in day view. A screen reader says "Open Tue 22", so that an archer can also say the words on the button. The mock-up says the full date.
@@ -112,7 +112,7 @@ One day, with the eight half-targets across: 1a, 1b, 2a, 2b, 3a, 3b, 4a, 4b.
 * A button for each of the eight days sits over the grid. Pressing one shows that day. A screen reader calls the row "Days", which the mock-up leaves out.
 * A small target picture sits over each pair.
 * The names 1a to 4b stay at the top of the screen while the hours scroll, so that you can always see which half-target a column is. Not in the mock-up.
-* Each cell is one hour on one half-target: grey free, red with stripes booked, gold your pick, faint past.
+* Each cell is one hour on one half-target: grey free, red with stripes booked, gold your pick, a small dash past.
 * A **Booked** column on the right counts how many half-targets are booked in that hour. The number is red when more than 5 of 8 are booked.
 * The heading is the full date, for example "Tuesday 22 December".
 

@@ -88,7 +88,9 @@ test("the day that did not load shows a message in place of its hours", async ({
     await expect(hourText(page, "07:00")).toBeVisible();
 });
 
-test("a booked half-target is red, and a past one is not", async ({ page }) => {
+test("a booked half-target is red, and a past one is a dash like the key's", async ({
+    page,
+}) => {
     await openPage(page);
     await openDay(page, "Tue 22");
     const cell = (name: string) => page.getByRole("button", { name });
@@ -104,9 +106,17 @@ test("a booked half-target is red, and a past one is not", async ({ page }) => {
 
     await page.getByRole("button", { name: "Sun 20", exact: true }).click();
     // 1a was booked at 19:00, and the hour has started.
-    expect(await picture("Target 1a, Sunday 20 December, 19:00, past")).toBe(
-        "none",
+    const past = cell("Target 1a, Sunday 20 December, 19:00, past");
+    await expect(past).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(past).toHaveCSS("background-size", "12px 2px");
+    const dash = await past.evaluate(
+        (e) => getComputedStyle(e).backgroundImage,
     );
+    expect(dash).toContain("linear-gradient");
+    expect(dash).not.toContain(red);
+    await expect(
+        page.getByText("Past", { exact: true }).locator("i"),
+    ).toHaveCSS("background-image", dash);
 });
 
 test("the number of booked half-targets turns red when more than 5 are booked", async ({

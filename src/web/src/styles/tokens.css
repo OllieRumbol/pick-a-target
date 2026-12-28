@@ -42,6 +42,10 @@
         var(--booked) 0 6px,
         light-dark(#b51f2c, #b8323b) 6px 8px
     );
+    /* A small dash, because a paler fill looks like a free hour in dark mode. */
+    --past-dash: linear-gradient(var(--past), var(--past)) center / 12px 2px
+        no-repeat;
+    --past: color-mix(in srgb, var(--soft) 70%, transparent);
     --full: light-dark(#dc2f3d, #cf3339);
     --full-ink: #ffffff;
     --mine: #ffd23f;
