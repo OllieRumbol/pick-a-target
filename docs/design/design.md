@@ -151,6 +151,7 @@ There are two ways to pick, and they can be mixed.
 * The message says what happened, for example: "Added 2 hours. Sat 26: on 1a, as 2b is booked."
 * Adding the same days and times again adds nothing.
 * The day buttons clear after each add.
+* After an add, the keyboard goes to the message, because the button is off. If the Book bar hides part of the message, the page moves until all of it shows. The mock-up does neither. For a screen reader, the card's title is at the same level as the dates over the week.
 
 ### Your picks in the Book bar
 
