@@ -8,6 +8,7 @@ import { expect, test } from "./pageTest.ts";
 import {
     answerWeek,
     hourText,
+    readFocusedHour,
     states,
     themes,
     weekIsShown,
@@ -368,53 +369,38 @@ test("the pulsing hours do not lie over the names while the week loads", async (
     expect(isOnTop).toBe(true);
 });
 
-test("the names and the Book bar never cover the hour with the keyboard's focus", async ({
-    page,
-}) => {
-    await page.setViewportSize({ width: 375, height: 553 });
-    await openPage(page);
-    await openDay(page, "Tue 22");
-    const name = page.getByText("2a", { exact: true }).last();
-    const bookBar = page.getByRole("contentinfo");
-    const covered: string[] = [];
+const firstHour = "Target 1a, Tuesday 22 December, 07:00, free";
+const lastHour = "Target 4b, Tuesday 22 December, 22:00, free";
 
-    // Every hour that is free on Tuesday: 8 targets for 16 hours, less the 11 booked.
-    async function moveThroughTheHours(from: string, key: string) {
+// One test for each way through the hours, because each takes some seconds.
+for (const { key, from, to } of [
+    { key: "Tab", from: firstHour, to: lastHour },
+    { key: "Shift+Tab", from: lastHour, to: firstHour },
+]) {
+    test(`the names and the Book bar never cover the hour with the keyboard's focus, with ${key}`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 375, height: 553 });
+        await openPage(page);
+        await openDay(page, "Tue 22");
+        const name = page.getByText("2a", { exact: true }).last();
+        const bookBar = await page.getByRole("contentinfo").elementHandle();
+        const covered: (string | null)[] = [];
+
         await page.getByRole("button", { name: from }).focus();
+        // Every hour that is free on Tuesday: 8 targets for 16 hours, less the 11 booked.
         for (let presses = 1; presses < 8 * 16 - 11; presses++) {
             await page.keyboard.press(key);
-            // WebKit scrolls in the next frame.
-            await page.evaluate(
-                () =>
-                    new Promise((done) =>
-                        requestAnimationFrame(() =>
-                            requestAnimationFrame(done),
-                        ),
-                    ),
-            );
-            const hour = page.locator(":focus");
-            const box = (await hour.boundingBox())!;
-            const top = (await name.boundingBox())!;
-            const bottom = (await bookBar.boundingBox())!;
-            // Half a pixel, because browsers round positions.
-            if (
-                box.y < top.y + top.height - 0.5 ||
-                box.y + box.height > bottom.y + 0.5
-            ) {
-                covered.push(
-                    `${key}: ${await hour.getAttribute("aria-label")}`,
-                );
+            const hour = await readFocusedHour(name, bookBar);
+            if (hour.isCovered) {
+                covered.push(hour.name);
             }
         }
-        return page.locator(":focus").getAttribute("aria-label");
-    }
 
-    const first = "Target 1a, Tuesday 22 December, 07:00, free";
-    const last = "Target 4b, Tuesday 22 December, 22:00, free";
-    expect(await moveThroughTheHours(first, "Tab")).toBe(last);
-    expect(await moveThroughTheHours(last, "Shift+Tab")).toBe(first);
-    expect(covered).toEqual([]);
-});
+        await expect(page.getByRole("button", { name: to })).toBeFocused();
+        expect(covered).toEqual([]);
+    });
+}
 
 test("the hours pulse while the week loads, unless the device asks for less motion", async ({
     page,

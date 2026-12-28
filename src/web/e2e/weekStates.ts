@@ -1,6 +1,6 @@
 // The states of the page, and how a browser test gets there. For the tests of both views.
 
-import type { Page } from "@playwright/test";
+import type { ElementHandle, Locator, Page } from "@playwright/test";
 import { exampleWeek } from "../src/test/exampleWeek.ts";
 import { expect } from "./pageTest.ts";
 
@@ -33,6 +33,30 @@ export const hourText = (page: Page, time: string) =>
 
 export async function weekIsShown(page: Page) {
     await expect(barStatus(page)).toHaveText("Pick the hours you want.");
+}
+
+// The hour with the keyboard's focus, and if the names above the hours or the Book bar cover it.
+// It is one call to the browser, because a test asks it after every key press.
+export async function readFocusedHour(
+    names: Locator,
+    bookBar: ElementHandle<Element>,
+) {
+    return names.evaluate(async (namesAbove, bar) => {
+        // WebKit scrolls in the next frame.
+        await new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(done)),
+        );
+        const hour = document.querySelector(":focus")!;
+        const { top, bottom } = hour.getBoundingClientRect();
+        // Half a pixel, because browsers round positions.
+        const isUnderNames =
+            top < namesAbove.getBoundingClientRect().bottom - 0.5;
+        const isUnderBar = bottom > bar.getBoundingClientRect().top + 0.5;
+        return {
+            name: hour.getAttribute("aria-label"),
+            isCovered: isUnderNames || isUnderBar,
+        };
+    }, bookBar);
 }
 
 // As when the archer opens this tab again.
