@@ -88,6 +88,32 @@ describe("findDayOverLimit", () => {
         expect(findDayOverLimit(picks)).toBe(tuesday);
     });
 
+    it("finds the same 3 hours on two half-targets", () => {
+        const picks = [
+            ...picksOn(tuesday, "3a", [11, 12, 13]),
+            ...picksOn(tuesday, "3b", [11, 12, 13]),
+        ];
+
+        expect(findDayOverLimit(picks)).toBe(tuesday);
+    });
+
+    it("finds 3 hours in a row, with one of them on two half-targets", () => {
+        const picks = [
+            ...picksOn(tuesday, "2a", [17, 18, 19]),
+            ...picksOn(tuesday, "2b", [19]),
+        ];
+
+        expect(findDayOverLimit(picks)).toBe(tuesday);
+    });
+
+    it("finds one hour on four half-targets", () => {
+        const picks = (["1a", "1b", "2a", "2b"] as const).flatMap((target) =>
+            picksOn(tuesday, target, [22]),
+        );
+
+        expect(findDayOverLimit(picks)).toBe(tuesday);
+    });
+
     it("gives the first day when two days are over", () => {
         const picks = [
             ...picksOn(thursday, "2a", [17, 18, 19, 20]),
@@ -104,10 +130,17 @@ describe("findDayOverLimit", () => {
             picks: picksOn(tuesday, "2a", [10, 11, 12, 17, 18, 19]),
         },
         {
-            case: "3 hours, with one of them on two half-targets",
+            case: "3 hours in all, with one of them on two half-targets",
             picks: [
-                ...picksOn(tuesday, "2a", [17, 18, 19]),
-                ...picksOn(tuesday, "2b", [19]),
+                ...picksOn(tuesday, "2a", [17, 18]),
+                ...picksOn(tuesday, "2b", [18]),
+            ],
+        },
+        {
+            case: "4 hours with a gap, on two half-targets",
+            picks: [
+                ...picksOn(tuesday, "2a", [10, 12]),
+                ...picksOn(tuesday, "2b", [10, 12]),
             ],
         },
         {

@@ -2,7 +2,7 @@
 // (the design, section 6).
 
 import type { HalfTargetName } from "@/services/weekApi";
-import { picksAt, type PickedHour } from "./hours";
+import { allHours, picksAt, type PickedHour } from "./hours";
 
 // Hours next to each other on one half-target. `to` is the end, so 17 to 20 is 3 hours.
 export type Run = {
@@ -38,8 +38,8 @@ export function joinRuns(picks: PickedHour[]): Run[] {
     return runs;
 }
 
-// The first day with more than 3 hours in a row, on any half-targets. Gives null when
-// there is none. The page only warns: booking still works.
+// The first day with more than 3 hours in one unbroken stretch, counting the hours on every
+// half-target. Gives null when there is none. The page only warns: booking still works.
 export function findDayOverLimit(picks: PickedHour[]): string | null {
     const dates = [...new Set(picks.map((pick) => pick.date))].sort();
 
@@ -47,12 +47,18 @@ export function findDayOverLimit(picks: PickedHour[]): string | null {
 }
 
 function isOverLimit(picks: PickedHour[], date: string): boolean {
-    const isPicked = (hour: number) => picksAt(picks, date, hour).length > 0;
+    let hoursInStretch = 0;
 
-    // An hour with 3 more after it makes 4 in a row.
-    return picks
-        .filter((pick) => pick.date === date)
-        .some(({ hour }) =>
-            [hour + 1, hour + 2, hour + 3].every((next) => isPicked(next)),
-        );
+    for (const hour of allHours) {
+        const hoursPicked = picksAt(picks, date, hour).length;
+
+        // An hour with no pick ends the stretch.
+        hoursInStretch = hoursPicked === 0 ? 0 : hoursInStretch + hoursPicked;
+
+        if (hoursInStretch > 3) {
+            return true;
+        }
+    }
+
+    return false;
 }

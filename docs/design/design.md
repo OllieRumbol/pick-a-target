@@ -162,7 +162,9 @@ There are two ways to pick, and they can be mixed.
 
 ### The club's 3-hour limit
 
-* If you pick more than 3 hours in a row on one day, the bar shows: "Tuesday 22 December has more than 3 hours in a row. The club asks for 3-hour blocks. You can still book."
+* If you pick more than 3 hours in one unbroken stretch of a day, counting the hours on every target, the bar shows: "Tuesday 22 December has more than 3 hours at a time, counting all targets. The club asks for 3-hour blocks. You can still book."
+* The same hour on two targets counts as 2 hours. So 3a and 3b, both 11:00 to 14:00, show the warning.
+* The mock-up and its pictures show an earlier rule and text: only more than 3 hours in a row.
 * This is a warning only. Booking still works.
 
 ## 7. Booking
