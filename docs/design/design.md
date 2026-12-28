@@ -109,7 +109,7 @@ Days go across and hours go down. Each hour on each day is one cell.
 
 One day, with the eight half-targets across: 1a, 1b, 2a, 2b, 3a, 3b, 4a, 4b.
 
-* A button for each of the eight days sits over the grid. Pressing one shows that day.
+* A button for each of the eight days sits over the grid. Pressing one shows that day. A screen reader calls the row "Days", which the mock-up leaves out.
 * A small target picture sits over each pair.
 * The names 1a to 4b stay at the top of the screen while the hours scroll, so that you can always see which half-target a column is. Not in the mock-up.
 * Each cell is one hour on one half-target: grey free, red with stripes booked, gold your pick, faint past.
@@ -219,7 +219,7 @@ The main colour is **Cobalt**, `#2343d6`. It is used for:
 * the **Book** and **Done** buttons, filled,
 * the **Add these hours** button, as an outline (`#a3b2ff` in dark mode, so it can be read),
 * the chosen day buttons, filled,
-* the ring when you point at a free hour, and the focus ring. On the band the focus ring is white, so that it shows,
+* the ring when you point at a free hour, and the focus ring. On the band the focus ring is white, so that it shows. Round an hour it shows whole, where the mock-up covers part of it,
 * the chosen **Day** or **Week** is white on the band, with dark text,
 * a light tint on the page background (7%), the fields and the grid cells.
 
