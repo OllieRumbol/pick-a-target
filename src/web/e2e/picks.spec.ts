@@ -5,7 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { findLayoutFaults } from "./layoutFaults.ts";
 import { expect, test } from "./pageTest.ts";
-import { themes, weekIsShown, widths } from "./weekStates.ts";
+import { answerWeek, themes, weekIsShown, widths } from "./weekStates.ts";
 
 const monday = "Monday 21 December";
 const tuesday = "Tuesday 22 December";
@@ -116,32 +116,71 @@ test.describe("with a mouse", () => {
         page,
     }) => {
         await openWeek(page);
-        const start = await middleOf(inWeek(page, tuesday, "08:00"));
+        const start = await middleOf(inWeek(page, tuesday, "07:00"));
         const later = await middleOf(inWeek(page, tuesday, "12:00"));
 
         await page.mouse.move(start.x, start.y);
         await page.mouse.down();
-        await page.mouse.move(5, 5);
+        await page.mouse.move(start.x, 5);
         await page.mouse.up();
+        // The next press is also outside, and comes in over the hours.
+        await page.mouse.down();
         await page.mouse.move(later.x, later.y);
+        await page.mouse.up();
 
-        await expect(inWeek(page, tuesday, "08:00")).toHaveAttribute(
-            "aria-pressed",
-            "true",
+        await expect(chips(page)).toHaveText(["Tue 22, 2b, 07:00 to 08:00×"]);
+    });
+
+    test("a drag ends when the page did not hear that the button came up", async ({
+        page,
+    }) => {
+        await openWeek(page);
+        const hour = inWeek(page, tuesday, "08:00");
+        const start = await middleOf(hour);
+        const later = await middleOf(inWeek(page, tuesday, "12:00"));
+
+        await page.mouse.move(start.x, start.y);
+        await page.mouse.down();
+        await hour.dispatchEvent("pointermove", {
+            buttons: 0,
+            clientX: start.x,
+            clientY: start.y,
+        });
+        await page.mouse.move(later.x, later.y);
+        await page.mouse.up();
+
+        await expect(chips(page)).toHaveText(["Tue 22, 2b, 08:00 to 09:00×"]);
+    });
+
+    test("a drag out of the hours picks up to the last one, and can come back anywhere", async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await openWeek(page);
+        const start = await middleOf(inWeek(page, tuesday, "20:00"));
+        const last = await middleOf(inWeek(page, tuesday, "22:00"));
+        const back = await middleOf(
+            inWeek(page, "Friday 25 December", "07:00"),
         );
-        await expect(inWeek(page, tuesday, "12:00")).toHaveAttribute(
-            "aria-pressed",
-            "false",
-        );
+
+        await page.mouse.move(start.x, start.y);
+        await page.mouse.down();
+        await page.mouse.move(last.x, last.y + 40);
+        await expect(chips(page)).toHaveText(["Tue 22, 2b, 20:00 to 23:00×"]);
+
+        await page.mouse.move(back.x, back.y);
+        await page.mouse.up();
+        await expect(chips(page)).toHaveText([
+            "Tue 22, 2b, 20:00 to 23:00×",
+            "Fri 25, 2b, 07:00 to 08:00×",
+        ]);
     });
 });
 
 test.describe("with a finger", () => {
     test.use({ hasTouch: true, viewport: { width: 375, height: 700 } });
 
-    test("a tap picks, and the next tap unpicks and leaves no mark", async ({
-        page,
-    }) => {
+    test("a tap picks, and the next tap unpicks", async ({ page }) => {
         await openWeek(page);
         const hour = inWeek(page, tuesday, "09:00");
 
@@ -151,6 +190,35 @@ test.describe("with a finger", () => {
         await hour.tap();
         await expect(chips(page)).toHaveCount(0);
         await expect(hour).toHaveAttribute("aria-pressed", "false");
+    });
+
+    test("an hour that a tap unpicked does not keep the look of the mouse", async ({
+        browser,
+        browserName,
+        baseURL,
+    }) => {
+        test.skip(
+            browserName === "firefox",
+            "Playwright cannot make Firefox a phone.",
+        );
+        const phone = await browser.newContext({
+            baseURL,
+            hasTouch: true,
+            isMobile: true,
+            viewport: { width: 375, height: 700 },
+        });
+        const page = await phone.newPage();
+        await page.clock.setFixedTime(new Date("2026-12-20T19:30:00Z"));
+        await answerWeek(page);
+        await openWeek(page);
+        const hour = inWeek(page, tuesday, "09:00");
+
+        await hour.tap();
+        await hour.tap();
+
+        await expect(hour).toHaveAttribute("aria-pressed", "false");
+        await expect(hour).toHaveCSS("box-shadow", "none");
+        await phone.close();
     });
 
     for (const view of ["Week", "Day"]) {
@@ -372,6 +440,38 @@ for (const colorScheme of themes) {
         }
     });
 }
+
+test("the warning is under the Book button, and takes no room when there is none", async ({
+    page,
+}) => {
+    await openWeek(page);
+    const boxOf = async (locator: Locator) => (await locator.boundingBox())!;
+    const bar = page.getByRole("contentinfo");
+    const book = bar.getByRole("button", { name: /^Book/ });
+    const warning = page.getByRole("status");
+    await inWeek(page, tuesday, "07:00").click();
+
+    for (const width of [375, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        const barBox = await boxOf(bar);
+        const bookBox = await boxOf(book);
+        // Only the bar's own padding of 12 px.
+        expect(barBox.y + barBox.height).toBeCloseTo(
+            bookBox.y + bookBox.height + 12,
+            0,
+        );
+    }
+
+    for (const time of ["08:00", "09:00", "10:00"]) {
+        await inWeek(page, tuesday, time).click();
+    }
+    for (const width of [375, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        const bookBox = await boxOf(book);
+        const warningBox = await boxOf(warning);
+        expect(warningBox.y).toBeGreaterThan(bookBox.y + bookBox.height);
+    }
+});
 
 test("the names of several picks fit in one hour of the week", async ({
     page,

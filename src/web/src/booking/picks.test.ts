@@ -27,6 +27,14 @@ describe("addPicks", () => {
         ]);
     });
 
+    // 2b is Your target, and it is free again at 20:00.
+    it("stays on the half-target of the hour before it in the same drag", () => {
+        expect(addPicks([], inWeekView(tuesday, 19, 20), situation)).toEqual([
+            { date: tuesday, hour: 19, target: "2a" },
+            { date: tuesday, hour: 20, target: "2a" },
+        ]);
+    });
+
     it("picks the exact half-target in day view", () => {
         expect(
             addPicks(

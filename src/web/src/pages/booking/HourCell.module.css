@@ -13,7 +13,7 @@
     cursor: default;
 }
 
-/* So that a drag over these goes on: the grid gets the moves of the mouse in every browser. */
+/* The grid gets the moves of a drag over these, whatever a browser does for a disabled button. */
 .cell:disabled:not(.loading) {
     pointer-events: none;
 }

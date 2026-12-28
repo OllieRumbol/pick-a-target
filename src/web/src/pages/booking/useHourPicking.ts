@@ -60,7 +60,9 @@ export function useHourPicking({ isPicked, onPick }: Actions) {
         }
     }
 
-    function onPointerLeave() {
+    function onPointerLeave(event: PointerEvent) {
+        // A fast mouse can cross the last hours on its way out.
+        onPointerMove(event);
         // The way back into the grid can be somewhere else.
         if (drag.current !== null) {
             drag.current.from = null;
