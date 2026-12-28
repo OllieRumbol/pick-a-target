@@ -139,6 +139,30 @@ test.describe("with a mouse", () => {
         await expect(chips(page)).toHaveText(["Tue 22, 2b, 07:00 to 08:00×"]);
     });
 
+    test("a drag ends at once when the button comes up", async ({ page }) => {
+        await openWeek(page);
+        const later = await middleOf(inWeek(page, tuesday, "12:00"));
+
+        // The next press can come in over the hours before the browser does anything else.
+        await inWeek(page, tuesday, "07:00").evaluate((hour, { x, y }) => {
+            const send = (type: string, buttons: number) =>
+                hour.dispatchEvent(
+                    new PointerEvent(type, {
+                        pointerType: "mouse",
+                        bubbles: true,
+                        buttons,
+                        clientX: x,
+                        clientY: y,
+                    }),
+                );
+            send("pointerdown", 1);
+            send("pointerup", 0);
+            send("pointermove", 1);
+        }, later);
+
+        await expect(chips(page)).toHaveText(["Tue 22, 2b, 07:00 to 08:00×"]);
+    });
+
     test("a drag ends when the page did not hear that the button came up", async ({
         page,
     }) => {
