@@ -23,10 +23,16 @@ async function failWeek(page: Page) {
     );
 }
 
-const bar = (page: Page) => page.getByRole("status");
+// The message in the Book bar.
+export const barStatus = (page: Page) =>
+    page.getByRole("contentinfo").getByRole("status");
+
+// An hour at the side of the grid, and not in the list of a time field.
+export const hourText = (page: Page, time: string) =>
+    page.getByText(time).and(page.locator(":not(option)"));
 
 export async function weekIsShown(page: Page) {
-    await expect(bar(page)).toHaveText("Pick the hours you want.");
+    await expect(barStatus(page)).toHaveText("Pick the hours you want.");
 }
 
 // As when the archer opens this tab again.
@@ -44,7 +50,9 @@ export const states = {
         // The test answers nothing, so the page keeps loading.
         await page.route("/api/week", () => {});
         await page.goto("/");
-        await expect(bar(page)).toHaveText("Loading this week’s bookings…");
+        await expect(barStatus(page)).toHaveText(
+            "Loading this week’s bookings…",
+        );
     },
     "Picktime down": async (page: Page) => {
         await failWeek(page);

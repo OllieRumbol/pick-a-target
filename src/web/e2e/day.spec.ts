@@ -7,6 +7,7 @@ import { findLayoutFaults } from "./layoutFaults.ts";
 import { expect, test } from "./pageTest.ts";
 import {
     answerWeek,
+    hourText,
     states,
     themes,
     weekIsShown,
@@ -80,14 +81,16 @@ test("the day that did not load shows a message in place of its hours", async ({
     await expect(
         alert.getByRole("button", { name: "Try again" }),
     ).toBeVisible();
-    await expect(page.getByText("07:00")).toHaveCount(0);
+    await expect(hourText(page, "07:00")).toHaveCount(0);
 
     await page.getByRole("button", { name: "Thu 24", exact: true }).click();
     await expect(alert).toHaveCount(0);
-    await expect(page.getByText("07:00")).toBeVisible();
+    await expect(hourText(page, "07:00")).toBeVisible();
 });
 
-test("a booked half-target is red, and a past one is not", async ({ page }) => {
+test("a booked half-target is red, and a past one is a dash like the key's", async ({
+    page,
+}) => {
     await openPage(page);
     await openDay(page, "Tue 22");
     const cell = (name: string) => page.getByRole("button", { name });
@@ -103,9 +106,17 @@ test("a booked half-target is red, and a past one is not", async ({ page }) => {
 
     await page.getByRole("button", { name: "Sun 20", exact: true }).click();
     // 1a was booked at 19:00, and the hour has started.
-    expect(await picture("Target 1a, Sunday 20 December, 19:00, past")).toBe(
-        "none",
+    const past = cell("Target 1a, Sunday 20 December, 19:00, past");
+    await expect(past).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(past).toHaveCSS("background-size", "12px 2px");
+    const dash = await past.evaluate(
+        (e) => getComputedStyle(e).backgroundImage,
     );
+    expect(dash).toContain("linear-gradient");
+    expect(dash).not.toContain(red);
+    await expect(
+        page.getByText("Past", { exact: true }).locator("i"),
+    ).toHaveCSS("background-image", dash);
 });
 
 test("the number of booked half-targets turns red when more than 5 are booked", async ({
@@ -114,7 +125,7 @@ test("the number of booked half-targets turns red when more than 5 are booked", 
     await openPage(page);
     await openDay(page, "Thu 24");
     const count = (time: string) =>
-        page.getByText(time).locator("xpath=following-sibling::span");
+        hourText(page, time).locator("xpath=following-sibling::span");
 
     await expect(count("17:00")).toHaveText("5");
     await expect(count("17:00")).toHaveCSS("color", "rgb(91, 100, 110)");
@@ -146,9 +157,9 @@ test("the number is already red when 6 are booked", async ({ page }) => {
     await openPage(page);
     await openDay(page, "Thu 24");
 
-    const count = page
-        .getByText("18:00")
-        .locator("xpath=following-sibling::span");
+    const count = hourText(page, "18:00").locator(
+        "xpath=following-sibling::span",
+    );
     await expect(count).toHaveText("6");
     await expect(count).toHaveCSS("color", "rgb(194, 32, 47)");
 });
@@ -426,9 +437,9 @@ test("an hour turns past while the day is open, and its number goes", async ({
     await page.clock.setFixedTime(new Date("2026-12-20T19:59:59Z"));
     await openPage(page);
     await openDay(page, "Sun 20");
-    const count = page
-        .getByText("20:00")
-        .locator("xpath=following-sibling::span");
+    const count = hourText(page, "20:00").locator(
+        "xpath=following-sibling::span",
+    );
     await expect(count).toHaveText("0");
 
     await page.clock.setFixedTime(new Date("2026-12-20T20:00:00Z"));

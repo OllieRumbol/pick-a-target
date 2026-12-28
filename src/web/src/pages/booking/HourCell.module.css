@@ -42,9 +42,8 @@
     background: var(--booked-stripes);
 }
 
-/* A faint fill with no edge, so that it does not look like an empty field. */
 .past {
-    background: color-mix(in srgb, var(--cell) 45%, transparent);
+    background: var(--past-dash);
 }
 
 .loading {

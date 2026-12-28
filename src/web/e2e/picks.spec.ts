@@ -5,7 +5,17 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { findLayoutFaults } from "./layoutFaults.ts";
 import { expect, test } from "./pageTest.ts";
-import { answerWeek, themes, weekIsShown, widths } from "./weekStates.ts";
+import {
+    answerWeek,
+    barStatus,
+    themes,
+    weekIsShown,
+    widths,
+} from "./weekStates.ts";
+
+// High enough for every hour of the week. A drag goes to places on the screen, so an hour
+// under the Book bar would not get it.
+test.use({ viewport: { width: 1280, height: 1200 } });
 
 const monday = "Monday 21 December";
 const tuesday = "Tuesday 22 December";
@@ -187,7 +197,6 @@ test.describe("with a mouse", () => {
     test("a drag out of the hours picks up to the last one, and can come back anywhere", async ({
         page,
     }) => {
-        await page.setViewportSize({ width: 1280, height: 900 });
         await openWeek(page);
         const start = await middleOf(inWeek(page, tuesday, "20:00"));
         const last = await middleOf(inWeek(page, tuesday, "22:00"));
@@ -528,7 +537,7 @@ test("the warning is under the Book button, and takes no room when there is none
     const boxOf = async (locator: Locator) => (await locator.boundingBox())!;
     const bar = page.getByRole("contentinfo");
     const book = bar.getByRole("button", { name: /^Book/ });
-    const warning = page.getByRole("status");
+    const warning = barStatus(page);
     await inWeek(page, tuesday, "07:00").click();
 
     for (const width of [375, 1280]) {
@@ -589,7 +598,7 @@ for (const width of [375, 600]) {
         for (const time of ["07:00", "08:00", "09:00", "10:00"]) {
             await inWeek(page, wednesday, time).click();
         }
-        await expect(page.getByRole("status")).toContainText(
+        await expect(barStatus(page)).toContainText(
             "Wednesday 23 December has more than 3 hours in a row.",
         );
         const bookBar = page.getByRole("contentinfo");

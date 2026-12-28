@@ -286,7 +286,9 @@ test("an hour looks past, not booked, from the minute it starts", async ({
     await expect(started).toBeVisible({ timeout: 10_000 });
     await expect(started).toBeDisabled();
     await expect(started).toHaveText("");
-    await expect(started).not.toHaveCSS("background-color", "rgb(220, 47, 61)");
+    // A dash and no fill, so that it does not look like a free hour either.
+    await expect(started).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(started).toHaveCSS("background-size", "12px 2px");
     await expect(
         page.getByRole("button", { name: /^Sunday 20 December, 21:00, free/ }),
     ).toBeVisible();

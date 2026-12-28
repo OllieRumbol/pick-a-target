@@ -255,7 +255,7 @@ Base branch: `release/booking-page`
     - For T15: **Book** is on when there are picks, but it books nothing yet.
     - Evidence: pull request #17
 
-- [ ] **T14: Add hours by day and time**
+- [x] **T14: Add hours by day and time**
   - Refs: spec 6.3, 6.6; design 6 (With "Add hours by day and time")
   - Depends on: T13
   - Done when:
@@ -263,6 +263,11 @@ Base branch: `release/booking-page`
     - The picking and the warning in the first six rows of spec 6.6 work in the browser, with the messages in the design.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - Two approved differences from the mock-up are in design section 6.
+    - For T15: **Done** clears the picks. `clearPicks` in `BookingPage` does that, and also empties the card's message.
+    - For later browser tests: the grid is lower on the page now, so a drag needs a window 1200 px high.
+    - Outside this task, at the owner's request: an hour that has passed is a small dash in both views (design section 5).
+    - Evidence: pull request #18
 
 - [ ] **T15: Book the picks**
   - Refs: spec 6.1 rule 7, 6.2 rules 2 and 3, 6.4, 6.5, 6.8; design 7; plan 3.3 (Book one hour), 3.5 (One hour in each booking call), 4.2, 4.3

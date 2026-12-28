@@ -3,6 +3,10 @@
     padding: 16px var(--side) 18px;
 }
 
+.days {
+    margin-bottom: 12px;
+}
+
 .card {
     background: var(--bg);
     border-radius: 18px;
@@ -57,6 +61,10 @@
 
 /* Wide enough for the dates and the whole key on one line. */
 @media (min-width: 1024px) {
+    .days {
+        margin-bottom: 10px;
+    }
+
     .stacked {
         flex-direction: row;
         align-items: center;

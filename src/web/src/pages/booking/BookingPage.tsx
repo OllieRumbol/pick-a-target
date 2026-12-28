@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { Activity, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { addHours } from "@/booking/addHours";
 import type { PickedHour } from "@/booking/hours";
 import { londonClock, weekFrom } from "@/booking/londonTime";
 import {
@@ -15,6 +16,8 @@ import {
     loadDetails,
 } from "@/services/savedDetails";
 import layout from "@/styles/layout.module.css";
+import { addedText } from "./addedText";
+import { AddHoursCard } from "./AddHoursCard";
 import { BookBar } from "./BookBar";
 import styles from "./BookingPage.module.css";
 import { DayButtons } from "./DayButtons";
@@ -39,6 +42,8 @@ export function BookingPage() {
     const [details, setDetails] = useState(savedDetails ?? emptyDetails);
     // The same picks for both views.
     const [picks, setPicks] = useState<PickedHour[]>([]);
+    // What "Add hours by day and time" did.
+    const [addedMessage, setAddedMessage] = useState("");
     const firstNameRef = useRef<HTMLInputElement>(null);
     const headingRef = useRef<HTMLHeadingElement>(null);
     const now = useLondonHour();
@@ -70,6 +75,29 @@ export function BookingPage() {
             : removePicks(picks, hours);
         // At once, so that the next step of a fast drag starts from these picks.
         flushSync(() => setPicks(newPicks));
+    }
+
+    function addHoursByTime(dates: string[], from: number, to: number) {
+        if (week === undefined) {
+            return;
+        }
+
+        const addedDays = addHours({
+            days: week.days,
+            dates,
+            from,
+            to,
+            now,
+            picks,
+            yourTarget: details.target,
+        });
+        setPicks([...picks, ...addedDays.flatMap((day) => day.added)]);
+        setAddedMessage(addedText(addedDays, details.target));
+    }
+
+    function clearPicks() {
+        setPicks([]);
+        setAddedMessage("");
     }
 
     function openDay(date: string) {
@@ -109,12 +137,25 @@ export function BookingPage() {
             <main className={styles.main}>
                 <div className={layout.wrap}>
                     {!isWeekView && (
-                        <DayButtons
-                            dates={dates}
-                            shownDate={shownDate}
-                            onOpenDay={setOpenedDate}
-                        />
+                        <div className={styles.days}>
+                            <DayButtons
+                                dates={dates}
+                                pressedDates={[shownDate]}
+                                onPress={setOpenedDate}
+                            />
+                        </div>
                     )}
+                    {/* Keeps the days and times while the archer looks at one day. */}
+                    <Activity
+                        mode={isWeekView && !isDown ? "visible" : "hidden"}
+                    >
+                        <AddHoursCard
+                            dates={dates}
+                            canAdd={week !== undefined}
+                            message={addedMessage}
+                            onAdd={addHoursByTime}
+                        />
+                    </Activity>
                     <section className={styles.card}>
                         <div
                             className={
@@ -181,7 +222,7 @@ export function BookingPage() {
                 message={barMessage(isReading, isDown)}
                 picks={picks}
                 onRemove={(run) => setPicks(removeRun(picks, run))}
-                onClear={() => setPicks([])}
+                onClear={clearPicks}
             />
         </>
     );

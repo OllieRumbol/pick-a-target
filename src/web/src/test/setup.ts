@@ -7,8 +7,10 @@ afterEach(() => {
     cleanup();
 });
 
-// jsdom has no layout, so it cannot scroll. The browser tests cover the scrolling.
+// jsdom has no layout, so it cannot scroll or say what is at a point. The browser tests cover
+// both.
 // Some tests run in Node, without a page.
 if (typeof window !== "undefined") {
     window.scrollTo = () => {};
+    document.elementFromPoint = () => null;
 }
