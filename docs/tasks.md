@@ -223,7 +223,7 @@ Base branch: `release/booking-page`
     - The owner approved three differences from the mock-up, in design sections 5 and 7: "Open Tue 22" and "past" for screen readers, and day headings that stay in view.
     - Evidence: pull request #15.
 
-- [ ] **T12: Show one day**
+- [x] **T12: Show one day**
   - Refs: spec 6.1 rule 8; design 5 (Day view, The key), 7 (While it loads), 9
   - Depends on: T11
   - Done when:
@@ -233,16 +233,11 @@ Base branch: `release/booking-page`
     - Test 25 passes for day view.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
-    - For T13: a free half-target in day view is a button that does nothing yet. Add the picks in `TargetCell`. `targetState` says what it shows. The names 1a to 4b stay at the top of the screen, so the scroll padding matters in both views.
+    - For T13: a free half-target in day view is a button that does nothing yet. Add the picks in `TargetCell`. The names 1a to 4b stay at the top of the screen, so the scroll padding matters in both views.
+    - For T13, from the design review: at 360 px an "a" square is only 25 px wide, so a tap can miss it. Look at a wider area for the tap that keeps the look.
     - For T13 to T16: `e2e/weekStates.ts` opens each state of the page, and holds the design's widths and themes.
-    - `FreeHoursList` and `hoursText` are gone. `PicktimeDown` is now `ReadProblem`, which a missing day uses too.
-    - Differences:
-
-      | Source | Old version | New version | Owner's answer |
-      | --- | --- | --- | --- |
-      | Design, the names 1a to 4b on a phone | They scroll away | They stay at the top of the screen | Keep them in view, 28 December 2026 |
-      | Design, an hour's spoken name while day view loads | "Tuesday 22 December, 17:00, loading" on all 8 half-targets | "Target 1a, Tuesday 22 December, 17:00, loading" | Say the half-target, 28 December 2026 |
-      | Spec, plan | None | None | None needed |
+    - Four approved differences from the mock-up are in design sections 5, 7 and 8.
+    - Evidence: pull request #16
 
 - [ ] **T13: Pick hours in the grid**
   - Refs: spec 6.3; design 6 (In the grid, Your picks in the Book bar, The club's 3-hour limit)
