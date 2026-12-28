@@ -50,13 +50,14 @@ export function AddHoursCard({
     }
 
     function add() {
-        // At once, so that the page scrolls to the whole message.
+        // At once, so that the whole message is there to look for.
         flushSync(() => {
             onAdd(chosenDates, from, to);
             setPressedDates([]);
         });
         // The button is off now, so the keyboard needs a new place.
-        messageRef.current?.focus();
+        const text = messageRef.current;
+        text?.focus({ preventScroll: isInView(text) });
     }
 
     return (
@@ -100,6 +101,12 @@ export function AddHoursCard({
             </p>
         </section>
     );
+}
+
+// False when the Book bar covers the end of the text.
+function isInView(text: HTMLElement): boolean {
+    const { left, bottom } = text.getBoundingClientRect();
+    return document.elementFromPoint(left, bottom - 1) === text;
 }
 
 type TimeFieldProps = {

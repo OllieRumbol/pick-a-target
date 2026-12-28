@@ -237,6 +237,23 @@ for (const width of [375, 600]) {
     });
 }
 
+test("the page stays where it is when the message is in view", async ({
+    page,
+}) => {
+    // The Book bar is close under the message, but does not cover it.
+    await page.setViewportSize({ width: 375, height: 667 });
+    await openWeek(page);
+    await choose(page, ["Tue 22", "Thu 24"], "17:00", "20:00");
+    await page.evaluate(() => window.scrollTo(0, 0));
+
+    // Playwright's own click can scroll the page first.
+    await addButton(page).dispatchEvent("click");
+
+    await expect(message(page)).toBeFocused();
+    await expectWholeMessage(page);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 for (const width of [375, 1280]) {
     test(`the keyboard adds hours and lands on the whole message at ${width} px`, async ({
         page,
