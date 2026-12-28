@@ -569,10 +569,10 @@ for (const width of [375, 600]) {
             "Wednesday 23 December has more than 3 hours in a row.",
         );
         const bookBar = page.getByRole("contentinfo");
-        // The room of a scrollbar under many picks, as on a Windows computer.
+        // A scrollbar of 17px under many picks, as on a Windows computer.
         await page
             .getByRole("list", { name: "Your picks" })
-            .evaluate((row) => (row.style.paddingBottom = "11px"));
+            .evaluate((row) => (row.style.paddingBottom = "19px"));
         const covered: string[] = [];
 
         // Down the free hours of the week, from the top of the screen.
