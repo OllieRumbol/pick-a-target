@@ -181,9 +181,10 @@ describe("a block of hours in week view", () => {
         ]);
     });
 
-    it("leaves alone the picks after a gap, and on another day", () => {
+    it("leaves alone the picks before and after a gap, and on another day", () => {
         const picks: PickedHour[] = [
             { date: tuesday, hour: 15, target: "2b" },
+            { date: tuesday, hour: 20, target: "2b" },
             { date: thursday, hour: 17, target: "2b" },
         ];
 
@@ -191,6 +192,7 @@ describe("a block of hours in week view", () => {
             "15 2b",
             "17 1a",
             "18 1a",
+            "20 2b",
             "17 2b",
         ]);
     });
