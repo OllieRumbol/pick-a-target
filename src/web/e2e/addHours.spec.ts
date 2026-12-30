@@ -202,9 +202,9 @@ test("the fields and the button are where the design has them", async ({
         } else {
             expect.soft(button.y, `at ${width} px`).toBeCloseTo(from.y, 0);
         }
-        // From 1024 px, the days and the times share one row.
+        // From 1100 px, the days and the times share one row.
         const isOneRow = from.y < days.y + days.height;
-        expect.soft(isOneRow, `at ${width} px`).toBe(width >= 1024);
+        expect.soft(isOneRow, `at ${width} px`).toBe(width >= 1100);
     }
 });
 

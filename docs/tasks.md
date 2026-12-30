@@ -295,6 +295,9 @@ Base branch: `release/booking-page`
     | Design, section 7 | Enter does nothing | Enter in a details field does the same as **Book** | Yes, 30 December 2026 |
     | Design, section 7 | The message names each lost hour | Hours in a row join: "Tue 22, 2a, 17:00 to 20:00" | Yes, 30 December 2026 |
     | Design, section 6 | Each new hour finds its own half-target | A block stays on one half-target where it can | Yes, 30 December 2026 |
+    | Design, section 6 | A block that moves takes the first in the order 1a to 4b | It takes **Your target** first, when that is free for all of it. From the reviews | Shown to the owner at the sign-off |
+    | Design, sections 5 and 9 | The week key is beside the dates from 1024 px | In a week with two months the key can be under the dates. From the reviews | Shown to the owner at the sign-off |
+    | Design, section 9 | The "Add hours" card is on one row from 1024 px | From 1100 px, so that "Wed 30" fits in its button. From the reviews | Shown to the owner at the sign-off |
     | Design, section 5 | At 1280 x 800 the mock-up shows about one more hour | The equal gaps make each row about 1 px higher | Equal gaps approved in T15. The lost row is shown to the owner at the sign-off |
 
 ---

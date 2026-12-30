@@ -290,7 +290,8 @@ The mock-up was checked at 360, 375, 600, 840, 1024, 1280 and 1600 px, in light 
 | Under 840 px | Day buttons show the day name over the date. The day view shows a red square instead of the word **Booked** over the count column. |
 | 600 px and over | The Book button sits beside the chips. |
 | 840 px and over | Day buttons show the name and date on one line. The day view shows the word **Booked** over the count column. |
-| 1024 px and over | Your details on one line. The "Add hours" card on one row. The week key beside the dates. |
+| 1024 px and over | Your details on one line. The week key beside the dates, when there is room. |
+| 1100 px and over | The "Add hours" card on one row. In the mock-up this starts at 1024 px, where a day such as "Wed 30" does not fit in its button. |
 
 ## 10. Pictures
 

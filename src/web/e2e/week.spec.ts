@@ -60,12 +60,12 @@ for (const date of ["2026-09-28", "2026-11-25", "2026-12-30"]) {
             return document.fonts.ready;
         });
 
-        for (const width of [840, 1024, 1060, 1100, 1140, 1280]) {
+        for (const width of [840, 1024, 1060, 1099, 1100, 1140, 1280]) {
             await page.setViewportSize({ width, height: 900 });
 
             expect.soft(await findWrapped(page), `at ${width} px`).toEqual([]);
             for (const space of await spaceInDayButtons(page)) {
-                expect.soft(space.side, `at ${width} px`).toBeGreaterThan(0);
+                expect.soft(space.side, `at ${width} px`).toBeGreaterThan(2);
                 // In the middle of the button, from top to bottom.
                 expect
                     .soft(Math.abs(space.above - space.below), `at ${width} px`)
