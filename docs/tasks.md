@@ -2,7 +2,7 @@
 
 > **What this document is for:** It answers *what do we do next?* It splits the approved design into small, verifiable steps and tracks progress against them.
 
-Last updated: 2026-12-23
+Last updated: 2026-12-30
 
 "Test 5" means row 5 of the test table in plan 7.2. "Check A" means row A of the hand checks below it.
 
@@ -283,6 +283,19 @@ Base branch: `release/booking-page`
     - The owner has signed off the look.
   - Verify: `dotnet test`, then `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - Checkpoint: built and tested. Waiting for the owner's sign-off on the look.
+    - Three additions outside the `Done when` list, approved by the owner on 30 December 2026. They are in design sections 6 and 7: Enter books, hours in a row join in the message about picks that have gone, and a block picked in week view stays on one half-target.
+    - The browser tests now start the API host and a fake Picktime, with the settings in `local.settings.example.json`. `npm start` uses the same ports, so stop it first.
+    - For T17: `ci.yml` pins Azure Functions Core Tools 4.17.0 by hand. Dependabot does not update it.
+
+    | Source | Old | New | Owner's answer |
+    | --- | --- | --- | --- |
+    | Spec | None | | |
+    | Plan | None | | |
+    | Design, section 7 | Enter does nothing | Enter in a details field does the same as **Book** | Yes, 30 December 2026 |
+    | Design, section 7 | The message names each lost hour | Hours in a row join: "Tue 22, 2a, 17:00 to 20:00" | Yes, 30 December 2026 |
+    | Design, section 6 | Each new hour finds its own half-target | A block stays on one half-target where it can | Yes, 30 December 2026 |
+    | Design, section 5 | At 1280 x 800 the mock-up shows about one more hour | The equal gaps make each row about 1 px higher | Equal gaps approved in T15. The lost row is shown to the owner at the sign-off |
 
 ---
 
