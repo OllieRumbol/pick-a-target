@@ -245,7 +245,7 @@ Application Insights, turned on for the Static Web App. The functions write with
 | Search engines | `X-Robots-Tag: noindex, nofollow` on the page. The API sends the same header itself, because Azure's global headers do not reach API answers. |
 | Caching | `Cache-Control: no-store` on both API answers. |
 | Content type | `X-Content-Type-Options: nosniff` on every API answer, as on the page, so that a browser never reads an answer as a page. |
-| Repository | Public, as PicktimeAutomation is. That project already shows how Picktime's calls work. The README does not give the address of the live site. The deploy log prints it, so the deploy job uses the secret that holds it, and GitHub hides it in the log. GitHub does not promise to hide every value, so the first deploy's log is read, and deleted if it shows the address. `main` and the release branch are protected: changes only through a pull request, the tests must pass, and no force pushes. No one can bypass this. GitHub Free allows it only for a public repository. |
+| Repository | Public, as PicktimeAutomation is. That project already shows how Picktime's calls work. The README and the About box do not give the address of the live site. The deploy log prints it, so the deploy job uses the secret that holds it, and GitHub hides it in the log. GitHub does not promise to hide every value, so the first deploy's log is read, and deleted if it shows the address. `main` and the release branch are protected: changes only through a pull request, the tests must pass, and no force pushes. No one can bypass this. GitHub Free allows it only for a public repository. |
 | Dependencies | `dependabot.yml` for `npm`, `nuget` and `github-actions`, set up as in the owner's GitHub rules. CI fails on a known high vulnerability. Dependabot does not update Azure Functions Core Tools in `ci.yml`, so the owner updates its version and checksum by hand. |
 
 ---
@@ -327,7 +327,7 @@ One resource group, in West Europe. The Static Web App's API is in East US 2: St
 | The API: the Static Web App's own Functions | Included in the Free plan, on Consumption hosting | 1 million calls and 400,000 GB-seconds a month, for all Function Apps in the subscription together | About 7,000 calls and 55,500 GB-seconds (14%) |
 | A budget in Cost Management, on the subscription | Part of the Azure account | Microsoft's pages show no price for it. The portal is checked when it is made. | One budget of £1 a month, which sends an email |
 | Application Insights, with its Log Analytics workspace | Pay as you go | 5 GB a month for the whole billing account, so it is shared with the owner's other projects. Kept 90 days at no charge | Up to about 1.3 GB if the API never sleeps, at about 30 KB a minute, measured on 23 December 2026. Most of it is Azure's own metrics. A daily cap of 0.05 GB, set on both, limits it to about 1.6 GB a month |
-| GitHub repository and Actions | Free | Test time on GitHub's standard machines is free for a public repository. 500 MB of stored builds and reports, shared by all the owner's repositories. | About 10 minutes for each run of the tests |
+| GitHub repository and Actions | Free | Test time on GitHub's standard machines is free for a public repository. 500 MB of stored builds and reports, shared by all the owner's repositories. | About 10 to 15 minutes for each run of the tests |
 
 * Application Insights is turned on from the Static Web App's **Application Insights** page. Microsoft's monitoring page says that this makes it in the Static Web App's resource group. Azure puts its workspace in a default resource group outside this project. So the owner makes a workspace named `log-pick-a-target` in this project's resource group, in East US 2 like Application Insights, and points Application Insights at it. Then the project's logs are deleted with the resource group, and the workspace's daily cap affects no other project.
 * **Whether the API can be billed is not clear.** Microsoft's pages for the Free plan list no charge for it. The pricing page says that such APIs run "at Azure Functions Consumption plan rates". So this plan treats it as billable above the allowance: $0.20 for each million calls, and $0.000016 for each GB-second.
@@ -348,7 +348,8 @@ One resource group, in West Europe. The Static Web App's API is in East US 2: St
 
 * The full app is built on a release branch, `release/booking-page`, and goes to `main` in one merge. Otherwise each finished part would go live by itself, and booking would be online before the page.
 * The deploy step is Microsoft's `Azure/static-web-apps-deploy` action, pinned to a commit.
-* To go back to an older version, revert the commit through a pull request. Undoing the release itself needs `git revert -m 1`, and brings back the bare version, which cannot book.
+* To go back to an older version, revert the commit through a pull request. The release itself cannot be undone in this way: the bare version has no `e2e` job, and `main` requires that job. A fault in the full app is corrected with a new pull request.
+* To stop all booking at once, the owner deletes `Picktime__ScanToken` in the portal. The API then does not start, and the page says that Picktime isn't answering, with a link to it.
 * To replace the token, the owner changes the setting in the portal. No code change is needed.
 
 ---

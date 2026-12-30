@@ -296,16 +296,16 @@ Base branch: `release/booking-page`
 Goal: the owner and their friend book with it.
 
 - [ ] **T17: Put the full app online**
-  - Refs: plan 2, 6 (Dependencies), 7.2 (check A), 8.2; spec 5.3, 6.7 (Speed)
+  - Refs: plan 2, 6 (Dependencies), 7.2 (check A), 8.2; spec 4, 5.3, 6.7 (Speed); design, introduction
   - Depends on: T6, T16
   - Order of work:
     1. A pull request into `release/booking-page` holds `dependabot.yml` and the corrected documents.
     2. The owner adds the token in the portal.
-    3. The owner merges the release pull request into `main`.
+    3. The owner merges the release pull request into `main`, with a merge commit.
     4. The owner turns on Dependabot security updates and grouped security updates.
     5. A small pull request into `main` records check A and ticks this task.
   - Done when:
-    - The owner has added the token in the portal, before the merge. A list of the setting names shows it.
+    - The owner has added the token in the portal, before the merge. A query that returns only the names of the settings shows it.
     - `release/booking-page` is merged into `main`, and the live site shows the full page.
     - `dependabot.yml` is on `main`, and Dependabot security updates are on.
     - The spec, the plan, the design and the README are true for the full app.
