@@ -10,6 +10,7 @@ import { expect, test } from "./pageTest.ts";
 import {
     barStatus,
     comeBack,
+    expectAboveBookBar,
     readFocusedHour,
     themes,
     weekIsShown,
@@ -417,6 +418,8 @@ test("a long list follows the hour that is booking, and the page stays", async (
     await openPage(page);
     await fillIn(page);
     await add(page, ["Tue 22", "Wed 23"], "07:00", "23:00");
+    // The page moves for this message. Without the wait, that move can come after the next line.
+    await expectAboveBookBar(page, page.getByText(/^Added 32 hours/));
     const scrollBefore = await page.evaluate(() => scrollY);
 
     await book(page).click();

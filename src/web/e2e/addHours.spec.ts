@@ -5,7 +5,13 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { findLayoutFaults } from "./layoutFaults.ts";
 import { expect, test } from "./pageTest.ts";
-import { barStatus, themes, weekIsShown, widths } from "./weekStates.ts";
+import {
+    barStatus,
+    expectAboveBookBar,
+    themes,
+    weekIsShown,
+    widths,
+} from "./weekStates.ts";
 
 const allDays = [
     "Sun 20",
@@ -49,17 +55,6 @@ async function choose(page: Page, days: string[], from: string, to: string) {
 async function add(page: Page, days: string[], from: string, to: string) {
     await choose(page, days, from, to);
     await addButton(page).click();
-}
-
-// On the screen, and not under the Book bar.
-async function expectWholeMessage(page: Page) {
-    // WebKit scrolls a frame later, so this looks until it is true.
-    await expect(async () => {
-        const text = (await message(page).boundingBox())!;
-        const bar = (await page.getByRole("contentinfo").boundingBox())!;
-        expect(text.y).toBeGreaterThanOrEqual(0);
-        expect(text.y + text.height).toBeLessThanOrEqual(bar.y);
-    }).toPass({ timeout: 2000 });
 }
 
 test.describe("the worked examples", () => {
@@ -228,7 +223,7 @@ for (const width of [375, 600]) {
         await addButton(page).dispatchEvent("click");
 
         await expect(message(page)).toContainText("Added 111 hours.");
-        await expectWholeMessage(page);
+        await expectAboveBookBar(page, message(page));
     });
 }
 
@@ -245,7 +240,7 @@ test("the page stays where it is when the message is in view", async ({
     await addButton(page).dispatchEvent("click");
 
     await expect(message(page)).toBeFocused();
-    await expectWholeMessage(page);
+    await expectAboveBookBar(page, message(page));
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
@@ -264,7 +259,7 @@ for (const width of [375, 1280]) {
 
         await expect(message(page)).toBeFocused();
         await expect(message(page)).toContainText("Added 4 hours.");
-        await expectWholeMessage(page);
+        await expectAboveBookBar(page, message(page));
 
         // The next Tab goes on to the grid.
         await page.keyboard.press("Tab");
