@@ -99,7 +99,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - Carried to T6: Azure's own logs are about 30 KB for each minute the API is awake, or 43 MB in a day without sleep. The cap is 50 MB. Compare a normal day with the cap at the cost check.
     - Evidence: pull requests #6, #7 and #8.
 
-- [ ] **T6: Measure the bare version, and decide**
+- [x] **T6: Measure the bare version, and decide**
   - Refs: spec 6.7 (Speed, Fair use); plan 7.2 (checks A, B and F), 9 (risks 1 and 3)
   - Depends on: T5
   - Done when:
@@ -109,24 +109,12 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - The owner has decided what to do if the first visit takes more than 5 seconds. The spec or plan records the decision.
     - Cost analysis shows £0, one week after T5.
   - Verify: the owner reads the 10 times and the cost page
-  - Notes: The cost check can wait for its week while T7 starts. This task stays unticked until then.
+  - Notes:
     - Check B is done. Plan 6 holds the result. It was measured from one internet connection, over IPv4. The site does not answer over IPv6.
-    - Carried to T7 and T8: both limits use the visitor's address, as plan 6 says. T7 comes first, so it adds the code and its tests: the second-to-last entry, no port, and a request with its own `Headers` entry refused, in any letter case. T8 must look for that entry in the body itself, because every booking has a body.
     - Check A is done. Plan 7.2 holds the result, and plan 9 (risk 1) holds the owner's decision. The logs showed that the API slept before each first visit. It sleeps after 20 to 25 minutes without use.
-    - Checkpoint, 2026-12-23: only the cost check is still open, about 30 December 2026. `/api/headers` stays online until this change is deployed. After that, check that it answers 404.
-    - Differences:
-
-      | Source | Old | New | Owner's answer |
-      | --- | --- | --- | --- |
-      | Plan 7.2, test 35 and check B | Three address headers and the connection | The original `X-Forwarded-For` value too | Yes, add it, 2026-12-23 |
-      | Plan 6, visitor's address | Not described | The second-to-last entry, how a false one is refused, and one shared count when there is no address | Approve the text, 2026-12-23 |
-      | Plan 3.5 and 5 | Connection address | Visitor's address | Approve the text, 2026-12-23 |
-      | Plan 9, risk 3 | Unknown | Settled by check B | Approve the text, 2026-12-23 |
-      | Plan 3.1 and 7.2, test 35 and check B | The temporary function | Removed, and check B done | Approve the text, 2026-12-23 |
-      | Plan 3.3 and 7.2, and T7 and T8 | No answer for a refused week request, and no test of the address rule | 400 with Problem Details, and test 36 | Add the test, 2026-12-23 |
-      | Spec 6.7 (Speed) | 5 seconds for every visit | Up to 15 seconds for the first visit after a quiet time | Allow 15 seconds, 2026-12-23 |
-      | Plan 7.2, check A, and 9, risk 1 | Not measured. Compile the API ahead of time first | Measured, and accepted without compiling ahead | Allow 15 seconds, 2026-12-23 |
-      | Design and wording | None | | |
+    - Check F is £0 for the first week. The logs were 9.5 MB on the busiest day and 0.8 MB or less on each other day. The cap is 50 MB a day. Only the bare version was online then, so compare again after T18.
+    - For T18 or later: check F is due again after the first month, about 22 January 2027.
+    - Evidence: pull requests #9, #10 and #25.
 
 ---
 
