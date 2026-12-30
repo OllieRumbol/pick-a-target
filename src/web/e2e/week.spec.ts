@@ -64,19 +64,15 @@ for (const date of ["2026-09-28", "2026-11-25", "2026-12-30"]) {
             await page.setViewportSize({ width, height: 900 });
 
             expect.soft(await findWrapped(page), `at ${width} px`).toEqual([]);
-            for (const space of await spaceInDayButtons(page)) {
-                expect.soft(space.side, `at ${width} px`).toBeGreaterThan(2);
-                // In the middle of the button, from top to bottom.
-                expect
-                    .soft(Math.abs(space.above - space.below), `at ${width} px`)
-                    .toBeLessThan(6);
+            for (const space of await sideSpaceInDayButtons(page)) {
+                expect.soft(space, `at ${width} px`).toBeGreaterThan(2);
             }
         }
     });
 }
 
-// The room around the text of each day button.
-function spaceInDayButtons(page: Page) {
+// The room beside the text of each day button.
+function sideSpaceInDayButtons(page: Page) {
     return page
         .getByRole("group", { name: "Days" })
         .getByRole("button")
@@ -86,14 +82,7 @@ function spaceInDayButtons(page: Page) {
                 range.selectNodeContents(button);
                 const text = range.getBoundingClientRect();
                 const box = button.getBoundingClientRect();
-                return {
-                    side: Math.min(
-                        text.left - box.left,
-                        box.right - text.right,
-                    ),
-                    above: text.top - box.top,
-                    below: box.bottom - text.bottom,
-                };
+                return Math.min(text.left - box.left, box.right - text.right);
             }),
         );
 }

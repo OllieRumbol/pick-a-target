@@ -31,13 +31,17 @@
 /* The name and the date on one line. */
 @media (min-width: 840px) {
     .days button {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        align-content: center;
+        align-items: baseline;
+        justify-content: center;
         min-height: 42px;
         padding: 0;
-        white-space: nowrap;
     }
 
     .days b {
-        display: inline;
         font-size: 18px;
     }
 }
