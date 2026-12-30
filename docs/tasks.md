@@ -281,16 +281,16 @@ Base branch: `release/booking-page`
     - Tests 17, 18, 19, 20, 22 and 32 pass.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
-    - Checkpoint, 30 December 2026: built and committed. `Verify` passed: 287 unit tests and 299 browser tests. 31 rules were each broken once, and a test caught each one. Next: the owner's answers below, then the reviews.
+    - Checkpoint, 30 December 2026: built and committed. `Verify` passed: 287 unit tests and 299 browser tests. 31 rules were each broken once, and a test caught each one. Next: the reviews.
     - For T16: `fakeApi` in `e2e/booking.spec.ts` is a stateful week and booking API for browser tests.
     - No difference from the spec or the plan. Differences from the design:
 
       | Old | New | Answer |
       | --- | --- | --- |
-      | Design 7 has words for one started hour only | "2 hours have started, so they are no longer in your picks: Tue 22, 2a, 17:00 and Tue 22, 2a, 18:00." | Asked |
-      | No words for picks that went for both reasons | The booked sentence, then the started sentence | Asked |
-      | Mock-up: the details message keeps its first words until all details are right | It names only what is still wrong | Asked |
-      | Mock-up: the keyboard cannot reach the list in the pop-up | It can, so that it can scroll a long list | Asked |
+      | Design 7 has words for one started hour only | "2 hours have started, so they are no longer in your picks: Tue 22, 2a, 17:00 and Tue 22, 2a, 18:00." | Approved, 30 December 2026 |
+      | No words for picks that went for both reasons | The booked sentence, then the started sentence | Approved, 30 December 2026 |
+      | Mock-up: the details message keeps its first words until all details are right | It names only what is still wrong | Approved, 30 December 2026 |
+      | Mock-up: the keyboard cannot reach the list in the pop-up | It can, so that it can scroll a long list | Approved, 30 December 2026 |
 
 - [ ] **T16: Check the whole app together**
   - Refs: spec 6.6, 6.7 (Accessibility, Browsers); plan 2, 7.1, 7.2
