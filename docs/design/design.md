@@ -120,7 +120,7 @@ One day, with the eight half-targets across: 1a, 1b, 2a, 2b, 3a, 3b, 4a, 4b.
 ### The key
 
 * **Week view:** four pairs of bars, numbered 1 to 4, with pair 3 showing its left bar red. Next to them: "Each pair of bars is one target." and "Left bar a, right bar b." Then **Free**, **Booked, like 3a here**, and **Your pick**.
-  * On screens 1024 px or wider, the key sits on the same line as the dates, at the far right.
+  * On screens 1024 px or wider, the key sits on the same line as the dates, at the far right. In a week with two months, such as "30 December to 6 January", there is not always room. Then the key sits on its own row under the dates. The mock-up has no such week.
   * On narrower screens, it sits on its own row under the dates.
   * On phones, its four pairs are in two rows, the same shape as the cells.
 * **Day view:** **Free**, **Booked**, **Your pick** and **Past**, beside the date. On narrow screens it moves under the date.
@@ -140,7 +140,7 @@ There are two ways to pick, and they can be mixed.
   2. **Your target**.
   3. The half-target that is free for the most time around that hour: the 2 hours before it and the 2 hours after it. When several are equal, the first in the order 1a to 4b.
 * In week view, picked hours in a row stay on one half-target where they can. Not in the mock-up.
-  * When the new hour cannot go on the half-target of the others, the app looks for one that is free for all of them, and moves them there. When several are free, it takes the first in the order 1a to 4b. For example, **Your target** is 2b, and 2b is booked at 19:00. Picking 17:00, 18:00 and 19:00 gives 1a for all three.
+  * When the new hour cannot go on the half-target of the others, the app looks for one that is free for all of them, and moves them there. It takes **Your target** when that is free for all of them, else the first in the order 1a to 4b. For example, **Your target** is 2b, and 2b is booked at 19:00. Picking 17:00, 18:00 and 19:00 gives 1a for all three.
   * When none is free for all of them, the hours that are picked already stay where they are.
   * A half-target that you picked in day view never moves.
 

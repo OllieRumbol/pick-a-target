@@ -32,6 +32,7 @@ export function YourDetails({
 }: YourDetailsProps) {
     const targetId = useId();
 
+    // Not a form action: React empties the form after one, and Your target then shows 1a.
     function submit(event: SubmitEvent) {
         event.preventDefault();
         onSubmit();

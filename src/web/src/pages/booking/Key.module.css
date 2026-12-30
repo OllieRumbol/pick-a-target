@@ -124,6 +124,5 @@
 @media (min-width: 1024px) {
     .key {
         flex-wrap: nowrap;
-        margin-left: auto;
     }
 }

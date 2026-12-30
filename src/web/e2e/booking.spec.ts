@@ -218,6 +218,7 @@ for (const label of ["First name", "Last name", "Email"]) {
 
         await expect(title(page)).toHaveText(/You’re booked$/);
         expect(api.sent).toEqual(["2026-12-22 17 1a"]);
+        await expect(page.getByLabel("Your target")).toHaveValue("2b");
         // The page did not load again, as it does when a form is sent.
         expect(new URL(page.url()).search).toBe("");
         expect(api.reads).toEqual([""]);

@@ -146,6 +146,16 @@ describe("a block of hours in week view", () => {
         ]);
     });
 
+    it("moves to Your target when that is free for all of it", () => {
+        // Your target was another one when these hours were picked.
+        const picks: PickedHour[] = [
+            { date: tuesday, hour: 17, target: "4a" },
+            { date: tuesday, hour: 19, target: "3a" },
+        ];
+
+        expect(press({}, [[18]], picks)).toEqual(["17 2b", "18 2b", "19 2b"]);
+    });
+
     it("stays where it is when no half-target is free for all of it", () => {
         // Only 1a is free at 19:00, and it is booked at 17:00.
         const booked = { ...full(19), "1a": [17] };

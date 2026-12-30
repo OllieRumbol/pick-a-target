@@ -70,8 +70,7 @@ export function addPicks(
             picksSoFar = keepBlockTogether(
                 [...picksSoFar, { date, hour, target: chosen }],
                 hour,
-                day,
-                now,
+                { day, now, yourTarget },
             );
         }
     }
@@ -79,13 +78,16 @@ export function addPicks(
     return picksSoFar;
 }
 
-// Puts the block of hours around this hour on one half-target. When none is free for the
-// whole block, the picks stay as they are.
+// Puts the block of hours around this hour on one half-target: Your target when it is free for
+// the whole block, else the first one that is. When none is, the picks stay as they are.
 function keepBlockTogether(
     picks: PickedHour[],
     hour: number,
-    day: LoadedDay,
-    now: LondonHour,
+    {
+        day,
+        now,
+        yourTarget,
+    }: { day: LoadedDay; now: LondonHour; yourTarget: HalfTargetName },
 ): PickedHour[] {
     const block = picksInBlock(picks, day.date, hour);
     if (block.every((pick) => pick.target === block[0].target)) {
@@ -95,7 +97,7 @@ function keepBlockTogether(
     const movable = block.filter((pick) => !pick.isPickedInDayView);
     const fixed = block.filter((pick) => pick.isPickedInDayView);
     const otherPicks = picks.filter((pick) => !movable.includes(pick));
-    const target = halfTargetNames.find(
+    const target = [yourTarget, ...halfTargetNames].find(
         (target) =>
             fixed.every((pick) => pick.target === target) &&
             movable.every((pick) =>

@@ -59,14 +59,15 @@
     }
 }
 
-/* Wide enough for the dates and the whole key on one line. */
+/* The key is beside the dates. In a week with two months, such as "30 December to 6 January",
+   there is not always room, and then the key is under them. */
 @media (min-width: 1024px) {
     .days {
         margin-bottom: 10px;
     }
 
     .stacked {
-        flex-direction: row;
+        flex-flow: row wrap;
         align-items: center;
         margin-bottom: 12px;
     }

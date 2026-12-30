@@ -45,6 +45,54 @@ for (const colorScheme of themes) {
     });
 }
 
+// The example week is short: "20 to 27 December". These have longer dates.
+for (const date of ["2026-09-28", "2026-11-25", "2026-12-30"]) {
+    test(`the dates, the key and the day buttons do not wrap in the week from ${date}`, async ({
+        page,
+    }) => {
+        // The page takes the dates from the clock until the week is there.
+        await page.clock.setFixedTime(new Date(`${date}T12:00:00Z`));
+        await page.route("/api/week", () => {});
+        await page.goto("/");
+        // As a scrollbar does. The test's browsers have none.
+        await page.evaluate(() => {
+            document.body.style.paddingRight = "15px";
+            return document.fonts.ready;
+        });
+
+        for (const width of [840, 1024, 1060, 1100, 1140, 1280]) {
+            await page.setViewportSize({ width, height: 900 });
+
+            expect.soft(await findWrapped(page), `at ${width} px`).toEqual([]);
+        }
+    });
+}
+
+// The parts at the top of the week with text on more than one line.
+function findWrapped(page: Page): Promise<(string | null)[]> {
+    return page.evaluate(() => {
+        const parts = [
+            ...document.querySelectorAll(
+                "main h2, main h2 + div p, main h2 + div span:not([aria-hidden] *), [aria-label=Days] button",
+            ),
+        ];
+        const isWrapped = (part: Element) => {
+            const range = document.createRange();
+            range.selectNodeContents(part);
+            const lines = [...range.getClientRects()].filter(
+                ({ width }) => width > 0,
+            );
+            // On one line, each piece of text reaches the middle of the first one.
+            const middle = (lines[0].top + lines[0].bottom) / 2;
+            return lines.some(
+                ({ top, bottom }) => top > middle || bottom < middle,
+            );
+        };
+
+        return parts.filter(isWrapped).map((part) => part.textContent);
+    });
+}
+
 test("the bars are in two rows on a phone, and at least 4 px wide at 360 px", async ({
     page,
 }) => {
