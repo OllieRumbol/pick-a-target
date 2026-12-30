@@ -317,7 +317,6 @@ test("a lost connection shows Check email, and nothing is sent again", async ({
     await openPage(page);
     await fillIn(page);
     await add(page, ["Tue 22"], "17:00", "20:00");
-    await context.setOffline(true);
 
     await book(page).click();
 
@@ -328,6 +327,8 @@ test("a lost connection shows Check email, and nothing is sent again", async ({
         "Tue 22 Dec, 2a, 19:00Check email",
     ]);
 
+    // Not before the results: in Firefox no hour books then, whatever the fake API answers.
+    await context.setOffline(true);
     api.answers = {};
     await page.clock.setFixedTime(new Date("2026-12-20T19:32:00Z"));
     await context.setOffline(false);
