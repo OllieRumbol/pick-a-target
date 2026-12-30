@@ -179,7 +179,7 @@ There are two ways to pick, and they can be mixed.
    * The note says: "Keep this page open. Each hour takes a few seconds."
    * The pop-up cannot be closed while it books.
    * The keyboard can move to the list and scroll it. In the mock-up it cannot.
-4. When it ends:
+4. When it ends, the list shows the first hour that is not booked, or its top when every hour is booked. The title and **Done** stay in view. Not in the mock-up.
 
 | Result | Title | Note |
 | --- | --- | --- |
@@ -197,6 +197,9 @@ There are two ways to pick, and they can be mixed.
 | **Check email** | "Check email: we got no answer, so it may be booked. Look for Picktime’s email before you try again." |
 
 5. Press **Done**. The page refreshes: your picks clear, and the hours you booked show as booked.
+   * After **Done**, the keyboard goes to the message in the bar. Not in the mock-up.
+
+The message about picks that have gone comes before the message about your details and the 3-hour warning. It stays until the picks change or **Book** is pressed. Not in the mock-up.
 
 ### While it loads, and when Picktime does not answer
 
