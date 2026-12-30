@@ -356,7 +356,6 @@ describe("booking the picks", () => {
         await screen.findByRole("button", { name: "Try again" });
         answerWeek();
 
-        await pickHours(user, tuesday, "18:00");
         await pickHours(user, "Thursday 24 December", "07:00");
         await user.click(bookButton());
         await user.click(await doneButton());
