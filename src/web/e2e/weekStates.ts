@@ -31,6 +31,17 @@ export const barStatus = (page: Page) =>
 export const hourText = (page: Page, time: string) =>
     page.getByText(time).and(page.locator(":not(option)"));
 
+// On the screen, and not under the Book bar.
+export async function expectAboveBookBar(page: Page, text: Locator) {
+    // WebKit scrolls a frame later, so this looks until it is true.
+    await expect(async () => {
+        const box = (await text.boundingBox())!;
+        const bar = (await page.getByRole("contentinfo").boundingBox())!;
+        expect(box.y).toBeGreaterThanOrEqual(0);
+        expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+    }).toPass({ timeout: 2000 });
+}
+
 export async function weekIsShown(page: Page) {
     await expect(barStatus(page)).toHaveText("Pick the hours you want.");
 }

@@ -2,7 +2,7 @@
 
 > **What this document is for:** It answers *what do we do next?* It splits the approved design into small, verifiable steps and tracks progress against them.
 
-Last updated: 2026-12-23
+Last updated: 2026-12-30
 
 "Test 5" means row 5 of the test table in plan 7.2. "Check A" means row A of the hand checks below it.
 
@@ -274,7 +274,7 @@ Base branch: `release/booking-page`
     - For T16: a new, longer message in the Book bar needs more room in `global.css` (`--bar-space`).
     - Evidence: pull request #24
 
-- [ ] **T16: Check the whole app together**
+- [x] **T16: Check the whole app together**
   - Refs: spec 6.6, 6.7 (Accessibility, Browsers); plan 2, 7.1, 7.2
   - Depends on: T15
   - Done when:
@@ -283,6 +283,11 @@ Base branch: `release/booking-page`
     - The owner has signed off the look.
   - Verify: `dotnet test`, then `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - Approved changes to the design are in design sections 5, 6, 7 and 9. Three are new behaviour: Enter books, lost hours in a row join in the message, and a block picked in week view stays on one half-target.
+    - Plan section 7.1 changed: CI installs Azure Functions Core Tools from Microsoft's release, not from npm. The npm package cannot unpack on Node 26.1 or later.
+    - The browser tests start the API and the fake Picktime on the same ports as `npm start`, so stop `npm start` first.
+    - For T17: `ci.yml` pins Core Tools 4.17.0 and its checksum by hand. Dependabot does not update them.
+    - Evidence: pull request #26
 
 ---
 

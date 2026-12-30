@@ -12,6 +12,8 @@ export type PickedHour = {
     date: string;
     hour: number;
     target: HalfTargetName;
+    // The archer chose this half-target, so the app never moves the pick to another one.
+    isPickedInDayView?: true;
 };
 
 // The date and the hour in London now. At 17:45 the hour is 17.

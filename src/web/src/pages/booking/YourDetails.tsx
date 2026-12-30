@@ -1,4 +1,4 @@
-import { useId, type Ref } from "react";
+import { useId, type Ref, type SubmitEvent } from "react";
 import type { RequiredDetail } from "@/booking/missingDetails";
 import type { Details } from "@/services/savedDetails";
 import { halfTargetNames, type HalfTargetName } from "@/services/weekApi";
@@ -13,6 +13,9 @@ type YourDetailsProps = {
     // The fields to mark, after Book was pressed without them.
     missing: RequiredDetail[];
     fieldRefs: FieldRefs;
+    // The Book button is outside the form and names it, so Enter in a field presses Book.
+    formId: string;
+    onSubmit: () => void;
 };
 
 // The most that the API accepts (spec section 6.2). The fields stop there.
@@ -24,12 +27,26 @@ export function YourDetails({
     onChange,
     missing,
     fieldRefs,
+    formId,
+    onSubmit,
 }: YourDetailsProps) {
     const targetId = useId();
 
+    // Not a form action: React empties the form after one, and Your target then shows 1a.
+    function submit(event: SubmitEvent) {
+        event.preventDefault();
+        onSubmit();
+    }
+
     return (
         <section className={styles.band} aria-label="Your details">
-            <div className={`${layout.wrap} ${styles.fields}`}>
+            {/* The page has its own messages, so not the browser's. */}
+            <form
+                id={formId}
+                className={`${layout.wrap} ${styles.fields}`}
+                noValidate
+                onSubmit={submit}
+            >
                 <TextField
                     label="First name"
                     type="text"
@@ -80,7 +97,7 @@ export function YourDetails({
                         ))}
                     </select>
                 </div>
-            </div>
+            </form>
         </section>
     );
 }

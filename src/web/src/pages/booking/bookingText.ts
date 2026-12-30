@@ -3,6 +3,7 @@
 import type { CheckedPicks } from "@/booking/gonePicks";
 import type { PickedHour } from "@/booking/hours";
 import type { RequiredDetail } from "@/booking/missingDetails";
+import { joinRuns, type Run } from "@/booking/runs";
 import type { BookingResult } from "@/services/bookingApi";
 import type { Booking, BookingHour, HourStatus } from "./useBooking";
 import {
@@ -126,12 +127,7 @@ export function goneText({ booked, started }: CheckedPicks): string {
 }
 
 function goneSentence(picks: PickedHour[], what: string): string {
-    const names = joinWords(
-        picks.map(
-            ({ date, target, hour }) =>
-                `${dayLabel(date)}, ${target}, ${hourLabel(hour)}`,
-        ),
-    );
+    const names = joinWords(joinRuns(picks).map(goneRunLabel));
 
     switch (picks.length) {
         case 0:
@@ -141,4 +137,10 @@ function goneSentence(picks: PickedHour[], what: string): string {
         default:
             return `${hourCount(picks.length)} have ${what}, so they are no longer in your picks: ${names}.`;
     }
+}
+
+// Such as "Tue 22, 2a, 17:00 to 20:00", or "Thu 24, 1b, 17:00" for one hour.
+function goneRunLabel({ date, target, from, to }: Run): string {
+    const start = `${dayLabel(date)}, ${target}, ${hourLabel(from)}`;
+    return to - from === 1 ? start : `${start} to ${hourLabel(to)}`;
 }

@@ -4,79 +4,18 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { exampleWeek } from "../src/test/exampleWeek.ts";
+import { fakeApi, fillIn, robin } from "./fakeApi.ts";
 import { findLayoutFaults } from "./layoutFaults.ts";
 import { expect, test } from "./pageTest.ts";
 import {
     barStatus,
     comeBack,
+    expectAboveBookBar,
     readFocusedHour,
     themes,
     weekIsShown,
     widths,
 } from "./weekStates.ts";
-
-const robin = {
-    firstName: "Robin",
-    lastName: "Sample",
-    email: "robin@example.com",
-};
-
-type Sent = typeof robin & { date: string; hour: number; target: string };
-type Answer = { status?: number; json: object } | "lost" | "none";
-
-// Answers as the API does: a booked hour is not free in the next read.
-async function fakeApi(page: Page) {
-    const api = {
-        sent: [] as string[],
-        archers: [] as (typeof robin)[],
-        reads: [] as string[],
-        // By the hour, such as "2026-12-22 18 2a". Without an entry the hour is booked.
-        answers: {} as Record<string, Answer>,
-        booked: new Set<string>(),
-        days: exampleWeek,
-    };
-
-    await page.route(/\/api\/week/, (route) => {
-        api.reads.push(new URL(route.request().url()).search);
-        const days = api.days.map((day) => ({
-            ...day,
-            free:
-                day.free &&
-                Object.fromEntries(
-                    Object.entries(day.free).map(([target, hours]) => [
-                        target,
-                        hours.filter(
-                            (hour) =>
-                                !api.booked.has(
-                                    `${day.date} ${hour} ${target}`,
-                                ),
-                        ),
-                    ]),
-                ),
-        }));
-        return route.fulfill({ json: { days } });
-    });
-    await page.route("/api/bookings", (route) => {
-        const { date, hour, target, ...archer } = route
-            .request()
-            .postDataJSON() as Sent;
-        const name = `${date} ${hour} ${target}`;
-        api.sent.push(name);
-        api.archers.push(archer);
-
-        const answer = api.answers[name] ?? { json: { outcome: "booked" } };
-        if (answer === "none") {
-            return;
-        }
-        if (answer === "lost") {
-            return route.abort("internetdisconnected");
-        }
-        api.booked.add(name);
-        return route.fulfill(answer);
-    });
-
-    return api;
-}
 
 const popUp = (page: Page) => page.getByRole("dialog");
 const rows = (page: Page) => popUp(page).getByRole("listitem");
@@ -91,12 +30,6 @@ async function openPage(page: Page) {
     await page.goto("/");
     await weekIsShown(page);
     await page.getByLabel("Your target").selectOption("2b");
-}
-
-async function fillIn(page: Page, details = robin) {
-    await page.getByLabel("First name").fill(details.firstName);
-    await page.getByLabel("Last name").fill(details.lastName);
-    await page.getByLabel("Email").fill(details.email);
 }
 
 async function add(page: Page, days: string[], from: string, to: string) {
@@ -256,6 +189,42 @@ test.describe("the worked examples", () => {
         ]);
     });
 });
+
+// Enter in a field does the same as Book (design section 7).
+for (const label of ["First name", "Last name", "Email"]) {
+    test(`Enter in ${label} books, and does nothing with no picks`, async ({
+        page,
+    }) => {
+        const api = await fakeApi(page);
+        await openPage(page);
+        await fillIn(page, { ...robin, email: "robin" });
+
+        await page.getByLabel(label).press("Enter");
+
+        await expect(popUp(page)).toBeHidden();
+        await expect(barStatus(page)).toHaveText("Pick the hours you want.");
+        await expect(page.getByLabel(label)).toBeFocused();
+
+        await add(page, ["Tue 22"], "17:00", "18:00");
+        await page.getByLabel(label).press("Enter");
+
+        await expect(barStatus(page)).toHaveText(
+            "Add your email address at the top, then press Book again.",
+        );
+        await expect(page.getByLabel("Email")).toBeFocused();
+        expect(api.sent).toEqual([]);
+
+        await page.getByLabel("Email").fill(robin.email);
+        await page.getByLabel(label).press("Enter");
+
+        await expect(title(page)).toHaveText(/You’re booked$/);
+        expect(api.sent).toEqual(["2026-12-22 17 1a"]);
+        await expect(page.getByLabel("Your target")).toHaveValue("2b");
+        // The page did not load again, as it does when a form is sent.
+        expect(new URL(page.url()).search).toBe("");
+        expect(api.reads).toEqual([""]);
+    });
+}
 
 // Plan test 18.
 test("a double press sends each hour once, and Esc does not stop the booking", async ({
@@ -449,6 +418,8 @@ test("a long list follows the hour that is booking, and the page stays", async (
     await openPage(page);
     await fillIn(page);
     await add(page, ["Tue 22", "Wed 23"], "07:00", "23:00");
+    // The page moves for this message. Without the wait, that move can come after the next line.
+    await expectAboveBookBar(page, page.getByText(/^Added 32 hours/));
     const scrollBefore = await page.evaluate(() => scrollY);
 
     await book(page).click();
