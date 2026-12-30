@@ -306,7 +306,7 @@ After the first deployment, by hand:
 
 | # | Check | Spec |
 | --- | --- | --- |
-| A | The first visit after 30 minutes without use, timed 5 times, and a normal visit, timed 5 times. Each normal visit starts more than 45 seconds after the last read, so that it does not get the shared copy. Done with the bare version on 23 December 2026, from a computer and not on 4G. First visits took 5.3 to 11.4 seconds, and normal visits took 2.5 to 3.7 seconds | 6.7 |
+| A | The first visit after 30 minutes without use, timed 5 times, and a normal visit, timed 5 times. Each normal visit starts more than 45 seconds after the last read, so that it does not get the shared copy. Done with the bare version on 23 December 2026, from a computer and not on 4G. First visits took 5.3 to 11.4 seconds, and normal visits took 2.5 to 3.7 seconds. Done again with the full app on 30 December 2026, from a computer: 6.1 to 7.3 seconds, and 2.6 to 3.6 seconds | 6.7 |
 | B | Which request header, the original `X-Forwarded-For` value, or the connection holds the visitor's address, and that a visitor cannot forge it. Done on 23 December 2026, with a temporary function that is now removed. Section 6 holds the result | 6.7 |
 | C | The free hours match Picktime's own page, for 8 half-targets on 8 days | 9 |
 | D | One real booking by the owner, its email, and its line in the log. The owner then cancels it from the email | 9 |
