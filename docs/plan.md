@@ -246,7 +246,7 @@ Application Insights, turned on for the Static Web App. The functions write with
 | Caching | `Cache-Control: no-store` on both API answers. |
 | Content type | `X-Content-Type-Options: nosniff` on every API answer, as on the page, so that a browser never reads an answer as a page. |
 | Repository | Public, as PicktimeAutomation is. That project already shows how Picktime's calls work. The README does not give the address of the live site. The deploy log prints it, so the deploy job uses the secret that holds it, and GitHub hides it in the log. GitHub does not promise to hide every value, so the first deploy's log is read, and deleted if it shows the address. `main` and the release branch are protected: changes only through a pull request, the tests must pass, and no force pushes. No one can bypass this. GitHub Free allows it only for a public repository. |
-| Dependencies | `dependabot.yml` for `npm`, `nuget` and `github-actions`, set up as in the owner's GitHub rules. CI fails on a known high vulnerability. Until the full app is on `main`, only alerts are on: `dependabot.yml` and security updates start with the full app, so that they do not update the bare version. |
+| Dependencies | `dependabot.yml` for `npm`, `nuget` and `github-actions`, set up as in the owner's GitHub rules. CI fails on a known high vulnerability. Dependabot does not update Azure Functions Core Tools in `ci.yml`, so the owner updates its version and checksum by hand. |
 
 ---
 
@@ -306,12 +306,12 @@ After the first deployment, by hand:
 
 | # | Check | Spec |
 | --- | --- | --- |
-| A | The first visit after 30 minutes without use, timed 5 times, and a normal visit, timed 5 times. Done on 23 December 2026, from a computer and not on 4G. First visits took 5.3 to 11.4 seconds, and normal visits took 2.5 to 3.7 seconds | 6.7 |
+| A | The first visit after 30 minutes without use, timed 5 times, and a normal visit, timed 5 times. Each normal visit starts more than 45 seconds after the last read, so that it does not get the shared copy. Done with the bare version on 23 December 2026, from a computer and not on 4G. First visits took 5.3 to 11.4 seconds, and normal visits took 2.5 to 3.7 seconds | 6.7 |
 | B | Which request header, the original `X-Forwarded-For` value, or the connection holds the visitor's address, and that a visitor cannot forge it. Done on 23 December 2026, with a temporary function that is now removed. Section 6 holds the result | 6.7 |
 | C | The free hours match Picktime's own page, for 8 half-targets on 8 days | 9 |
 | D | One real booking by the owner, its email, and its line in the log. The owner then cancels it from the email | 9 |
-| E | The owner and their friend each book from their own phone, one of them in iPhone Safari | 6.7, 9 |
-| F | Cost analysis in the portal shows £0 one week after the bare version goes online, and again after the first month | 6.7, 9 |
+| E | The owner and their friend each book from their own phone, one of them in iPhone Safari. One of them also times a first visit and a normal visit on 4G | 6.7, 9 |
+| F | Cost analysis in the portal shows £0 one week after the bare version goes online, and again one month after the full app does | 6.7, 9 |
 
 ---
 
@@ -348,7 +348,7 @@ One resource group, in West Europe. The Static Web App's API is in East US 2: St
 
 * The full app is built on a release branch, `release/booking-page`, and goes to `main` in one merge. Otherwise each finished part would go live by itself, and booking would be online before the page.
 * The deploy step is Microsoft's `Azure/static-web-apps-deploy` action, pinned to a commit.
-* To go back to an older version, revert the commit through a pull request.
+* To go back to an older version, revert the commit through a pull request. Undoing the release itself needs `git revert -m 1`, and brings back the bare version, which cannot book.
 * To replace the token, the owner changes the setting in the portal. No code change is needed.
 
 ---
@@ -366,4 +366,4 @@ One resource group, in West Europe. The Static Web App's API is in East US 2: St
 | 7 | Azure's Free plan has no uptime promise. | Low | Archers can always use Picktime itself. |
 | 8 | Someone attacks the API with a flood of calls, and the use goes above the free allowance. | Low | The limits on bookings and fresh reads, the shared copy, and the budget email. Azure offers no hard spending cap on a pay-as-you-go subscription. |
 | 9 | Safari on a real iPhone differs from WebKit in the tests. | Medium | Check E, before the app is shared. |
-| 10 | **Until the full app is on `main`, the bare version reads Picktime 64 times on each load.** It has no shared copy and no limit, so spec section 6.7 (Load on Picktime) is not met while it is online. | Low, while few people have the link | Accepted by the owner on 22 December 2026, until the full app is on `main`. The address is hidden in the deploy log (section 6), so only people who are given the link can find the site. |
+| 10 | Until the full app was on `main`, the bare version read Picktime 64 times on each load. | Settled | The full app replaced it, with the shared copy and the limits. |

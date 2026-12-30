@@ -4,7 +4,7 @@ Status: Approved on 21 December 2026, including the phone grid in two rows and t
 
 Date: 20 December 2026
 
-This document records the approved look and behaviour of the booking page, and why each choice was made. The clickable mock-up is the reference. Where this document and the mock-up differ, the mock-up wins, and this document must be corrected.
+This document records the approved look and behaviour of the booking page, and why each choice was made. The clickable mock-up is the reference. Where this document says that something is not in the mock-up, or was changed from it, this document wins. For any other difference, the mock-up wins, and this document must be corrected.
 
 ## 1. What is in this folder
 
