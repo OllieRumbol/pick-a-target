@@ -303,6 +303,7 @@ describe("booking the picks", () => {
         await pickHours(user, tuesday, "17:00");
         await user.click(bookButton());
         const done = await doneButton();
+        vi.setSystemTime(new Date("2026-12-20T19:31Z"));
         server.use(
             http.get("/api/week", () => HttpResponse.json({}, { status: 500 })),
         );
@@ -374,6 +375,9 @@ describe("booking with details that are not right", () => {
         await user.type(email, ".com");
         expect(email).toBeValid();
         expect(barStatus()).toBeEmptyDOMElement();
+        // The marks come back with the next press on Book, and not before.
+        await user.type(email, "{Backspace>4/}");
+        expect(email).toBeValid();
 
         expect(sent).toEqual([]);
         expect(localStorage).toHaveLength(0);
@@ -502,10 +506,17 @@ describe("coming back after a minute", () => {
         await user.click(bookButton());
         await bookings.answer({ outcome: "booked" });
         await within(popUp()).findByText("Booked");
-        answerWeek(withBooked("2026-12-22", "2a", [17]));
+        answerWeek(withBooked("2026-12-22", "2a", [17, 19]));
 
         comeBackAt("2026-12-20T19:32Z");
         await waitFor(() => expect(reads).toHaveLength(2));
+        // 19:00 shows the new read. Both picks stay behind the pop-up.
+        await waitFor(() =>
+            expect(inWeek(tuesday, "19:00")).toHaveAccessibleName(
+                /free targets (?!.*2a)/,
+            ),
+        );
+        expect(chips()).toEqual(["Tue 22, 2a, 17:00 to 19:00"]);
         await bookings.answer({ outcome: "booked" });
         await user.click(await doneButton());
 
