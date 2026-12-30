@@ -16,7 +16,8 @@ type BookBarProps = {
     goneMessage: string;
     messageRef: RefObject<HTMLParagraphElement | null>;
     picks: PickedHour[];
-    onBook: () => void;
+    // The form with the archer's details, which the Book button sends.
+    formId: string;
     onRemove: (run: Run) => void;
     onClear: () => void;
 };
@@ -28,7 +29,7 @@ export function BookBar({
     goneMessage,
     messageRef,
     picks,
-    onBook,
+    formId,
     onRemove,
     onClear,
 }: BookBarProps) {
@@ -65,9 +66,9 @@ export function BookBar({
                 )}
                 <button
                     className={buttons.filled}
-                    type="button"
+                    type="submit"
+                    form={formId}
                     disabled={!hasPicks}
-                    onClick={onBook}
                 >
                     {hasPicks ? `Book ${hourCount(picks.length)}` : "Book"}
                 </button>

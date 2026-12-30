@@ -1,4 +1,4 @@
-import { Activity, useRef, useState } from "react";
+import { Activity, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { addHours } from "@/booking/addHours";
 import { checkPicks } from "@/booking/gonePicks";
@@ -55,6 +55,7 @@ export function BookingPage() {
     const [goneMessage, setGoneMessage] = useState("");
     // From a press on Book without the details, until they are complete.
     const [needsDetails, setNeedsDetails] = useState(false);
+    const formId = useId();
     const firstNameRef = useRef<HTMLInputElement>(null);
     const lastNameRef = useRef<HTMLInputElement>(null);
     const emailRef = useRef<HTMLInputElement>(null);
@@ -228,6 +229,8 @@ export function BookingPage() {
                     lastName: lastNameRef,
                     email: emailRef,
                 }}
+                formId={formId}
+                onSubmit={bookPicks}
             />
             <main className={styles.main}>
                 <div className={layout.wrap}>
@@ -319,7 +322,7 @@ export function BookingPage() {
                 goneMessage={goneMessage}
                 messageRef={barMessageRef}
                 picks={picks}
-                onBook={bookPicks}
+                formId={formId}
                 onRemove={(run) => choosePicks(removeRun(picks, run))}
                 onClear={clearPicks}
             />

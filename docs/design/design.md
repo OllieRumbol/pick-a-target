@@ -139,6 +139,10 @@ There are two ways to pick, and they can be mixed.
   1. The half-target you picked for the hour before or after, so a run stays on one target.
   2. **Your target**.
   3. The half-target that is free for the most time around that hour: the 2 hours before it and the 2 hours after it. When several are equal, the first in the order 1a to 4b.
+* In week view, picked hours in a row stay on one half-target where they can. Not in the mock-up.
+  * When the new hour cannot go on the half-target of the others, the app looks for one that is free for all of them, and moves them there. When several are free, it takes the first in the order 1a to 4b. For example, **Your target** is 2b, and 2b is booked at 19:00. Picking 17:00, 18:00 and 19:00 gives 1a for all three.
+  * When none is free for all of them, the hours that are picked already stay where they are.
+  * A half-target that you picked in day view never moves.
 
 ### With "Add hours by day and time" (week view)
 
@@ -170,7 +174,7 @@ There are two ways to pick, and they can be mixed.
 
 ## 7. Booking
 
-1. Press **Book**.
+1. Press **Book**, or press Enter in First name, Last name or Email. With nothing picked, Enter does nothing, as the button is off. In the mock-up Enter never books.
 2. The app checks your details.
    * If a field is empty, or the email does not look like an email, that field gets a red edge and the cursor moves to it.
    * The bar shows, for example: "Add your first name and email address at the top, then press Book again."
@@ -209,8 +213,8 @@ The message about picks that have gone comes before the message about your detai
 | Loading | The days and hours, with plain cells that pulse. The bar says "Loading this week’s bookings…". You can fill in your details, but not pick. An hour that has passed looks past, and a screen reader says "past". The mock-up says "loading". In day view a screen reader also says the half-target, which the mock-up leaves out. |
 | Picktime does not answer | In place of the grid: "Picktime isn’t answering", with **Try again** and **Open Picktime**. The bar says "Booking isn’t possible right now." |
 | One day did not load | A line over the grid, "Wed 23 didn’t load, so you can’t pick those hours yet.", with **Try again**. That day shows "?" in each hour. The other days work. In day view, that day shows "Wed 23 didn’t load". |
-| You come back to the page, and a pick has been taken | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has just been booked, so it is no longer in your picks." For several: "2 hours have just been booked, so they are no longer in your picks: Tue 22, 2a, 18:00 and Thu 24, 1b, 17:00." Not in the mock-up. |
-| You come back to the page, and a picked hour has started | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has started, so it is no longer in your picks." For several: "2 hours have started, so they are no longer in your picks: Tue 22, 2a, 17:00 and Tue 22, 2a, 18:00." When other picks have been taken, that sentence comes first. Not in the mock-up. |
+| You come back to the page, and a pick has been taken | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has just been booked, so it is no longer in your picks." For several: "2 hours have just been booked, so they are no longer in your picks: Tue 22, 2a, 18:00 and Thu 24, 1b, 17:00." Hours in a row on one half-target join, as in the chips: "Tue 22, 2a, 17:00 to 20:00". Not in the mock-up. |
+| You come back to the page, and a picked hour has started | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has started, so it is no longer in your picks." For several: "2 hours have started, so they are no longer in your picks: Tue 22, 2a, 17:00 to 19:00." When other picks have been taken, that sentence comes first. Not in the mock-up. |
 | A later read fails while the week is on screen | The week stays. A line over the grid says "Couldn’t get the latest bookings. These are from 17:05.", with **Try again**. Not in the mock-up. |
 
 ### Your saved details

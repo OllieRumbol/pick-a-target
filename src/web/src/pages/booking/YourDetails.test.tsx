@@ -14,6 +14,8 @@ function EmptyDetails() {
             onChange={setDetails}
             missing={[]}
             fieldRefs={{ firstName: null, lastName: null, email: null }}
+            formId="details"
+            onSubmit={() => {}}
         />
     );
 }

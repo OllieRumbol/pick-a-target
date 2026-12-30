@@ -49,7 +49,7 @@ In `src/web`:
 
 Before the first `npm run e2e`, get the browsers with `npx playwright install chromium webkit`.
 
-The browser tests use a fixed week. They need no API, and never call Picktime.
+Most browser tests use a fixed week. One set starts the real API with the fake Picktime, so stop `npm start` first: both need the same ports. No test calls the real Picktime, whatever your `local.settings.json` holds.
 
 ## See why bookings fail
 

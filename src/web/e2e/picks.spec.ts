@@ -108,9 +108,25 @@ test.describe("with a mouse", () => {
 
         await expect(chips(page)).toHaveText([
             "Wed 23, 2b, 21:00 to 22:00×",
-            "Thu 24, 2b, 16:00 to 17:00×",
-            "Thu 24, 1b, 17:00 to 18:00×",
+            "Thu 24, 1b, 16:00 to 18:00×",
         ]);
+    });
+
+    test("a drag in week view keeps its hours on one half-target", async ({
+        page,
+    }) => {
+        await openWeek(page);
+
+        // 2b is Your target, and it is booked from 16:00.
+        await drag(
+            page,
+            inWeek(page, tuesday, "14:00"),
+            inWeek(page, tuesday, "15:00"),
+        );
+        await expect(chips(page)).toHaveText(["Tue 22, 2b, 14:00 to 16:00×"]);
+        await inWeek(page, tuesday, "16:00").click();
+
+        await expect(chips(page)).toHaveText(["Tue 22, 1a, 14:00 to 17:00×"]);
     });
 
     test("a drag in day view goes over a booked hour", async ({ page }) => {

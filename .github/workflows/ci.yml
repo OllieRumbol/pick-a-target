@@ -121,13 +121,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The browser tests, on the build from `checks` (plan section 7.1). They use a fixed week, so they
-  # call neither the API nor Picktime.
+  # The browser tests, on the page from `checks` (plan section 7.1). Most use a fixed week. One set uses
+  # the real API with a fake Picktime. None calls the real Picktime.
   e2e:
     name: e2e
     needs: checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # It takes 10 to 15 minutes.
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: src/web
@@ -144,8 +145,18 @@ jobs:
           cache: npm
           cache-dependency-path: src/web/package-lock.json
 
+      # The tests build and start the API.
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
       - name: Install packages
         run: npm ci
+
+      # Runs the API. Its install script downloads the program from Microsoft.
+      - name: Install Azure Functions Core Tools
+        run: npm install --global azure-functions-core-tools@4.17.0
 
       - name: Download the page
         uses: actions/download-artifact@v8

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { Day } from "@/services/weekApi";
-import { exampleNow, exampleWeek } from "@/test/exampleWeek";
-import type { PickedHour } from "./hours";
+import {
+    halfTargetNames,
+    type Day,
+    type HalfTargetName,
+} from "@/services/weekApi";
+import { dayWith, exampleNow, exampleWeek } from "@/test/exampleWeek";
+import { inTimeOrder, type PickedHour } from "./hours";
 import { addPicks, isPicked, removePicks, removeRun } from "./picks";
 
 const tuesday = "2026-12-22";
@@ -42,7 +46,14 @@ describe("addPicks", () => {
                 [{ date: tuesday, hour: 17, target: "4a" }],
                 situation,
             ),
-        ).toEqual([{ date: tuesday, hour: 17, target: "4a" }]);
+        ).toEqual([
+            {
+                date: tuesday,
+                hour: 17,
+                target: "4a",
+                isPickedInDayView: true,
+            },
+        ]);
     });
 
     it.each([
@@ -80,6 +91,108 @@ describe("addPicks", () => {
         expect(addPicks(picks, inWeekView(tuesday, 9), situation)).toEqual(
             picks,
         );
+    });
+});
+
+// The hours of Tuesday, one press after the other. The free hours are all but these bookings.
+describe("a block of hours in week view", () => {
+    type Press = [hour: number, target?: HalfTargetName];
+
+    function press(
+        booked: Parameters<typeof dayWith>[1],
+        presses: Press[],
+        picks: PickedHour[] = [],
+    ) {
+        const week = { days: [dayWith(tuesday, booked)] };
+        const allPicks = presses.reduce(
+            (picksSoFar, [hour, target = null]) =>
+                addPicks(picksSoFar, [{ date: tuesday, hour, target }], {
+                    ...situation,
+                    week,
+                }),
+            picks,
+        );
+
+        return inTimeOrder(allPicks).map(
+            ({ hour, target }) => `${hour} ${target}`,
+        );
+    }
+
+    const full = (...hours: number[]) =>
+        Object.fromEntries(halfTargetNames.map((target) => [target, hours]));
+
+    it.each<{ why: string; presses: Press[] }>([
+        { why: "down", presses: [[17], [18], [19]] },
+        { why: "up", presses: [[19], [18], [17]] },
+        { why: "with the middle last", presses: [[17], [19], [18]] },
+    ])(
+        "moves to one half-target when Your target is not free for all of it, picked $why",
+        ({ presses }) => {
+            expect(press({ "2b": [19] }, presses)).toEqual([
+                "17 1a",
+                "18 1a",
+                "19 1a",
+            ]);
+        },
+    );
+
+    it("moves to the first in the order 1a to 4b that is free for all of it", () => {
+        const booked = { "1a": [17], "1b": [18], "2a": [19], "2b": [19] };
+
+        expect(press(booked, [[17], [18], [19]])).toEqual([
+            "17 3a",
+            "18 3a",
+            "19 3a",
+        ]);
+    });
+
+    it("stays where it is when no half-target is free for all of it", () => {
+        // Only 1a is free at 19:00, and it is booked at 17:00.
+        const booked = { ...full(19), "1a": [17] };
+
+        expect(press(booked, [[17], [18], [19]])).toEqual([
+            "17 2b",
+            "18 2b",
+            "19 1a",
+        ]);
+    });
+
+    it("never moves a half-target that was picked in day view", () => {
+        // 2b is free at 17:00 only, and 1a is free for all of it.
+        expect(press({ "2b": [18] }, [[17, "2b"], [18]])).toEqual([
+            "17 2b",
+            "18 1a",
+        ]);
+    });
+
+    it("joins the half-target that was picked in day view when it is free", () => {
+        // 17:00 goes on 2b first, which is booked at 18:00. 4a is free for all of it.
+        expect(
+            press({ "2b": [18], "1a": [18] }, [[19, "4a"], [17], [18]]),
+        ).toEqual(["17 4a", "18 4a", "19 4a"]);
+    });
+
+    it("does not put two picks on one half-target in one hour", () => {
+        // 17:00 is on 2b, and on 1a from day view.
+        expect(press({ "2b": [18] }, [[17], [17, "1a"], [18]])).toEqual([
+            "17 1a",
+            "17 2b",
+            "18 1a",
+        ]);
+    });
+
+    it("leaves alone the picks after a gap, and on another day", () => {
+        const picks: PickedHour[] = [
+            { date: tuesday, hour: 15, target: "2b" },
+            { date: thursday, hour: 17, target: "2b" },
+        ];
+
+        expect(press({ "2b": [18] }, [[17], [18]], picks)).toEqual([
+            "15 2b",
+            "17 1a",
+            "18 1a",
+            "17 2b",
+        ]);
     });
 });
 

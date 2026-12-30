@@ -10,6 +10,7 @@ import {
 import type { Booking, HourStatus } from "./useBooking";
 
 const pick: PickedHour = { date: "2026-12-22", hour: 18, target: "2a" };
+const laterPick: PickedHour = { date: "2026-12-22", hour: 19, target: "2a" };
 const otherPick: PickedHour = { date: "2026-12-24", hour: 17, target: "1b" };
 
 const takenLine =
@@ -129,6 +130,16 @@ describe("goneText", () => {
             booked: [],
             started: [pick, otherPick],
             text: "2 hours have started, so they are no longer in your picks: Tue 22, 2a, 18:00 and Thu 24, 1b, 17:00.",
+        },
+        {
+            booked: [otherPick, pick, laterPick],
+            started: [],
+            text: "3 hours have just been booked, so they are no longer in your picks: Tue 22, 2a, 18:00 to 20:00 and Thu 24, 1b, 17:00.",
+        },
+        {
+            booked: [],
+            started: [pick, laterPick],
+            text: "2 hours have started, so they are no longer in your picks: Tue 22, 2a, 18:00 to 20:00.",
         },
         {
             booked: [otherPick],
