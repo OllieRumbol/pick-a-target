@@ -1,4 +1,4 @@
-// Plan test 22, except its part about saving after a booking, which T15 adds.
+// Plan test 22. Its part about saving after a booking is in booking.spec.ts.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./pageTest.ts";

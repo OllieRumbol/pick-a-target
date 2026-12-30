@@ -87,6 +87,7 @@ The owner's example week, which the design must make easy:
 
 * Eight days: today and the next seven. In the mock-up that is Sunday 20 to Sunday 27 December.
 * Hours down the side, one row for each start time, from 07:00 to 22:00.
+* On screens of 840 px and over, the hours are less high when the window is low, so that more of the day shows. The hours and the gaps between them look equal on a screen at 125%, 150% or 175%. In the mock-up they can differ by one pixel.
 * Past hours today are a small dash, with no fill. You cannot pick them. The mock-up shows a faint fill, which looks almost the same as a free hour in dark mode.
 
 ### Week view
@@ -173,12 +174,13 @@ There are two ways to pick, and they can be mixed.
 2. The app checks your details.
    * If a field is empty, or the email does not look like an email, that field gets a red edge and the cursor moves to it.
    * The bar shows, for example: "Add your first name and email address at the top, then press Book again."
-   * Nothing is booked. The message clears as soon as the details are complete.
+   * Nothing is booked. The message names only what is still wrong, and clears as soon as the details are complete. The mock-up keeps its first words until then.
 3. A pop-up opens with the title "Booking 6 hours" and one row for each hour, for example "Tue 22 Dec, 2a, 17:00".
    * Each row shows **Waiting**, then **Booking…**, then its result: **Booked** (green), **Taken** or **Not booked** (red edge), or **Check email** (amber edge).
    * The note says: "Keep this page open. Each hour takes a few seconds."
    * The pop-up cannot be closed while it books.
-4. When it ends:
+   * The keyboard can move to the list and scroll it. In the mock-up it cannot.
+4. When it ends, the list shows the first hour that is not booked, or its top when every hour is booked. The title and **Done** stay in view. Not in the mock-up.
 
 | Result | Title | Note |
 | --- | --- | --- |
@@ -196,6 +198,9 @@ There are two ways to pick, and they can be mixed.
 | **Check email** | "Check email: we got no answer, so it may be booked. Look for Picktime’s email before you try again." |
 
 5. Press **Done**. The page refreshes: your picks clear, and the hours you booked show as booked.
+   * After **Done**, the keyboard goes to the message in the bar. Not in the mock-up.
+
+The message about picks that have gone comes before the message about your details and the 3-hour warning. It stays until the picks change or **Book** is pressed. Not in the mock-up.
 
 ### While it loads, and when Picktime does not answer
 
@@ -205,7 +210,7 @@ There are two ways to pick, and they can be mixed.
 | Picktime does not answer | In place of the grid: "Picktime isn’t answering", with **Try again** and **Open Picktime**. The bar says "Booking isn’t possible right now." |
 | One day did not load | A line over the grid, "Wed 23 didn’t load, so you can’t pick those hours yet.", with **Try again**. That day shows "?" in each hour. The other days work. In day view, that day shows "Wed 23 didn’t load". |
 | You come back to the page, and a pick has been taken | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has just been booked, so it is no longer in your picks." For several: "2 hours have just been booked, so they are no longer in your picks: Tue 22, 2a, 18:00 and Thu 24, 1b, 17:00." Not in the mock-up. |
-| You come back to the page, and a picked hour has started | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has started, so it is no longer in your picks." Not in the mock-up. |
+| You come back to the page, and a picked hour has started | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has started, so it is no longer in your picks." For several: "2 hours have started, so they are no longer in your picks: Tue 22, 2a, 17:00 and Tue 22, 2a, 18:00." When other picks have been taken, that sentence comes first. Not in the mock-up. |
 | A later read fails while the week is on screen | The week stays. A line over the grid says "Couldn’t get the latest bookings. These are from 17:05.", with **Try again**. Not in the mock-up. |
 
 ### Your saved details

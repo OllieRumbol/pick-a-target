@@ -60,7 +60,7 @@ export async function readFocusedHour(
 }
 
 // As when the archer opens this tab again.
-async function comeBack(page: Page) {
+export async function comeBack(page: Page) {
     await page.evaluate(() =>
         document.dispatchEvent(
             new Event("visibilitychange", { bubbles: true }),

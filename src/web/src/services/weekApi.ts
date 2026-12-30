@@ -36,8 +36,13 @@ export class NoDayLoadedError extends Error {
 // Azure stops an API call after 45 seconds (plan section 4.3).
 export const readTimeoutMs = 45_000;
 
-export async function fetchWeek(signal: AbortSignal): Promise<Week> {
-    const response = await fetch("/api/week", {
+// `freshDates` are the days to read from Picktime itself, and not from the shared copy.
+export async function fetchWeek(
+    signal: AbortSignal,
+    freshDates: string[] = [],
+): Promise<Week> {
+    const query = freshDates.length > 0 ? `?fresh=${freshDates.join(",")}` : "";
+    const response = await fetch(`/api/week${query}`, {
         signal: AbortSignal.any([signal, AbortSignal.timeout(readTimeoutMs)]),
     });
 

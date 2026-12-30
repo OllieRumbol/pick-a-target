@@ -105,6 +105,52 @@ async function measureBars(page: Page) {
     };
 }
 
+// Windows computers often show a page at 125%, where a gap of 2px is 2.5 pixels.
+for (const view of ["Week", "Day"]) {
+    test(`the hours and their gaps look equal in ${view} view, at each scale of the screen`, async ({
+        page,
+    }) => {
+        await page.goto("/");
+        await weekIsShown(page);
+        await page.getByRole("button", { name: view, exact: true }).click();
+        const names = view === "Week" ? "Sunday 27 December" : "Target 4b";
+        const hours = page.getByRole("button", { name: names });
+        await expect(hours).toHaveCount(16);
+
+        for (const height of [700, 864, 960, 1000, 1300]) {
+            await page.setViewportSize({ width: 1280, height });
+            // In hundredths of a pixel, because Firefox gives 44.00000762939453 for 44.
+            const places = await hours.evaluateAll((buttons) =>
+                buttons
+                    .map((button) => button.getBoundingClientRect())
+                    .map(({ top, bottom }) => ({
+                        top: Math.round(top * 100) / 100,
+                        bottom: Math.round(bottom * 100) / 100,
+                    })),
+            );
+            for (const scale of [1, 1.25, 1.5, 1.75, 2]) {
+                const heights = places.map(
+                    ({ top, bottom }) =>
+                        Math.round(bottom * scale) - Math.round(top * scale),
+                );
+                const gaps = places
+                    .slice(1)
+                    .map(
+                        ({ top }, index) =>
+                            Math.round(top * scale) -
+                            Math.round(places[index].bottom * scale),
+                    );
+                expect
+                    .soft(
+                        [new Set(heights).size, new Set(gaps).size],
+                        `${height} px high at ${scale}`,
+                    )
+                    .toEqual([1, 1]);
+            }
+        }
+    });
+}
+
 test("the red bars are the booked half-targets", async ({ page }) => {
     await page.goto("/");
     await weekIsShown(page);

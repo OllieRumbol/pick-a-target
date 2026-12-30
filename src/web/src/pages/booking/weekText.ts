@@ -8,6 +8,11 @@ export function dayLabel(date: string): string {
     return `${shortWeekday(date)} ${dayOfMonth(date)}`;
 }
 
+// "2026-12-23" gives "Wed 23 Dec".
+export function dayMonthLabel(date: string): string {
+    return `${dayLabel(date)} ${datePart(date, "month", "short")}`;
+}
+
 // "2026-12-23" gives "Wed".
 export function shortWeekday(date: string): string {
     return datePart(date, "weekday", "short");
@@ -37,6 +42,11 @@ export function weekLabel(dates: string[]): string {
 // 7 gives "07:00".
 export function hourLabel(hour: number): string {
     return `${String(hour).padStart(2, "0")}:00`;
+}
+
+// 1 gives "1 hour", and 6 gives "6 hours".
+export function hourCount(hours: number): string {
+    return `${hours} ${hours === 1 ? "hour" : "hours"}`;
 }
 
 // ["Wed 23", "Thu 24", "Fri 25"] gives "Wed 23, Thu 24 and Fri 25".

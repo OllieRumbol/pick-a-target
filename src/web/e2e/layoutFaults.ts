@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 // The layout faults that the design was checked for (design section 9). Empty when there
-// are none. Later tasks use it for the grids and the pop-up.
+// are none. It is also for the page behind the pop-up.
 export function findLayoutFaults(page: Page): Promise<string[]> {
     return page.evaluate(() => {
         const faults: string[] = [];
@@ -52,19 +52,25 @@ export function findLayoutFaults(page: Page): Promise<string[]> {
             ) {
                 faults.push(`text outside its box: ${words}`);
             }
-            if (parent.matches("button, label, h1") && lines.length > 1) {
+            if (
+                parent.matches("button, label, h1, dialog li span") &&
+                lines.length > 1
+            ) {
                 faults.push(`wrapped: ${words}`);
             }
         }
 
-        // Neighbours that cover each other. The Book bar floats over the page on purpose.
+        // Neighbours that cover each other. The Book bar and the pop-up are over the page
+        // on purpose.
         for (const parent of document.body.querySelectorAll("*")) {
             const boxes = [...parent.children]
                 .filter(
                     (child) =>
                         !(child instanceof SVGElement) &&
                         child.localName !== "option" &&
-                        getComputedStyle(child).position !== "sticky",
+                        !["sticky", "fixed"].includes(
+                            getComputedStyle(child).position,
+                        ),
                 )
                 .map((child) => ({
                     name: `${child.localName} "${(child.textContent ?? "").slice(0, 20)}"`,

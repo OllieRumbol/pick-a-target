@@ -96,10 +96,15 @@
     color: var(--bad);
 }
 
-/* On a wide screen the rows shrink, so that the whole day fits the height of the screen. */
+/* On a wide screen the rows shrink, so that the whole day fits the height of the screen. An hour
+   and its gap of 2px are a multiple of 4px. Then a screen at 125%, 150%
+   or 175% rounds each hour in the same way, and all the gaps look equal. */
 @media (min-width: 840px) {
     .grid {
-        --cell-height: clamp(21px, calc((100vh - 560px) / 16), 38px);
+        --cell-height: calc(
+            round(down, clamp(24px, (100vh - 560px) / 16 + 2px, 40px), 4px) -
+                2px
+        );
 
         grid-template-columns: 60px repeat(8, minmax(0, 1fr)) 70px;
     }

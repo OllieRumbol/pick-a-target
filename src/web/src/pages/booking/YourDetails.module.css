@@ -59,6 +59,12 @@
     border-color: var(--band-ink);
 }
 
+/* What to put right. White between the red and the band. */
+.field input[aria-invalid="true"] {
+    border: 2px solid var(--booked);
+    box-shadow: 0 0 0 2px var(--band-ink);
+}
+
 .field :focus-visible {
     outline-color: var(--band-ink);
 }
