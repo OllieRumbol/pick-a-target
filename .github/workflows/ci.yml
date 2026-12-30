@@ -154,9 +154,23 @@ jobs:
       - name: Install packages
         run: npm ci
 
-      # Runs the API. Its install script downloads the program from Microsoft.
+      # Runs the API. It does not come from its npm package, because that cannot unpack its download on
+      # Node 26.1 or later, and still reports success: https://github.com/max-mapper/extract-zip/issues/154
+      # For a new version, change both values. The release page lists the checksum.
       - name: Install Azure Functions Core Tools
-        run: npm install --global azure-functions-core-tools@4.17.0
+        working-directory: ${{ runner.temp }}
+        env:
+          VERSION: 4.17.0
+          SHA256: 39a83314502804bcfb70b5a9f280ae9a1afe7fe6a6c33386a05087a2c424ecd3
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --output core-tools.zip \
+            "https://github.com/Azure/azure-functions-core-tools/releases/download/$VERSION/Azure.Functions.Cli.linux-x64.$VERSION.zip"
+          echo "$SHA256  core-tools.zip" | sha256sum --check
+          unzip -q core-tools.zip -d core-tools
+          rm core-tools.zip
+          chmod +x core-tools/func
+          core-tools/func --version
+          echo "$PWD/core-tools" >> "$GITHUB_PATH"
 
       - name: Download the page
         uses: actions/download-artifact@v8

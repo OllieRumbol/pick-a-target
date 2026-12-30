@@ -3,7 +3,7 @@
 > **What this document is for:** It answers *how will we build it?* It turns the approved requirements in spec.md into a design, and it is agreed before any code is written.
 
 Status: Approved on 21 December 2026
-Last updated: 2026-12-23
+Last updated: 2026-12-30
 
 "The design" means `docs/design/design.md` and its mock-up.
 
@@ -258,7 +258,7 @@ Application Insights, turned on for the Static Web App. The functions write with
 * TypeScript rules: Vitest, without a browser. Page parts: React Testing Library, with the API replaced by MSW.
 * Browser tests: Playwright, with axe for accessibility. CI runs Chromium, Firefox and WebKit. The owner's PC runs Chromium and WebKit, because Playwright's Firefox does not start there.
 * The browser tests use the built page, with the headers from `staticwebapp.config.json`, so that the content security policy is tested too. The clock is fixed and `/api` is replaced, so that the example week is always the same.
-* One set of browser tests uses the real API host and a **fake Picktime**, a small script that answers the two calls in spec section 5. It proves that the parts work together. CI installs Azure Functions Core Tools for this from its npm package.
+* One set of browser tests uses the real API host and a **fake Picktime**, a small script that answers the two calls in spec section 5. It proves that the parts work together. CI installs Azure Functions Core Tools for this from Microsoft's release on GitHub, and checks its checksum.
 * **No automatic test calls Picktime.** The owner makes the first real booking by hand.
 
 ### 7.2 Tests

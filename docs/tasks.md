@@ -274,7 +274,7 @@ Base branch: `release/booking-page`
     - For T16: a new, longer message in the Book bar needs more room in `global.css` (`--bar-space`).
     - Evidence: pull request #24
 
-- [ ] **T16: Check the whole app together**
+- [x] **T16: Check the whole app together**
   - Refs: spec 6.6, 6.7 (Accessibility, Browsers); plan 2, 7.1, 7.2
   - Depends on: T15
   - Done when:
@@ -283,22 +283,11 @@ Base branch: `release/booking-page`
     - The owner has signed off the look.
   - Verify: `dotnet test`, then `npm run check` and `npm run e2e` in `src/web`
   - Notes:
-    - Checkpoint: built and tested. The owner signed off the look on 30 December 2026. The first CI run failed: the npm package of Azure Functions Core Tools does not unpack on Node 26.1 or later. Next: the owner chooses the fix, because plan section 7.1 names the npm package.
-    - Three additions outside the `Done when` list, approved by the owner on 30 December 2026. They are in design sections 6 and 7: Enter books, hours in a row join in the message about picks that have gone, and a block picked in week view stays on one half-target.
-    - The browser tests now start the API host and a fake Picktime, with the settings in `local.settings.example.json`. `npm start` uses the same ports, so stop it first.
-    - For T17: `ci.yml` pins Azure Functions Core Tools 4.17.0 by hand. Dependabot does not update it.
-
-    | Source | Old | New | Owner's answer |
-    | --- | --- | --- | --- |
-    | Spec | None | | |
-    | Plan | None | | |
-    | Design, section 7 | Enter does nothing | Enter in a details field does the same as **Book** | Yes, 30 December 2026 |
-    | Design, section 7 | The message names each lost hour | Hours in a row join: "Tue 22, 2a, 17:00 to 20:00" | Yes, 30 December 2026 |
-    | Design, section 6 | Each new hour finds its own half-target | A block stays on one half-target where it can | Yes, 30 December 2026 |
-    | Design, section 6 | A block that moves takes the first in the order 1a to 4b | It takes **Your target** first, when that is free for all of it. From the reviews | Yes, at the sign-off, 30 December 2026 |
-    | Design, sections 5 and 9 | The week key is beside the dates from 1024 px | In a week with two months the key can be under the dates. From the reviews | Yes, at the sign-off, 30 December 2026 |
-    | Design, section 9 | The "Add hours" card is on one row from 1024 px | From 1100 px, so that "Wed 30" fits in its button. From the reviews | Yes, at the sign-off, 30 December 2026 |
-    | Design, section 5 | At 1280 x 800 the mock-up shows about one more hour | The equal gaps make each row about 1 px higher | Equal gaps approved in T15. The lost row: yes, at the sign-off, 30 December 2026 |
+    - Approved changes to the design are in design sections 5, 6, 7 and 9. Three are new behaviour: Enter books, lost hours in a row join in the message, and a block picked in week view stays on one half-target.
+    - Plan section 7.1 changed: CI installs Azure Functions Core Tools from Microsoft's release, not from npm. The npm package cannot unpack on Node 26.1 or later.
+    - The browser tests start the API and the fake Picktime on the same ports as `npm start`, so stop `npm start` first.
+    - For T17: `ci.yml` pins Core Tools 4.17.0 and its checksum by hand. Dependabot does not update them.
+    - Evidence: pull request #26
 
 ---
 
