@@ -313,7 +313,9 @@ Goal: the owner and their friend book with it.
   - Verify:
     - `gh run view <id> --json jobs` shows that the step "Deploy to Azure Static Web Apps" ran and passed.
     - `/api/week` answers 200, and `POST /api/bookings` with the body `{}` answers 400. The bare version has no such call, and that body never reaches Picktime.
-  - Notes: Nobody except the owner books until T18 is ticked.
+  - Notes:
+    - Nobody except the owner books until T18 is ticked.
+    - Checkpoint: step 1 is pull request #27. `/review-plan` ran again on 30 December 2026. The next step is 2, the token.
 
 - [ ] **T18: Compare with Picktime, and make one real booking**
   - Refs: spec 6.7 (Privacy), 9; plan 5, 7.2 (checks C and D)
