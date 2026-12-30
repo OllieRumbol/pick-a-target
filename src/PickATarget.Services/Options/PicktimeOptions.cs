@@ -12,4 +12,9 @@ public sealed class PicktimeOptions
     /// Picktime's address. Locally it is the fake Picktime, so that a local run cannot reach the real one.
     /// </summary>
     public string BaseUrl { get; set; } = string.Empty;
+
+    /// <summary>
+    /// A secret. The token that a booking needs (spec section 5.3). Never log it.
+    /// </summary>
+    public string ScanToken { get; set; } = string.Empty;
 }

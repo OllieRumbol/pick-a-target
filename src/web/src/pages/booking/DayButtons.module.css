@@ -1,0 +1,47 @@
+.days {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 5px;
+}
+
+/* The name of the day over the date. */
+.days button {
+    min-height: 52px;
+    padding: 6px 0;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--soft);
+    font: 500 13px/1.2 var(--text);
+}
+
+.days b {
+    display: block;
+    font: 600 19px/1.1 var(--head);
+    color: var(--ink);
+}
+
+.days button[aria-pressed="true"],
+.days button[aria-pressed="true"] b {
+    background: var(--act);
+    border-color: var(--act);
+    color: var(--act-ink);
+}
+
+/* The name and the date on one line. */
+@media (min-width: 840px) {
+    .days button {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        align-content: center;
+        align-items: baseline;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0;
+    }
+
+    .days b {
+        font-size: 18px;
+    }
+}

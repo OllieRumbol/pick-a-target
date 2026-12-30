@@ -2,7 +2,7 @@
 
 > **What this document is for:** It answers *what do we do next?* It splits the approved design into small, verifiable steps and tracks progress against them.
 
-Last updated: 2026-12-23
+Last updated: 2026-12-30
 
 "Test 5" means row 5 of the test table in plan 7.2. "Check A" means row A of the hand checks below it.
 
@@ -99,7 +99,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - Carried to T6: Azure's own logs are about 30 KB for each minute the API is awake, or 43 MB in a day without sleep. The cap is 50 MB. Compare a normal day with the cap at the cost check.
     - Evidence: pull requests #6, #7 and #8.
 
-- [ ] **T6: Measure the bare version, and decide**
+- [x] **T6: Measure the bare version, and decide**
   - Refs: spec 6.7 (Speed, Fair use); plan 7.2 (checks A, B and F), 9 (risks 1 and 3)
   - Depends on: T5
   - Done when:
@@ -109,24 +109,12 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - The owner has decided what to do if the first visit takes more than 5 seconds. The spec or plan records the decision.
     - Cost analysis shows £0, one week after T5.
   - Verify: the owner reads the 10 times and the cost page
-  - Notes: The cost check can wait for its week while T7 starts. This task stays unticked until then.
+  - Notes:
     - Check B is done. Plan 6 holds the result. It was measured from one internet connection, over IPv4. The site does not answer over IPv6.
-    - Carried to T7 and T8: both limits use the visitor's address, as plan 6 says. T7 comes first, so it adds the code and its tests: the second-to-last entry, no port, and a request with its own `Headers` entry refused, in any letter case. T8 must look for that entry in the body itself, because every booking has a body.
     - Check A is done. Plan 7.2 holds the result, and plan 9 (risk 1) holds the owner's decision. The logs showed that the API slept before each first visit. It sleeps after 20 to 25 minutes without use.
-    - Checkpoint, 2026-12-23: only the cost check is still open, about 30 December 2026. `/api/headers` stays online until this change is deployed. After that, check that it answers 404.
-    - Differences:
-
-      | Source | Old | New | Owner's answer |
-      | --- | --- | --- | --- |
-      | Plan 7.2, test 35 and check B | Three address headers and the connection | The original `X-Forwarded-For` value too | Yes, add it, 2026-12-23 |
-      | Plan 6, visitor's address | Not described | The second-to-last entry, how a false one is refused, and one shared count when there is no address | Approve the text, 2026-12-23 |
-      | Plan 3.5 and 5 | Connection address | Visitor's address | Approve the text, 2026-12-23 |
-      | Plan 9, risk 3 | Unknown | Settled by check B | Approve the text, 2026-12-23 |
-      | Plan 3.1 and 7.2, test 35 and check B | The temporary function | Removed, and check B done | Approve the text, 2026-12-23 |
-      | Plan 3.3 and 7.2, and T7 and T8 | No answer for a refused week request, and no test of the address rule | 400 with Problem Details, and test 36 | Add the test, 2026-12-23 |
-      | Spec 6.7 (Speed) | 5 seconds for every visit | Up to 15 seconds for the first visit after a quiet time | Allow 15 seconds, 2026-12-23 |
-      | Plan 7.2, check A, and 9, risk 1 | Not measured. Compile the API ahead of time first | Measured, and accepted without compiling ahead | Allow 15 seconds, 2026-12-23 |
-      | Design and wording | None | | |
+    - Check F is £0 for the first week. The logs were 9.5 MB on the busiest day and 0.8 MB or less on each other day. The cap is 50 MB a day. Only the bare version was online then, so compare again after T18.
+    - For T20: check F is due again, one month after T17.
+    - Evidence: pull requests #9, #10 and #25.
 
 ---
 
@@ -136,7 +124,7 @@ Goal: the API can share reads, book one hour safely, and refuse too much use.
 
 Base branch: `release/booking-page`
 
-- [ ] **T7: Share the week between archers**
+- [x] **T7: Share the week between archers**
   - Refs: spec 6.4 rule 4, 6.7 (Freshness, Load on Picktime); plan 3.3 (`fresh`), 3.5 (Sharing the reads, Fresh days, Fresh reads), 6 (Visitor's address)
   - Depends on: T5, and check B from T6
   - Done when:
@@ -146,8 +134,13 @@ Base branch: `release/booking-page`
     - Tests 7, 8, 8a and 33 pass, and test 36 passes for fresh reads.
   - Verify: `dotnet test`
   - Notes:
+    - Approved plan change: 3.3 (a call with `fresh` and any body gets 400). Internal: 4.1 (the 20 seconds count for each day).
+    - For T8: `VisitorAddress.Read` gives the address. `VisitorAddress.CanBeForged` refuses any body, so a booking needs its own check of the body.
+    - For T8: the bookings need a `FairUseLimit` of their own. The one registered now counts only the fresh reads.
+    - The limits count a full IPv6 address. The live site has no IPv6 address (2026-12-23). If Azure adds one, count its first 64 bits.
+    - Evidence: pull request #11.
 
-- [ ] **T8: Book one hour, with its limit**
+- [x] **T8: Book one hour, with its limit**
   - Refs: spec 5.2, 5.3, 6.4 rule 3, 6.5, 6.7 (Privacy, Security, Fair use, Fault finding); plan 2, 3.3 (Book one hour), 3.5 (Fair-use count), 4.2, 5, 6
   - Depends on: T7
   - Done when:
@@ -158,7 +151,12 @@ Base branch: `release/booking-page`
     - The README holds the saved query for failed bookings, and how to replace the token.
     - Tests 2, 3, 4, 10, 11, 12, 13 and 34 pass, and test 36 passes for bookings.
   - Verify: `dotnet test`
-  - Notes: Tests and local runs use the fake Picktime only.
+  - Notes:
+    - Approved plan change: 2 (spaces and line breaks at the ends of the token are removed). Internal: 3.2, 4.2 (any other status, such as a redirect, is Not known), 5.
+    - For T15: the API does not trim the names or the email. A space round the email gets 400. The page must trim them before it sends them.
+    - For T15: a day that has gone also gets `reason: started`, for a page that stays open past midnight.
+    - For T18: Picktime's answers were checked against the fake Picktime only. Compare the log line of the real booking.
+    - Evidence: pull request #12.
 
 ---
 
@@ -168,7 +166,7 @@ Goal: an archer can do everything in the design, against the fake Picktime.
 
 Base branch: `release/booking-page`
 
-- [ ] **T9: Write the picking rules**
+- [x] **T9: Write the picking rules**
   - Refs: spec 6.3, 6.6; design 6; plan 3.1 (`src/booking`)
   - Depends on: T7
   - Done when:
@@ -176,8 +174,13 @@ Base branch: `release/booking-page`
     - Tests 14, 15 and 16 pass.
   - Verify: `npm run check` in `src/web`
   - Notes:
+    - For T11: the rules take the date and the hour in London (`LondonHour`), and do not read the device's clock. T11 makes that value.
+    - For T13: the rules never change the picks they get. T13 adds and removes them, and writes the warning for the day that `findDayOverLimit` gives.
+    - For T14: `addHours` gives one result for each day: not loaded, added, full and past. T14 writes the message from it.
+    - For T13 to T16: `src/test/exampleWeek.ts` is the mock-up's week. The mock-up still offers **Any** as **Your target**, but the page does not. Do not copy it.
+    - Evidence: pull request #13.
 
-- [ ] **T10: Build the page frame and your details**
+- [x] **T10: Build the page frame and your details**
   - Refs: spec 6.2, 6.7 (Privacy, Appearance); design 4, 7 (Your saved details), 8, 9; plan 3.3 (Saved in the browser), 3.5 (Fonts, Styling), 7.1, 8.2
   - Depends on: T7
   - Done when:
@@ -187,8 +190,13 @@ Base branch: `release/booking-page`
     - Test 22 passes, except its part about saving after a booking.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - For T11 and T12: `FreeHoursList` is temporary plain text, and the grids replace it. Day view shows only today until T12. No card shows while the week loads.
+    - For T11 to T15: browser tests import `test` from `e2e/pageTest.ts`, which fixes the clock and answers `/api/week` with the example week. `findLayoutFaults` checks a page for layout faults.
+    - For T13: raise `scroll-padding-bottom` in `global.css` when the picks make the Book bar higher. For T15: trim the details, then call `saveDetails`. When it returns false, the page must not say "saved".
+    - For T16: the `e2e` job does not start the API host yet. Test 27 needs it, with Azure Functions Core Tools and a copy of `local.settings.example.json`.
+    - Evidence: pull request #14.
 
-- [ ] **T11: Show the week**
+- [x] **T11: Show the week**
   - Refs: spec 6.1, 6.7 (Speed, Phones, Accessibility); design 5 (Week view, The key), 7 (While it loads), 9; plan 3.5 (Refresh), 4.3
   - Depends on: T10
   - Done when:
@@ -197,18 +205,29 @@ Base branch: `release/booking-page`
     - Tests 21, 23, 26 and 30 pass. Test 25 passes for week view.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - For T12: a day heading already opens its day (`openDay` in `BookingPage.tsx`). Day view still needs the day grid, the day buttons, the loading state, and **Try again** for a day that did not load.
+    - For T13: a free hour is a button that does nothing yet. Add the picks in `HourCell`. `hourState` says what an hour shows. Raise `scroll-padding-bottom` when picks make the Book bar higher.
+    - For T15: `useWeek` keeps the old week when a later read fails. Compare the picks with the new week after each read. `useLondonHour` gives the hour in London.
+    - The owner approved three differences from the mock-up, in design sections 5 and 7: "Open Tue 22" and "past" for screen readers, and day headings that stay in view.
+    - Evidence: pull request #15.
 
-- [ ] **T12: Show one day**
-  - Refs: spec 6.1 rule 8; design 5 (Day view, The key), 9
+- [x] **T12: Show one day**
+  - Refs: spec 6.1 rule 8; design 5 (Day view, The key), 7 (While it loads), 9
   - Depends on: T11
   - Done when:
     - Day view, its day buttons and the **Day** and **Week** switch match the design at its 7 widths, in light and dark.
     - Pressing a day heading in week view opens that day.
+    - Loading, and a day that did not load with **Try again**, match the design in day view.
     - Test 25 passes for day view.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - For T13: a free half-target in day view is a button that does nothing yet. Add the picks in `TargetCell`. The names 1a to 4b stay at the top of the screen, so the scroll padding matters in both views.
+    - For T13, from the design review: at 360 px an "a" square is only 25 px wide, so a tap can miss it. Look at a wider area for the tap that keeps the look.
+    - For T13 to T16: `e2e/weekStates.ts` opens each state of the page, and holds the design's widths and themes.
+    - Four approved differences from the mock-up are in design sections 5, 7 and 8.
+    - Evidence: pull request #16
 
-- [ ] **T13: Pick hours in the grid**
+- [x] **T13: Pick hours in the grid**
   - Refs: spec 6.3; design 6 (In the grid, Your picks in the Book bar, The club's 3-hour limit)
   - Depends on: T9, T12
   - Done when:
@@ -218,8 +237,13 @@ Base branch: `release/booking-page`
     - Tests 28, 29 and 31 pass.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - Six approved differences from the mock-up are in design sections 5 and 6.
+    - For T14 and T15: `BookingPage` holds `picks`, one list for both views. The chips, **Clear** and the warning follow from it.
+    - For T14 and T15: `scroll-margin-bottom` in `global.css` keeps controls clear of the Book bar. Raise it if the bar gets higher.
+    - For T15: **Book** is on when there are picks, but it books nothing yet.
+    - Evidence: pull request #17
 
-- [ ] **T14: Add hours by day and time**
+- [x] **T14: Add hours by day and time**
   - Refs: spec 6.3, 6.6; design 6 (With "Add hours by day and time")
   - Depends on: T13
   - Done when:
@@ -227,8 +251,13 @@ Base branch: `release/booking-page`
     - The picking and the warning in the first six rows of spec 6.6 work in the browser, with the messages in the design.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - Two approved differences from the mock-up are in design section 6.
+    - For T15: **Done** clears the picks. `clearPicks` in `BookingPage` does that, and also empties the card's message.
+    - For later browser tests: the grid is lower on the page now, so a drag needs a window 1200 px high.
+    - Outside this task, at the owner's request: an hour that has passed is a small dash in both views (design section 5).
+    - Evidence: pull request #18
 
-- [ ] **T15: Book the picks**
+- [x] **T15: Book the picks**
   - Refs: spec 6.1 rule 7, 6.2 rules 2 and 3, 6.4, 6.5, 6.8; design 7; plan 3.3 (Book one hour), 3.5 (One hour in each booking call), 4.2, 4.3
   - Depends on: T8, T14
   - Done when:
@@ -240,8 +269,12 @@ Base branch: `release/booking-page`
     - Tests 17, 18, 19, 20, 22 and 32 pass.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - Seven approved differences from the mock-up are in design section 7.
+    - For T16: `fakeApi` in `e2e/booking.spec.ts` is a stateful week and booking API for browser tests.
+    - For T16: a new, longer message in the Book bar needs more room in `global.css` (`--bar-space`).
+    - Evidence: pull request #24
 
-- [ ] **T16: Check the whole app together**
+- [x] **T16: Check the whole app together**
   - Refs: spec 6.6, 6.7 (Accessibility, Browsers); plan 2, 7.1, 7.2
   - Depends on: T15
   - Done when:
@@ -250,6 +283,11 @@ Base branch: `release/booking-page`
     - The owner has signed off the look.
   - Verify: `dotnet test`, then `npm run check` and `npm run e2e` in `src/web`
   - Notes:
+    - Approved changes to the design are in design sections 5, 6, 7 and 9. Three are new behaviour: Enter books, lost hours in a row join in the message, and a block picked in week view stays on one half-target.
+    - Plan section 7.1 changed: CI installs Azure Functions Core Tools from Microsoft's release, not from npm. The npm package cannot unpack on Node 26.1 or later.
+    - The browser tests start the API and the fake Picktime on the same ports as `npm start`, so stop `npm start` first.
+    - For T17: `ci.yml` pins Core Tools 4.17.0 and its checksum by hand. Dependabot does not update them.
+    - Evidence: pull request #26
 
 ---
 
@@ -258,43 +296,59 @@ Base branch: `release/booking-page`
 Goal: the owner and their friend book with it.
 
 - [ ] **T17: Put the full app online**
-  - Refs: plan 2, 6 (Dependencies), 7.2 (check A), 8.2; spec 5.3, 6.7 (Speed)
+  - Refs: plan 2, 6 (Dependencies), 7.2 (check A), 8.2; spec 4, 5.3, 6.7 (Speed); design, introduction
   - Depends on: T6, T16
+  - Order of work:
+    1. A pull request into `release/booking-page` holds `dependabot.yml` and the corrected documents.
+    2. The owner adds the token in the portal.
+    3. The owner merges the release pull request into `main`, with a merge commit.
+    4. The owner turns on Dependabot security updates and grouped security updates.
+    5. A small pull request into `main` records check A and ticks this task.
   - Done when:
-    - The owner has added the token in the portal, before the merge.
+    - The owner has added the token in the portal, before the merge. A query that returns only the names of the settings shows it.
     - `release/booking-page` is merged into `main`, and the live site shows the full page.
     - `dependabot.yml` is on `main`, and Dependabot security updates are on.
-    - Check A is done again on the full app, and meets the speed that T6 settled.
-  - Verify: `gh run list --branch main --limit 1` shows that `deploy` passed, and `/api/week` answers 200
-  - Notes: Before the merge, run `/review-plan` again if the spec or plan has changed.
+    - The spec, the plan, the design and the README are true for the full app.
+    - Check A is done again on the full app, and meets the speed in spec 6.7. Nothing merges into `main` during the check.
+  - Verify:
+    - `gh run view <id> --json jobs` shows that the step "Deploy to Azure Static Web Apps" ran and passed.
+    - `/api/week` answers 200, and `POST /api/bookings` with the body `{}` answers 400. The bare version has no such call, and that body never reaches Picktime.
+  - Notes:
+    - Nobody except the owner books until T18 is ticked.
+    - Checkpoint: step 1 is pull request #27. `/review-plan` ran again on 30 December 2026. The next step is 2, the token.
 
 - [ ] **T18: Compare with Picktime, and make one real booking**
-  - Refs: spec 9; plan 5, 7.2 (checks C and D)
+  - Refs: spec 6.7 (Privacy), 9; plan 5, 7.2 (checks C and D)
   - Depends on: T17
   - Done when:
     - Check C shows no difference.
     - The owner has booked one hour, received its email, seen its log line, and cancelled it from the email.
-    - The log line holds no name, email, address or token.
+    - Picktime's real answer gave the outcome that the fake Picktime's answer gives in the tests.
+    - No table in Application Insights holds a name, an email, a visitor's address or the token, for the time of the booking.
   - Verify: the owner confirms each part of check D
   - Notes:
 
 - [ ] **T19: Try it on real phones, then share it**
-  - Refs: spec 6.7 (Phones, Browsers), 9; plan 7.2 (check E)
+  - Refs: spec 6.7 (Speed, Phones, Browsers), 9; plan 7.2 (check E)
   - Depends on: T18
   - Done when:
     - The owner and their friend have each booked from their own phone. One phone is an iPhone with Safari.
+    - One of them has timed a first visit and a normal visit on 4G.
     - One press of **Book** has booked 3 sessions on 3 different days.
     - Each hour shown as Booked is on Picktime, and its email arrived.
     - Each problem they found is fixed, or is a new task.
     - The README is true, and says how to run, deploy and look after the app.
+    - The owner has said who gets the link and when, and those people have it.
   - Verify: the owner confirms each item
   - Notes: These are real bookings. The owner and their friend choose hours that they want, or cancel them. If neither has an iPhone, the owner asks another archer.
 
 - [ ] **T20: Check the first month's cost**
-  - Refs: spec 6.7 (Cost), 9; plan 7.2 (check F), 8.1
+  - Refs: spec 6.7 (Cost), 9; plan 6 (Repository), 7.2 (check F), 8.1
   - Depends on: T19
   - Done when:
     - One month after T17, cost analysis shows £0 for the resource group.
-    - The API's use is compared with the estimate in plan 8.1.
+    - The API's use is compared with the estimate in plan 8.1. The number of calls and their times come from Application Insights.
+    - The size of the logs on the busiest day is compared with the daily cap in plan 8.1.
+    - The About box of the repository is correct. The owner has decided if it shows the site's address, which plan 6 keeps out today.
   - Verify: the owner reads the cost page
   - Notes:

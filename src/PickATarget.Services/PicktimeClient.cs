@@ -11,7 +11,7 @@ namespace PickATarget.Services;
 public sealed class PicktimeClient : IDisposable
 {
     /// <summary>
-    /// The HTTP client for reads. Bookings get a client of their own, so that nothing on this one can reach a booking.
+    /// The HTTP client for reads. Bookings have a client of their own, in <see cref="BookingService"/>, so that nothing on this one can reach a booking.
     /// </summary>
     public const string ReadClientName = "PicktimeRead";
 
@@ -24,9 +24,6 @@ public sealed class PicktimeClient : IDisposable
     /// Plan section 3.5: at most 16 reads at a time, for the whole copy of the app.
     /// </summary>
     public const int MaxReadsAtOnce = 16;
-
-    // The most of Picktime's message that goes into a reason, so that a long answer cannot fill the log.
-    private const int MaxMessageLength = 200;
 
     private const string SlotsPath = "endpoint/1.0.0/ia/slots";
 
@@ -168,7 +165,7 @@ public sealed class PicktimeClient : IDisposable
 
         if (!slots.Status)
         {
-            throw Failure(halfTarget, date, $"status false: {Shorten(slots.Message)}");
+            throw Failure(halfTarget, date, $"status false: {PicktimeMessage.Shorten(slots.Message)}");
         }
 
         if (slots.Data is null)
@@ -211,15 +208,5 @@ public sealed class PicktimeClient : IDisposable
         return innerException is null
             ? new PicktimeReadException(message)
             : new PicktimeReadException(message, innerException);
-    }
-
-    private static string Shorten(string? message)
-    {
-        if (string.IsNullOrEmpty(message))
-        {
-            return "no message";
-        }
-
-        return message.Length > MaxMessageLength ? message[..MaxMessageLength] : message;
     }
 }

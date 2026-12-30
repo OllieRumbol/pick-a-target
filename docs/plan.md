@@ -3,7 +3,7 @@
 > **What this document is for:** It answers *how will we build it?* It turns the approved requirements in spec.md into a design, and it is agreed before any code is written.
 
 Status: Approved on 21 December 2026
-Last updated: 2026-12-23
+Last updated: 2026-12-30
 
 "The design" means `docs/design/design.md` and its mock-up.
 
@@ -55,6 +55,7 @@ API settings. In Azure they are the Static Web App's environment variables. Loca
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | *(set by Azure)* | Azure added this setting when Application Insights was turned on, on 23 December 2026. |
 
 * The API does not start when the token or the address is missing. A missing token must not look like a refused booking.
+* A space or a line break at the ends of the token is removed. The API does not start when one is inside the token, or when the token holds a letter that is not ASCII, because the copy is then damaged.
 * The ids in spec section 5.4 are constants in the code. They are public, and spec section 8 assumes they do not change.
 * `local.settings.example.json` is in the repository, with the fake Picktime's address and an invented token. A new clone and CI copy it to `local.settings.json`.
 * The page has no settings. It calls `/api` on its own address. Locally and in the browser tests, Vite's proxy passes `/api` to the local API.
@@ -74,6 +75,7 @@ src/web/                          The page (Vite, React, TypeScript)
   src/styles/                     The design's colours and sizes, as CSS variables
   e2e/                            Browser tests, and the fake Picktime
   scripts/                        Helpers for the local run, such as copying the example settings
+  public/favicon.svg              The icon in the browser tab
   public/staticwebapp.config.json Azure's runtime version and response headers
 
 src/PickATarget.Functions/        The API host: two HTTP functions, the header and error middleware,
@@ -92,7 +94,7 @@ The pattern is copied by hand. The projects do not share code, and PicktimeAutom
 
 * `PicktimeAutomation.Services/PicktimeApiService.cs`: how it builds the read, and how it sorts the booking answers.
 * `PicktimeAutomation.Services/BookingPayload.cs`: the exact field names of a booking.
-* `PicktimeAutomation.Services/ServiceCollectionExtensions.cs`: two HTTP clients, one for reads and one for bookings. Here the one more try for a read is in `PicktimeClient` itself, not a handler on the read client, so it can never reach a booking.
+* `PicktimeAutomation.Services/ServiceCollectionExtensions.cs`: two HTTP clients, one for reads and one for bookings. Here the one more try for a read is in `PicktimeClient` itself, not a handler on the read client, so it can never reach a booking. The booking client follows no redirect, because that would send the booking again, and keeps no cookies, because they would link one archer to the next.
 * `PicktimeAutomation.AzureFunctions/Extensions/TelemetryExtensions.cs` and `host.json`: how it sends every log line to Application Insights.
 * `portfolio`: ESLint, Prettier, TypeScript, Vitest and Playwright setup, `ci.yml` and `dependabot.yml`.
 * `docs/design/booking-page.html`: the look, and the rules for choosing a half-target. It is a reference, as spec section 4 says. Its styles are carried over. Its script is written again as tested TypeScript.
@@ -122,7 +124,7 @@ GET /api/week?fresh=2026-12-22,2026-12-24
 * `days` always has 8 entries, today first, in London time. `free` has all 8 half-targets, and holds start hours. The example is shortened.
 * `fresh` names the days to read from Picktime again, as spec section 6.4 needs after a booking. A day outside the 8 is ignored.
 * The status is 200 even when no day loaded. The page then shows "Picktime isn’t answering".
-* A call with `fresh` and its own `Headers` entry gets 400 with Problem Details (section 6). A call without `fresh` has no limit, so it is not checked.
+* A call with `fresh` and its own `Headers` entry, or with any body, gets 400 with Problem Details (section 6). A call without `fresh` has no limit, so it is not checked.
 
 **Book one hour**
 
@@ -177,7 +179,7 @@ Approved in the design. This plan adds nothing to it.
 
 ### 4.1 Reading a day from Picktime
 
-Each read has 5 seconds, and is tried once more when it fails. The whole week has 20 seconds. A day with any half-target missing is `loaded: false`.
+Each read has 5 seconds, and is tried once more when it fails. The whole week has 20 seconds, counted for each day from the start of its read. A day with any half-target missing is `loaded: false`.
 
 | Situation | Behaviour |
 | --- | --- |
@@ -195,7 +197,7 @@ The booking has 25 seconds, which leaves time inside Azure's 45. **It is never s
 | 200 with `status: false`, and the message says the time overlaps | Taken |
 | 200 with `status: false`, and any other message | Not booked |
 | 401, 403 or any other 4xx | Not booked |
-| 5xx, network error, timeout, or a 200 with a body that cannot be read | Not known |
+| 5xx, network error, timeout, a 200 with a body that cannot be read, or any other status, such as a redirect | Not known |
 | The archer closes the page | The call to Picktime carries on to its end, so that the outcome is logged |
 | Fair-use limit reached | 429, and nothing is sent to Picktime |
 | Unexpected error in the API | 500 with a general message. The page shows Not known. |
@@ -223,6 +225,8 @@ Application Insights, turned on for the Static Web App. The functions write with
 | Fair-use limit reached | The count only, not the address |
 
 * The HTTP client's own log lines are kept at Warning and above. Otherwise each week read writes 256 lines, and the daily cap in section 8.1 stops the log.
+* Picktime writes the message, so it could repeat what the archer typed. The names, the email and the token are taken out of it before it is logged.
+* When Picktime gives no answer that can be read, the line holds the app's own words for it, in place of the message.
 * Never logged: names, emails, the token, the visitor's address, or any part of a booking answer except its message.
 * To see why bookings fail, the owner opens **Logs** in Application Insights and runs a saved query. The README holds it. Many "Auth token validation error" lines mean that the token must be replaced.
 
@@ -241,8 +245,8 @@ Application Insights, turned on for the Static Web App. The functions write with
 | Search engines | `X-Robots-Tag: noindex, nofollow` on the page. The API sends the same header itself, because Azure's global headers do not reach API answers. |
 | Caching | `Cache-Control: no-store` on both API answers. |
 | Content type | `X-Content-Type-Options: nosniff` on every API answer, as on the page, so that a browser never reads an answer as a page. |
-| Repository | Public, as PicktimeAutomation is. That project already shows how Picktime's calls work. The README does not give the address of the live site. The deploy log prints it, so the deploy job uses the secret that holds it, and GitHub hides it in the log. GitHub does not promise to hide every value, so the first deploy's log is read, and deleted if it shows the address. `main` and the release branch are protected: changes only through a pull request, the tests must pass, and no force pushes. No one can bypass this. GitHub Free allows it only for a public repository. |
-| Dependencies | `dependabot.yml` for `npm`, `nuget` and `github-actions`, set up as in the owner's GitHub rules. CI fails on a known high vulnerability. Until the full app is on `main`, only alerts are on: `dependabot.yml` and security updates start with the full app, so that they do not update the bare version. |
+| Repository | Public, as PicktimeAutomation is. That project already shows how Picktime's calls work. The README and the About box do not give the address of the live site. The deploy log prints it, so the deploy job uses the secret that holds it, and GitHub hides it in the log. GitHub does not promise to hide every value, so the first deploy's log is read, and deleted if it shows the address. `main` and the release branch are protected: changes only through a pull request, the tests must pass, and no force pushes. No one can bypass this. GitHub Free allows it only for a public repository. |
+| Dependencies | `dependabot.yml` for `npm`, `nuget` and `github-actions`, set up as in the owner's GitHub rules. CI fails on a known high vulnerability. Dependabot does not update Azure Functions Core Tools in `ci.yml`, so the owner updates its version and checksum by hand. |
 
 ---
 
@@ -254,7 +258,7 @@ Application Insights, turned on for the Static Web App. The functions write with
 * TypeScript rules: Vitest, without a browser. Page parts: React Testing Library, with the API replaced by MSW.
 * Browser tests: Playwright, with axe for accessibility. CI runs Chromium, Firefox and WebKit. The owner's PC runs Chromium and WebKit, because Playwright's Firefox does not start there.
 * The browser tests use the built page, with the headers from `staticwebapp.config.json`, so that the content security policy is tested too. The clock is fixed and `/api` is replaced, so that the example week is always the same.
-* One set of browser tests uses the real API host and a **fake Picktime**, a small script that answers the two calls in spec section 5. It proves that the parts work together. CI installs Azure Functions Core Tools for this from its npm package.
+* One set of browser tests uses the real API host and a **fake Picktime**, a small script that answers the two calls in spec section 5. It proves that the parts work together. CI installs Azure Functions Core Tools for this from Microsoft's release on GitHub, and checks its checksum.
 * **No automatic test calls Picktime.** The owner makes the first real booking by hand.
 
 ### 7.2 Tests
@@ -276,8 +280,8 @@ Application Insights, turned on for the Static Web App. The functions write with
 | 12 | No log line has the name, email, token or address used in the test, for each outcome | 6.7 | Personal details in the log |
 | 13 | The app does not start without a token | 5.3 | Every booking fails and nobody knows why |
 | 14 | The worked examples, as rules, and the order for equally free half-targets | 6.3.4, 6.6 | The wrong half-target chosen |
-| 15 | With **Any**, equally free half-targets are all chosen over many tries | 6.3.4 | Every new archer sent to 1a |
-| 16 | The 3-hour warning shows for 4 hours in a row, and not for two blocks of 3 | 6.3.6 | A missing or false warning |
+| 15 | **Your target** starts on 1a, and offers the 8 half-targets only | 6.2.1 | A new archer with no target to pick with |
+| 16 | The 3-hour warning shows for 4 hours in a row, and for the same 3 hours on two half-targets, and not for two blocks of 3 | 6.3.6 | A missing or false warning |
 | 17 | The worked examples in the browser, from picking to the pop-up | 6.6 | The parts work alone but not together |
 | 18 | Bookings go one at a time and in time order. One that fails does not stop the rest. Two presses send each hour once | 6.4, 6.8 | Lost or double bookings |
 | 19 | A lost connection during booking shows Check email. The hour is not sent again when the connection returns | 6.4.3, 6.5 | An unclear hour shown as not booked, or booked twice |
@@ -302,12 +306,12 @@ After the first deployment, by hand:
 
 | # | Check | Spec |
 | --- | --- | --- |
-| A | The first visit after 30 minutes without use, timed 5 times, and a normal visit, timed 5 times. Done on 23 December 2026, from a computer and not on 4G. First visits took 5.3 to 11.4 seconds, and normal visits took 2.5 to 3.7 seconds | 6.7 |
+| A | The first visit after 30 minutes without use, timed 5 times, and a normal visit, timed 5 times. Each normal visit starts more than 45 seconds after the last read, so that it does not get the shared copy. Done with the bare version on 23 December 2026, from a computer and not on 4G. First visits took 5.3 to 11.4 seconds, and normal visits took 2.5 to 3.7 seconds | 6.7 |
 | B | Which request header, the original `X-Forwarded-For` value, or the connection holds the visitor's address, and that a visitor cannot forge it. Done on 23 December 2026, with a temporary function that is now removed. Section 6 holds the result | 6.7 |
 | C | The free hours match Picktime's own page, for 8 half-targets on 8 days | 9 |
 | D | One real booking by the owner, its email, and its line in the log. The owner then cancels it from the email | 9 |
-| E | The owner and their friend each book from their own phone, one of them in iPhone Safari | 6.7, 9 |
-| F | Cost analysis in the portal shows £0 one week after the bare version goes online, and again after the first month | 6.7, 9 |
+| E | The owner and their friend each book from their own phone, one of them in iPhone Safari. One of them also times a first visit and a normal visit on 4G | 6.7, 9 |
+| F | Cost analysis in the portal shows £0 one week after the bare version goes online, and again one month after the full app does | 6.7, 9 |
 
 ---
 
@@ -323,7 +327,7 @@ One resource group, in West Europe. The Static Web App's API is in East US 2: St
 | The API: the Static Web App's own Functions | Included in the Free plan, on Consumption hosting | 1 million calls and 400,000 GB-seconds a month, for all Function Apps in the subscription together | About 7,000 calls and 55,500 GB-seconds (14%) |
 | A budget in Cost Management, on the subscription | Part of the Azure account | Microsoft's pages show no price for it. The portal is checked when it is made. | One budget of £1 a month, which sends an email |
 | Application Insights, with its Log Analytics workspace | Pay as you go | 5 GB a month for the whole billing account, so it is shared with the owner's other projects. Kept 90 days at no charge | Up to about 1.3 GB if the API never sleeps, at about 30 KB a minute, measured on 23 December 2026. Most of it is Azure's own metrics. A daily cap of 0.05 GB, set on both, limits it to about 1.6 GB a month |
-| GitHub repository and Actions | Free | Test time on GitHub's standard machines is free for a public repository. 500 MB of stored builds and reports, shared by all the owner's repositories. | About 10 minutes for each run of the tests |
+| GitHub repository and Actions | Free | Test time on GitHub's standard machines is free for a public repository. 500 MB of stored builds and reports, shared by all the owner's repositories. | About 10 to 15 minutes for each run of the tests |
 
 * Application Insights is turned on from the Static Web App's **Application Insights** page. Microsoft's monitoring page says that this makes it in the Static Web App's resource group. Azure puts its workspace in a default resource group outside this project. So the owner makes a workspace named `log-pick-a-target` in this project's resource group, in East US 2 like Application Insights, and points Application Insights at it. Then the project's logs are deleted with the resource group, and the workspace's daily cap affects no other project.
 * **Whether the API can be billed is not clear.** Microsoft's pages for the Free plan list no charge for it. The pricing page says that such APIs run "at Azure Functions Consumption plan rates". So this plan treats it as billable above the allowance: $0.20 for each million calls, and $0.000016 for each GB-second.
@@ -344,7 +348,8 @@ One resource group, in West Europe. The Static Web App's API is in East US 2: St
 
 * The full app is built on a release branch, `release/booking-page`, and goes to `main` in one merge. Otherwise each finished part would go live by itself, and booking would be online before the page.
 * The deploy step is Microsoft's `Azure/static-web-apps-deploy` action, pinned to a commit.
-* To go back to an older version, revert the commit through a pull request.
+* To go back to an older version, revert the commit through a pull request. The release itself cannot be undone in this way: the bare version has no `e2e` job, and `main` requires that job. A fault in the full app is corrected with a new pull request.
+* To stop all booking at once, the owner deletes `Picktime__ScanToken` in the portal. The API then does not start, and the page says that Picktime isn't answering, with a link to it.
 * To replace the token, the owner changes the setting in the portal. No code change is needed.
 
 ---
@@ -362,4 +367,4 @@ One resource group, in West Europe. The Static Web App's API is in East US 2: St
 | 7 | Azure's Free plan has no uptime promise. | Low | Archers can always use Picktime itself. |
 | 8 | Someone attacks the API with a flood of calls, and the use goes above the free allowance. | Low | The limits on bookings and fresh reads, the shared copy, and the budget email. Azure offers no hard spending cap on a pay-as-you-go subscription. |
 | 9 | Safari on a real iPhone differs from WebKit in the tests. | Medium | Check E, before the app is shared. |
-| 10 | **Until the full app is on `main`, the bare version reads Picktime 64 times on each load.** It has no shared copy and no limit, so spec section 6.7 (Load on Picktime) is not met while it is online. | Low, while few people have the link | Accepted by the owner on 22 December 2026, until the full app is on `main`. The address is hidden in the deploy log (section 6), so only people who are given the link can find the site. |
+| 10 | Until the full app was on `main`, the bare version read Picktime 64 times on each load. | Settled | The full app replaced it, with the shared copy and the limits. |

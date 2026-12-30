@@ -29,7 +29,7 @@ public sealed class LondonDayTests
         using var provider = TestServices.Build(handler, time);
         var reader = provider.GetRequiredService<WeekReader>();
 
-        var week = await reader.ReadWeekAsync(CancellationToken.None);
+        var week = await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         var today = DateOnly.ParseExact(expectedToday, "yyyy-MM-dd", CultureInfo.InvariantCulture);
         var expectedDays = Enumerable.Range(0, 8).Select(today.AddDays).ToArray();
@@ -49,7 +49,7 @@ public sealed class LondonDayTests
         using var provider = TestServices.Build(handler, time);
         var reader = provider.GetRequiredService<WeekReader>();
 
-        var week = await reader.ReadWeekAsync(CancellationToken.None);
+        var week = await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         Assert.Contains(DateOnly.ParseExact(changeDay, "yyyy-MM-dd", CultureInfo.InvariantCulture), week.Days.Select(day => day.Date));
         foreach (var day in week.Days)

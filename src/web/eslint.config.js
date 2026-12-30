@@ -26,7 +26,12 @@ export default defineConfig(
         languageOptions: { globals: globals.browser },
     },
     {
-        files: ["vite.config.ts", "e2e/**/*.ts", "scripts/**/*.ts"],
+        files: [
+            "vite.config.ts",
+            "playwright.config.ts",
+            "e2e/**/*.ts",
+            "scripts/**/*.ts",
+        ],
         languageOptions: { globals: globals.node },
     },
     {

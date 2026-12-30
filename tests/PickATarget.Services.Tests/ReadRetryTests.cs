@@ -50,7 +50,7 @@ public sealed class ReadRetryTests
         using var provider = TestServices.Build(handler, new FakeTimeProvider(Now));
         var reader = provider.GetRequiredService<WeekReader>();
 
-        var week = await reader.ReadWeekAsync(CancellationToken.None);
+        var week = await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         Assert.AreEqual(2, CountReads(handler, FailingRead), "The first try and one more.");
         Assert.HasCount(65, handler.Requests, "The other 63 reads are sent once.");
@@ -78,7 +78,7 @@ public sealed class ReadRetryTests
         using var provider = TestServices.Build(handler, new FakeTimeProvider(Now));
         var reader = provider.GetRequiredService<WeekReader>();
 
-        var week = await reader.ReadWeekAsync(CancellationToken.None);
+        var week = await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         Assert.AreEqual(2, CountReads(handler, FailingRead));
         Assert.IsFalse(week.Days[0].Loaded);
@@ -106,7 +106,7 @@ public sealed class ReadRetryTests
         using var provider = TestServices.Build(handler, time);
         var reader = provider.GetRequiredService<WeekReader>();
 
-        var reading = reader.ReadWeekAsync(CancellationToken.None);
+        var reading = reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         Assert.IsTrue(await hungReads.WaitAsync(TimeSpan.FromSeconds(10)), "The first try was not sent.");
         time.Advance(TimeSpan.FromMilliseconds(4999));

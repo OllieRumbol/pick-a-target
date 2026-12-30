@@ -34,7 +34,7 @@ public sealed class WeekReaderTests
         using var provider = TestServices.Build(handler, new FakeTimeProvider(Now));
         var reader = provider.GetRequiredService<WeekReader>();
 
-        var week = await reader.ReadWeekAsync(CancellationToken.None);
+        var week = await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         Assert.HasCount(8, week.Days);
         var notLoaded = week.Days[3];
@@ -62,7 +62,7 @@ public sealed class WeekReaderTests
         using var provider = TestServices.Build(handler, new FakeTimeProvider(Now));
         var reader = provider.GetRequiredService<WeekReader>();
 
-        var week = await reader.ReadWeekAsync(CancellationToken.None);
+        var week = await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         CollectionAssert.AreEqual(
             Enumerable.Range(0, 8).Select(Today.AddDays).ToArray(),
@@ -89,7 +89,7 @@ public sealed class WeekReaderTests
         using var provider = TestServices.Build(handler, new FakeTimeProvider(Now));
         var reader = provider.GetRequiredService<WeekReader>();
 
-        var week = await reader.ReadWeekAsync(CancellationToken.None);
+        var week = await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { 7, 17, 22 }, week.Days[0].Free!["1a"].ToArray());
     }
@@ -109,7 +109,7 @@ public sealed class WeekReaderTests
         using var provider = TestServices.Build(handler, new FakeTimeProvider(Now));
         var reader = provider.GetRequiredService<WeekReader>();
 
-        var week = await reader.ReadWeekAsync(CancellationToken.None);
+        var week = await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         Assert.IsFalse(week.Days[0].Loaded);
         Assert.IsTrue(week.Days[1].Loaded);
@@ -131,7 +131,7 @@ public sealed class WeekReaderTests
         using var provider = TestServices.Build(handler, new FakeTimeProvider(Now));
         var reader = provider.GetRequiredService<WeekReader>();
 
-        await reader.ReadWeekAsync(CancellationToken.None);
+        await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         var record = WeekReaderLines(provider).Single();
         Assert.AreEqual(LogLevel.Warning, record.Level);
@@ -148,7 +148,7 @@ public sealed class WeekReaderTests
         using var provider = TestServices.Build(handler, new FakeTimeProvider(Now));
         var reader = provider.GetRequiredService<WeekReader>();
 
-        await reader.ReadWeekAsync(CancellationToken.None);
+        await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         var record = WeekReaderLines(provider).Single();
         Assert.AreEqual(LogLevel.Information, record.Level);
@@ -177,7 +177,7 @@ public sealed class WeekReaderTests
         using var provider = TestServices.Build(handler, new FakeTimeProvider(Now));
         var reader = provider.GetRequiredService<WeekReader>();
 
-        var week = await reader.ReadWeekAsync(CancellationToken.None);
+        var week = await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         Assert.AreEqual(16, mostAtOnce);
         Assert.IsTrue(week.Days.All(day => day.Loaded));
@@ -198,7 +198,11 @@ public sealed class WeekReaderTests
         using var provider = TestServices.Build(handler, time);
         var reader = provider.GetRequiredService<WeekReader>();
 
-        var bothReads = Task.WhenAll(reader.ReadWeekAsync(CancellationToken.None), reader.ReadWeekAsync(CancellationToken.None));
+        // The second archer has just booked on every day, so it does not share the first one's reads.
+        var allDaysFresh = Enumerable.Range(0, 8).Select(Today.AddDays).ToHashSet();
+        var bothReads = Task.WhenAll(
+            reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None),
+            reader.ReadWeekAsync(allDaysFresh, CancellationToken.None));
         await TestServices.AdvanceUntilDoneAsync(time, bothReads, TimeSpan.FromMilliseconds(250), TimeSpan.FromSeconds(60));
 
         var weeks = await bothReads;
@@ -224,7 +228,7 @@ public sealed class WeekReaderTests
         var reader = provider.GetRequiredService<WeekReader>();
         using var caller = new CancellationTokenSource();
 
-        var reading = reader.ReadWeekAsync(caller.Token);
+        var reading = reader.ReadWeekAsync(TestServices.NoFreshDays, caller.Token);
 
         // Stop only when all 16 reads have reached Picktime. The reads reach it one by one,
         // so a stop after the first read could come before the others were sent.

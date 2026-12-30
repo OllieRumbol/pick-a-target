@@ -19,6 +19,16 @@ internal static class PicktimeTimestamp
     }
 
     /// <summary>
+    /// The start of an hour as a number, such as <c>202612221700</c>.
+    /// </summary>
+    public static long StartOfHour(DateOnly date, int hour)
+    {
+        var startTime = date.ToDateTime(new TimeOnly(hour, 0)).ToString(Format, CultureInfo.InvariantCulture);
+
+        return long.Parse(startTime, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
     /// Reads a number such as <c>202612221700</c>. A number that is not a real date and time gives <c>false</c>.
     /// </summary>
     public static bool TryParse(long value, out DateTime dateAndTime)

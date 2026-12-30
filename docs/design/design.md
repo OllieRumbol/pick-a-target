@@ -4,7 +4,7 @@ Status: Approved on 21 December 2026, including the phone grid in two rows and t
 
 Date: 20 December 2026
 
-This document records the approved look and behaviour of the booking page, and why each choice was made. The clickable mock-up is the reference. Where this document and the mock-up differ, the mock-up wins, and this document must be corrected.
+This document records the approved look and behaviour of the booking page, and why each choice was made. The clickable mock-up is the reference. Where this document says that something is not in the mock-up, or was changed from it, this document wins. For any other difference, the mock-up wins, and this document must be corrected.
 
 ## 1. What is in this folder
 
@@ -78,7 +78,7 @@ The owner's example week, which the design must make easy:
 
 * First name, last name and email are required before booking. They are the fields Picktime needs.
 * The fields stop at the longest name and email that the app accepts, so there is no message for this.
-* **Your target** is the half-target you prefer. The app uses it first when it picks a target for you (section 6).
+* **Your target** is the half-target you prefer. The app uses it first when it picks a target for you (section 6). It starts on 1a for a new archer. The mock-up also offers **Any**, and starts on it.
 * The mock-up fills in "Robin", "Sample" and "robin@example.com" as sample text.
 
 ## 5. The grid
@@ -87,7 +87,8 @@ The owner's example week, which the design must make easy:
 
 * Eight days: today and the next seven. In the mock-up that is Sunday 20 to Sunday 27 December.
 * Hours down the side, one row for each start time, from 07:00 to 22:00.
-* Past hours today are a faint fill. You cannot pick them.
+* On screens of 840 px and over, the hours are less high when the window is low, so that more of the day shows. The hours and the gaps between them look equal on a screen at 125%, 150% or 175%. In the mock-up they can differ by one pixel.
+* Past hours today are a small dash, with no fill. You cannot pick them. The mock-up shows a faint fill, which looks almost the same as a free hour in dark mode.
 
 ### Week view
 
@@ -97,26 +98,29 @@ Days go across and hours go down. Each hour on each day is one cell.
 | --- | --- |
 | Eight bars in four pairs | Each pair is one target. The left bar is "a", the right bar is "b". A grey bar is free. A red bar is booked. On screens of 600 px and over, the pairs are in one row. On phones they are in two rows: targets 1 and 2 above, 3 and 4 below. |
 | Red with the word "Full" | All eight half-targets are booked. You cannot pick it. |
-| Gold with a target name, such as "2a" | Your pick, on that half-target. |
-| Faint fill | The hour has passed. |
+| Gold with a target name, such as "2a" | Your pick, on that half-target. Two picks in one hour show both names, "2a 2b". Three or more show the first name and a count, "2a +2", because more names do not fit on a phone. The mock-up shows every name. A screen reader says them all, "targets 2a, 3a, 4b". |
+| A small dash | The hour has passed. The key does not explain it. |
 
 * Pointing at a cell shows the free half-targets, for example "Free: 1a, 2a, 3a". Screen readers read the same list.
-* Pressing a day heading (such as "Tue 22") opens that day in day view.
+* Pressing a day heading (such as "Tue 22") opens that day in day view. A screen reader says "Open Tue 22", so that an archer can also say the words on the button. The mock-up says the full date.
+* The day headings stay at the top of the screen while the hours scroll, so that you can always see which day a column is. Not in the mock-up.
 * The heading shows the dates, for example "20 to 27 December". A week in two months shows both, for example "27 December to 3 January". Not in the mock-up.
 
 ### Day view
 
 One day, with the eight half-targets across: 1a, 1b, 2a, 2b, 3a, 3b, 4a, 4b.
 
+* A button for each of the eight days sits over the grid. Pressing one shows that day. A screen reader calls the row "Days", which the mock-up leaves out.
 * A small target picture sits over each pair.
-* Each cell is one hour on one half-target: grey free, red with stripes booked, gold your pick, faint past.
+* The names 1a to 4b stay at the top of the screen while the hours scroll, so that you can always see which half-target a column is. Not in the mock-up.
+* Each cell is one hour on one half-target: grey free, red with stripes booked, gold your pick, a small dash past.
 * A **Booked** column on the right counts how many half-targets are booked in that hour. The number is red when more than 5 of 8 are booked.
 * The heading is the full date, for example "Tuesday 22 December".
 
 ### The key
 
 * **Week view:** four pairs of bars, numbered 1 to 4, with pair 3 showing its left bar red. Next to them: "Each pair of bars is one target." and "Left bar a, right bar b." Then **Free**, **Booked, like 3a here**, and **Your pick**.
-  * On screens 1024 px or wider, the key sits on the same line as the dates, at the far right.
+  * On screens 1024 px or wider, the key sits on the same line as the dates, at the far right. In a week with two months, such as "30 December to 6 January", there is not always room. Then the key sits on its own row under the dates. The mock-up has no such week.
   * On narrower screens, it sits on its own row under the dates.
   * On phones, its four pairs are in two rows, the same shape as the cells.
 * **Day view:** **Free**, **Booked**, **Your pick** and **Past**, beside the date. On narrow screens it moves under the date.
@@ -128,13 +132,17 @@ There are two ways to pick, and they can be mixed.
 ### In the grid
 
 * **With a mouse:** press and drag over hours to pick several at once. Dragging from a picked hour unpicks.
-* **With a finger:** tap each hour. Tapping does not drag, so the page still scrolls.
+* **With a finger:** tap each hour. Tapping does not drag, so the page still scrolls. An hour that a tap unpicks keeps no blue edge. In day view, the space beside an "a" takes taps too, so each half has the same room. The mock-up does neither.
+* **With the keyboard:** Enter or Space picks an hour, and unpicks it.
 * In day view you pick the exact half-target.
 * In week view the app picks the half-target for you, in this order:
   1. The half-target you picked for the hour before or after, so a run stays on one target.
   2. **Your target**.
   3. The half-target that is free for the most time around that hour: the 2 hours before it and the 2 hours after it. When several are equal, the first in the order 1a to 4b.
-* With **Your target** on **Any**, step 2 is left out, and equally free half-targets are chosen at random.
+* In week view, picked hours in a row stay on one half-target where they can. Not in the mock-up.
+  * When the new hour cannot go on the half-target of the others, the app looks for one that is free for all of them, and moves them there. It takes **Your target** when that is free for all of them, else the first in the order 1a to 4b. For example, **Your target** is 2b, and 2b is booked at 19:00. Picking 17:00, 18:00 and 19:00 gives 1a for all three.
+  * When none is free for all of them, the hours that are picked already stay where they are.
+  * A half-target that you picked in day view never moves.
 
 ### With "Add hours by day and time" (week view)
 
@@ -147,31 +155,36 @@ There are two ways to pick, and they can be mixed.
 * The message says what happened, for example: "Added 2 hours. Sat 26: on 1a, as 2b is booked."
 * Adding the same days and times again adds nothing.
 * The day buttons clear after each add.
+* After an add, the keyboard goes to the message, because the button is off. If the Book bar hides part of the message, the page moves until all of it shows. The mock-up does neither. For a screen reader, the card's title is at the same level as the dates over the week.
 
 ### Your picks in the Book bar
 
 * Hours next to each other on the same half-target join into one gold chip, for example "Tue 22, 2a, 17:00 to 20:00".
 * The **×** on a chip removes that run. **Clear**, at the right of the chips, removes every pick. It shows only when something is picked.
+* For the keyboard and a screen reader, four things differ from the mock-up. The ring on the **×** is dark and inside the chip, so that the row does not cut it off. After a **×** or **Clear**, the keyboard goes to the next chip, or to the message in the bar. The **×** also says the time, for example "Remove Tuesday 22 December, target 2a, 17:00 to 20:00". The row of chips is called "Your picks".
 * With nothing picked, the bar says "Pick the hours you want." and the **Book** button is grey and does nothing.
 * The button counts the hours, for example **Book 6 hours**.
 
 ### The club's 3-hour limit
 
-* If you pick more than 3 hours in a row on one day, the bar shows: "Tuesday 22 December has more than 3 hours in a row. The club asks for 3-hour blocks. You can still book."
+* If you pick more than 3 hours in one unbroken stretch of a day, counting the hours on every target, the bar shows: "Tuesday 22 December has more than 3 hours at a time, counting all targets. The club asks for 3-hour blocks. You can still book."
+* The same hour on two targets counts as 2 hours. So 3a and 3b, both 11:00 to 14:00, show the warning.
+* The mock-up and its pictures show an earlier rule and text: only more than 3 hours in a row.
 * This is a warning only. Booking still works.
 
 ## 7. Booking
 
-1. Press **Book**.
+1. Press **Book**, or press Enter in First name, Last name or Email. With nothing picked, Enter does nothing, as the button is off. In the mock-up Enter never books.
 2. The app checks your details.
    * If a field is empty, or the email does not look like an email, that field gets a red edge and the cursor moves to it.
    * The bar shows, for example: "Add your first name and email address at the top, then press Book again."
-   * Nothing is booked. The message clears as soon as the details are complete.
+   * Nothing is booked. The message names only what is still wrong, and clears as soon as the details are complete. The mock-up keeps its first words until then.
 3. A pop-up opens with the title "Booking 6 hours" and one row for each hour, for example "Tue 22 Dec, 2a, 17:00".
    * Each row shows **Waiting**, then **Booking…**, then its result: **Booked** (green), **Taken** or **Not booked** (red edge), or **Check email** (amber edge).
    * The note says: "Keep this page open. Each hour takes a few seconds."
    * The pop-up cannot be closed while it books.
-4. When it ends:
+   * The keyboard can move to the list and scroll it. In the mock-up it cannot.
+4. When it ends, the list shows the first hour that is not booked, or its top when every hour is booked. The title and **Done** stay in view. Not in the mock-up.
 
 | Result | Title | Note |
 | --- | --- | --- |
@@ -189,21 +202,24 @@ There are two ways to pick, and they can be mixed.
 | **Check email** | "Check email: we got no answer, so it may be booked. Look for Picktime’s email before you try again." |
 
 5. Press **Done**. The page refreshes: your picks clear, and the hours you booked show as booked.
+   * After **Done**, the keyboard goes to the message in the bar. Not in the mock-up.
+
+The message about picks that have gone comes before the message about your details and the 3-hour warning. It stays until the picks change or **Book** is pressed. Not in the mock-up.
 
 ### While it loads, and when Picktime does not answer
 
 | Case | What the page shows |
 | --- | --- |
-| Loading | The days and hours, with plain cells that pulse. The bar says "Loading this week’s bookings…". You can fill in your details, but not pick. |
+| Loading | The days and hours, with plain cells that pulse. The bar says "Loading this week’s bookings…". You can fill in your details, but not pick. An hour that has passed looks past, and a screen reader says "past". The mock-up says "loading". In day view a screen reader also says the half-target, which the mock-up leaves out. |
 | Picktime does not answer | In place of the grid: "Picktime isn’t answering", with **Try again** and **Open Picktime**. The bar says "Booking isn’t possible right now." |
 | One day did not load | A line over the grid, "Wed 23 didn’t load, so you can’t pick those hours yet.", with **Try again**. That day shows "?" in each hour. The other days work. In day view, that day shows "Wed 23 didn’t load". |
-| You come back to the page, and a pick has been taken | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has just been booked, so it is no longer in your picks." For several: "2 hours have just been booked, so they are no longer in your picks: Tue 22, 2a, 18:00 and Thu 24, 1b, 17:00." Not in the mock-up. |
-| You come back to the page, and a picked hour has started | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has started, so it is no longer in your picks." Not in the mock-up. |
+| You come back to the page, and a pick has been taken | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has just been booked, so it is no longer in your picks." For several: "2 hours have just been booked, so they are no longer in your picks: Tue 22, 2a, 18:00 and Thu 24, 1b, 17:00." Hours in a row on one half-target join, as in the chips: "Tue 22, 2a, 17:00 to 20:00". Not in the mock-up. |
+| You come back to the page, and a picked hour has started | The pick is removed, and the bar says "Tue 22, 2a, 18:00 has started, so it is no longer in your picks." For several: "2 hours have started, so they are no longer in your picks: Tue 22, 2a, 17:00 to 19:00." When other picks have been taken, that sentence comes first. Not in the mock-up. |
 | A later read fails while the week is on screen | The week stays. A line over the grid says "Couldn’t get the latest bookings. These are from 17:05.", with **Try again**. Not in the mock-up. |
 
 ### Your saved details
 
-* On a first visit the fields are empty, and **Your target** is on **Any**.
+* On a first visit the fields are empty, and **Your target** is on 1a.
 * After a booking, a line under the grid says "Your details are saved on this device only." with **Forget me**. That clears the four fields, and the line goes away.
 
 ## 8. The look
@@ -216,7 +232,7 @@ The main colour is **Cobalt**, `#2343d6`. It is used for:
 * the **Book** and **Done** buttons, filled,
 * the **Add these hours** button, as an outline (`#a3b2ff` in dark mode, so it can be read),
 * the chosen day buttons, filled,
-* the ring when you point at a free hour, and the focus ring,
+* the ring when you point at a free hour, and the focus ring. On the band the focus ring is white, so that it shows. Round an hour it shows whole, where the mock-up covers part of it,
 * the chosen **Day** or **Week** is white on the band, with dark text,
 * a light tint on the page background (7%), the fields and the grid cells.
 
@@ -255,6 +271,8 @@ These colours mean the same thing everywhere, whatever the main colour:
 
 A target roundel from the outside in: white, black, blue `#1c9ad6`, red `#d62839`, gold `#ffd400`.
 
+The icon in the browser tab is the same roundel, without its outline, on a cobalt square with rounded corners. It is `src/web/public/favicon.svg`.
+
 ### Sizes for fingers
 
 * On phones, fields and buttons are at least 44 px high. On screens 1024 px or wider, the fields are 42 px high.
@@ -272,7 +290,8 @@ The mock-up was checked at 360, 375, 600, 840, 1024, 1280 and 1600 px, in light 
 | Under 840 px | Day buttons show the day name over the date. The day view shows a red square instead of the word **Booked** over the count column. |
 | 600 px and over | The Book button sits beside the chips. |
 | 840 px and over | Day buttons show the name and date on one line. The day view shows the word **Booked** over the count column. |
-| 1024 px and over | Your details on one line. The "Add hours" card on one row. The week key beside the dates. |
+| 1024 px and over | Your details on one line. The week key beside the dates, when there is room. |
+| 1100 px and over | The "Add hours" card on one row. In the mock-up this starts at 1024 px, where a day such as "Wed 30" does not fit in its button. |
 
 ## 10. Pictures
 
@@ -288,7 +307,7 @@ All pictures use the owner's example week, unless the name says otherwise.
 | `pictures/day-desktop.png` | Day view of Tuesday 22, with the picked hours in gold |
 | `pictures/day-desktop-dark.png` | The same, in dark mode |
 | `pictures/day-phone-whole-page.png` | Day view on a phone, the whole page |
-| `pictures/first-visit-desktop.png`, `first-visit-phone.png` | A first visit: empty details, and **Any** target |
+| `pictures/first-visit-desktop.png`, `first-visit-phone.png` | A first visit: empty details. The page starts on 1a, not on **Any** |
 | `pictures/loading-desktop.png`, `loading-phone.png` | While the bookings load |
 | `pictures/picktime-down-desktop.png`, `picktime-down-phone.png` | Picktime does not answer |
 | `pictures/one-day-missing-desktop.png`, `one-day-missing-phone.png` | Wednesday did not load |

@@ -1,0 +1,70 @@
+* {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+/* The day headings of the week cover the top of the screen. This keeps a control clear of them
+   when the keyboard moves there. The headings are 49px high, and the ring needs a little more. */
+html {
+    scroll-padding-top: 56px;
+    --bar-space: 226px;
+}
+
+/* The names of the picks that have gone need more room. This is enough for 12 hours. */
+html:has(footer [data-gone]) {
+    --bar-space: 314px;
+}
+
+/* The same for the Book bar at the bottom, with the 3-hour warning and a scrollbar under the
+   chips. Not a padding of the page: that would also scroll the page for the buttons of the bar. */
+:is([tabindex], button, a, input, select):not(footer *, dialog *) {
+    scroll-margin-bottom: var(--bar-space);
+}
+
+/* The Book button sits beside the picks, and the warning takes two lines at most. */
+@media (min-width: 600px) {
+    html {
+        --bar-space: 144px;
+    }
+
+    html:has(footer [data-gone]) {
+        --bar-space: 188px;
+    }
+}
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 16px/1.45 var(--text);
+    overflow-x: clip;
+}
+
+/* The main part fills the space that is left, so the Book bar is always at the bottom. */
+#root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 3px solid var(--act-line);
+    outline-offset: 2px;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+}

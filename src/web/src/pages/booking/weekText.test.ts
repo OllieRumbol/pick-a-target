@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dayLabel, hoursText } from "./weekText";
+import {
+    dayLabel,
+    dayMonthLabel,
+    hourCount,
+    joinWords,
+    longDayLabel,
+    weekLabel,
+} from "./weekText";
 
 describe("dayLabel", () => {
     it.each([
@@ -9,6 +16,23 @@ describe("dayLabel", () => {
         { date: "2027-03-28", label: "Sun 28" },
     ])("gives $label for $date", ({ date, label }) => {
         expect(dayLabel(date)).toBe(label);
+    });
+});
+
+describe("dayMonthLabel", () => {
+    it.each([
+        { date: "2026-12-22", label: "Tue 22 Dec" },
+        { date: "2027-01-03", label: "Sun 3 Jan" },
+        { date: "2027-03-28", label: "Sun 28 Mar" },
+    ])("gives $label for $date", ({ date, label }) => {
+        expect(dayMonthLabel(date)).toBe(label);
+    });
+});
+
+describe("hourCount", () => {
+    it("says one hour, and several hours", () => {
+        expect(hourCount(1)).toBe("1 hour");
+        expect(hourCount(6)).toBe("6 hours");
     });
 });
 
@@ -24,16 +48,43 @@ describe("dayLabel on a device in another time zone", () => {
             vi.stubEnv("TZ", timeZone);
 
             expect(dayLabel("2026-12-22")).toBe("Tue 22");
+            expect(longDayLabel("2026-12-22")).toBe("Tuesday 22 December");
         },
     );
 });
 
-describe("hoursText", () => {
-    it("lists the start hours as times", () => {
-        expect(hoursText([7, 8, 17])).toBe("07:00, 08:00, 17:00");
+describe("longDayLabel", () => {
+    it.each([
+        { date: "2026-12-22", label: "Tuesday 22 December" },
+        { date: "2027-01-03", label: "Sunday 3 January" },
+    ])("gives $label for $date", ({ date, label }) => {
+        expect(longDayLabel(date)).toBe(label);
+    });
+});
+
+describe("weekLabel", () => {
+    it("names the month once for a week in one month", () => {
+        expect(weekLabel(["2026-12-20", "2026-12-21", "2026-12-27"])).toBe(
+            "20 to 27 December",
+        );
     });
 
-    it("says when no hour is free", () => {
-        expect(hoursText([])).toBe("no free hours");
+    it("names both months for a week in two months", () => {
+        expect(weekLabel(["2026-12-27", "2026-12-28", "2027-01-03"])).toBe(
+            "27 December to 3 January",
+        );
+    });
+});
+
+describe("joinWords", () => {
+    it.each([
+        { words: ["Wed 23"], text: "Wed 23" },
+        { words: ["Wed 23", "Thu 24"], text: "Wed 23 and Thu 24" },
+        {
+            words: ["Wed 23", "Thu 24", "Fri 25"],
+            text: "Wed 23, Thu 24 and Fri 25",
+        },
+    ])("gives $text", ({ words, text }) => {
+        expect(joinWords(words)).toBe(text);
     });
 });

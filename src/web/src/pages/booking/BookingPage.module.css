@@ -1,0 +1,74 @@
+.main {
+    flex: 1;
+    padding: 16px var(--side) 18px;
+}
+
+.days {
+    margin-bottom: 12px;
+}
+
+.card {
+    background: var(--bg);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+}
+
+/* The heading, with the key beside it when there is room. */
+.top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+/* The key of the week is bigger, so it is always under the heading on a narrow screen. */
+.stacked {
+    flex-flow: column nowrap;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+}
+
+.top h2 {
+    font: 600 22px/1.1 var(--head);
+    letter-spacing: -0.01em;
+}
+
+/* A wider card with less padding, so that the grid has more room. */
+@media (max-width: 599px) {
+    .main {
+        padding-inline: 8px;
+    }
+
+    .card {
+        padding: 12px 6px;
+        border-radius: 14px;
+    }
+
+    .top {
+        padding-inline: 6px;
+    }
+}
+
+@media (min-width: 840px) {
+    .card {
+        padding: 12px 14px;
+    }
+}
+
+/* The key is beside the dates. In a week with two months, such as "30 December to 6 January",
+   there is not always room, and then the key is under them. */
+@media (min-width: 1024px) {
+    .days {
+        margin-bottom: 10px;
+    }
+
+    .stacked {
+        flex-flow: row wrap;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+}

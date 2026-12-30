@@ -21,7 +21,7 @@ public sealed class ReadRequestTests
         using var provider = TestServices.Build(handler, time);
         var reader = provider.GetRequiredService<WeekReader>();
 
-        await reader.ReadWeekAsync(CancellationToken.None);
+        await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         var expectedReads =
             from offset in Enumerable.Range(0, 8)
@@ -68,7 +68,7 @@ public sealed class ReadRequestTests
         using var provider = TestServices.Build(handler, time);
         var reader = provider.GetRequiredService<WeekReader>();
 
-        await reader.ReadWeekAsync(CancellationToken.None);
+        await reader.ReadWeekAsync(TestServices.NoFreshDays, CancellationToken.None);
 
         foreach (var request in handler.Requests)
         {

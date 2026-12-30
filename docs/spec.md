@@ -3,7 +3,7 @@
 > **What this document is for:** It answers *what are we building, and why?* It is agreed before any design or code, and it is the source of truth for requirements.
 
 Status: Approved on 21 December 2026
-Last updated: 2026-12-22
+Last updated: 2026-12-30
 
 The approved look, wording and page behaviour are in `docs/design/design.md`, called "the design" here. This document does not repeat them.
 
@@ -53,7 +53,7 @@ Some archers do not use the club's booking system, because it takes too long. Th
 
 ## 4. Current state of the code
 
-The API reads the week from Picktime, and a bare page shows the free hours. Booking, the shared reads and the designed page are not built yet. The design has a clickable mock-up with invented bookings. It is a reference, not code to build on.
+The app is built: the designed page, booking and the shared reads. The design has a clickable mock-up with invented bookings. It is a reference, not the app's code.
 
 ---
 
@@ -201,7 +201,7 @@ These are visible to anyone who opens the club's public booking page.
 
 ### 6.2 Your details
 
-1. First name, last name and email are required. **Your target** is **Any** or one of the 8 half-targets. It starts on **Any** for a new archer.
+1. First name, last name and email are required. **Your target** is one of the 8 half-targets. It starts on 1a for a new archer.
 2. WHEN a required detail is missing or the email is not valid, THE SYSTEM SHALL book nothing and say what to fix (the design, section 7). A valid email has the form `name@domain.ending`, with no spaces. A name can have at most 50 characters, and an email at most 254.
 3. WHEN an archer books with valid details, THE SYSTEM SHALL remember the first name, last name, email and **Your target** in that browser, and fill them in on the next visit.
 4. An archer can press **Forget me**. THE SYSTEM SHALL then clear the four details from the page and from that browser.
@@ -212,9 +212,9 @@ These are visible to anyone who opens the club's public booking page.
 1. An archer can pick hours in the grid, or with "Add hours by day and time". The design, section 6, gives the rules for both, including how the app chooses a half-target.
 2. An archer can only pick an hour that is free.
 3. Picks on different days and half-targets SHALL go into one booking.
-4. WHEN **Your target** is **Any**, THE SYSTEM SHALL choose the half-target that is free for the most of the time wanted. WHEN several are equally free, it SHALL choose one of them at random, so that new archers are not all sent to the same target. WHEN **Your target** is a half-target that is booked, and several others are equally free, it SHALL choose the first of them in the order 1a to 4b.
+4. WHEN **Your target** is booked, and several other half-targets are equally free, THE SYSTEM SHALL choose the first of them in the order 1a to 4b.
 5. An archer can remove one pick, or clear every pick with one press. This changes picks only, never hours that are already booked.
-6. WHEN an archer picks more than 3 hours in a row on one day, THE SYSTEM SHALL warn that the club asks for 3-hour blocks. This is a warning only. **Book** still books every picked hour.
+6. WHEN an archer picks more than 3 hours in one unbroken stretch of a day, counting the hours on every half-target, THE SYSTEM SHALL warn that the club asks for 3-hour blocks. An hour picked on two half-targets counts as 2 hours. This is a warning only. **Book** still books every picked hour.
 
 ### 6.4 Booking
 
@@ -243,9 +243,10 @@ The owner's example week, on Sunday 20 December 2026, with **Your target** set t
 | Add Tue 22 and Thu 24, 17:00 to 20:00 | 4 hours added. Tuesday is on 2a, because 2b is booked. Thursday has 17:00 on 1b, and the message says 18:00 and 19:00 are full. |
 | Add Sat 26 and Sun 27, 19:00 to 20:00 | 2 hours added. Saturday is on 1a, because 2b is booked. Sunday is on 2b. |
 | Add the same days and times again | Nothing is added |
-| Set **Your target** to **Any**, then add Wed 23, 07:00 to 09:00, when all 8 are free | 2 hours added, both on the same half-target. It can be any of the 8. |
+| Add Wed 23, 07:00 to 09:00, when all 8 are free | 2 hours added, both on 2b |
 | Pick Tue 22, 17:00 to 21:00 | The 3-hour warning shows. **Book** still books all 4 hours. |
 | Pick Tue 22, 10:00 to 13:00 and 17:00 to 20:00 | No warning. These are two 3-hour blocks. |
+| Pick Tue 22, 11:00 to 14:00, on both 3a and 3b | The 3-hour warning shows. **Book** still books all 6 hours. |
 | Press **Book** for the 6 hours added in the first two rows | 6 hours are booked, one result for each |
 | Press **Book** with no email | Nothing is booked. The email field is marked. |
 | Press **Book**, and someone took Tue 18:00 first | 5 hours are booked. Tue 18:00 shows Taken. |
@@ -254,7 +255,7 @@ The owner's example week, on Sunday 20 December 2026, with **Your target** set t
 
 | Subject | Requirement |
 | --- | --- |
-| Speed | The whole week shows within 5 seconds on a 4G phone connection. The first visit after a quiet time can take up to 15 seconds, and the page shows that it is loading. |
+| Speed | The whole week shows within 5 seconds on a 4G phone connection. The first visit after a quiet time can take up to 15 seconds, and the page shows that it is loading. Each kind of visit is timed 5 times from a computer, and once on 4G. Every one must be within its limit. |
 | Freshness | The grid is never more than 60 seconds old when the page opens. |
 | Load on Picktime | Archers who open the page within 45 seconds of each other share one set of reads, so more users do not mean 64 more calls each. |
 | Cost | £0 a month, within free allowances. |
