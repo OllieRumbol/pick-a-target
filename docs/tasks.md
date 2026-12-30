@@ -269,7 +269,7 @@ Base branch: `release/booking-page`
     - Outside this task, at the owner's request: an hour that has passed is a small dash in both views (design section 5).
     - Evidence: pull request #18
 
-- [ ] **T15: Book the picks**
+- [x] **T15: Book the picks**
   - Refs: spec 6.1 rule 7, 6.2 rules 2 and 3, 6.4, 6.5, 6.8; design 7; plan 3.3 (Book one hour), 3.5 (One hour in each booking call), 4.2, 4.3
   - Depends on: T8, T14
   - Done when:
@@ -281,16 +281,10 @@ Base branch: `release/booking-page`
     - Tests 17, 18, 19, 20, 22 and 32 pass.
   - Verify: `npm run check` and `npm run e2e` in `src/web`
   - Notes:
-    - Checkpoint, 30 December 2026: built and committed. `Verify` passed: 287 unit tests and 299 browser tests. 31 rules were each broken once, and a test caught each one. Next: the reviews.
+    - Seven approved differences from the mock-up are in design section 7.
     - For T16: `fakeApi` in `e2e/booking.spec.ts` is a stateful week and booking API for browser tests.
-    - No difference from the spec or the plan. Differences from the design:
-
-      | Old | New | Answer |
-      | --- | --- | --- |
-      | Design 7 has words for one started hour only | "2 hours have started, so they are no longer in your picks: Tue 22, 2a, 17:00 and Tue 22, 2a, 18:00." | Approved, 30 December 2026 |
-      | No words for picks that went for both reasons | The booked sentence, then the started sentence | Approved, 30 December 2026 |
-      | Mock-up: the details message keeps its first words until all details are right | It names only what is still wrong | Approved, 30 December 2026 |
-      | Mock-up: the keyboard cannot reach the list in the pop-up | It can, so that it can scroll a long list | Approved, 30 December 2026 |
+    - For T16: a new, longer message in the Book bar needs more room in `global.css` (`--bar-space`).
+    - Evidence: pull request #24
 
 - [ ] **T16: Check the whole app together**
   - Refs: spec 6.6, 6.7 (Accessibility, Browsers); plan 2, 7.1, 7.2
