@@ -87,6 +87,7 @@ The owner's example week, which the design must make easy:
 
 * Eight days: today and the next seven. In the mock-up that is Sunday 20 to Sunday 27 December.
 * Hours down the side, one row for each start time, from 07:00 to 22:00.
+* On screens of 840 px and over, the hours are less high when the window is low, so that more of the day shows. The hours and the gaps between them look equal on a screen at 125%, 150% or 175%. In the mock-up they can differ by one pixel.
 * Past hours today are a small dash, with no fill. You cannot pick them. The mock-up shows a faint fill, which looks almost the same as a free hour in dark mode.
 
 ### Week view

@@ -66,10 +66,14 @@
     }
 }
 
-/* On a wide screen the rows shrink, so that the whole week fits the height of the screen. */
+/* On a wide screen the rows shrink, so that the whole week fits the height of the screen. An hour
+   and its gap of 4px are a multiple of 4px, for the same reason as in day view. */
 @media (min-width: 840px) {
     .grid {
-        --cell-height: clamp(22px, calc((100vh - 436px) / 16), 38px);
+        --cell-height: calc(
+            round(down, clamp(28px, (100vh - 436px) / 16 + 4px, 40px), 4px) -
+                4px
+        );
 
         grid-template-columns: 60px repeat(8, minmax(0, 1fr));
     }
