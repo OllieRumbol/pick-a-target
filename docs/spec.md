@@ -3,7 +3,7 @@
 > **What this document is for:** It answers *what are we building, and why?* It is agreed before any design or code, and it is the source of truth for requirements.
 
 Status: Approved on 21 December 2026
-Last updated: 2026-12-22
+Last updated: 2026-12-30
 
 The approved look, wording and page behaviour are in `docs/design/design.md`, called "the design" here. This document does not repeat them.
 
@@ -53,7 +53,7 @@ Some archers do not use the club's booking system, because it takes too long. Th
 
 ## 4. Current state of the code
 
-The API reads the week from Picktime, and a bare page shows the free hours. Booking, the shared reads and the designed page are not built yet. The design has a clickable mock-up with invented bookings. It is a reference, not code to build on.
+The app is built: the designed page, booking and the shared reads. The design has a clickable mock-up with invented bookings. It is a reference, not the app's code.
 
 ---
 
@@ -255,7 +255,7 @@ The owner's example week, on Sunday 20 December 2026, with **Your target** set t
 
 | Subject | Requirement |
 | --- | --- |
-| Speed | The whole week shows within 5 seconds on a 4G phone connection. The first visit after a quiet time can take up to 15 seconds, and the page shows that it is loading. |
+| Speed | The whole week shows within 5 seconds on a 4G phone connection. The first visit after a quiet time can take up to 15 seconds, and the page shows that it is loading. Each kind of visit is timed 5 times from a computer, and once on 4G. Every one must be within its limit. |
 | Freshness | The grid is never more than 60 seconds old when the page opens. |
 | Load on Picktime | Archers who open the page within 45 seconds of each other share one set of reads, so more users do not mean 64 more calls each. |
 | Cost | £0 a month, within free allowances. |

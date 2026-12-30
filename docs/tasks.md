@@ -113,7 +113,7 @@ Goal: a plain page on Azure shows the real free hours. We know that Azure can ru
     - Check B is done. Plan 6 holds the result. It was measured from one internet connection, over IPv4. The site does not answer over IPv6.
     - Check A is done. Plan 7.2 holds the result, and plan 9 (risk 1) holds the owner's decision. The logs showed that the API slept before each first visit. It sleeps after 20 to 25 minutes without use.
     - Check F is £0 for the first week. The logs were 9.5 MB on the busiest day and 0.8 MB or less on each other day. The cap is 50 MB a day. Only the bare version was online then, so compare again after T18.
-    - For T18 or later: check F is due again after the first month, about 22 January 2027.
+    - For T20: check F is due again, one month after T17.
     - Evidence: pull requests #9, #10 and #25.
 
 ---
@@ -296,43 +296,59 @@ Base branch: `release/booking-page`
 Goal: the owner and their friend book with it.
 
 - [ ] **T17: Put the full app online**
-  - Refs: plan 2, 6 (Dependencies), 7.2 (check A), 8.2; spec 5.3, 6.7 (Speed)
+  - Refs: plan 2, 6 (Dependencies), 7.2 (check A), 8.2; spec 4, 5.3, 6.7 (Speed); design, introduction
   - Depends on: T6, T16
+  - Order of work:
+    1. A pull request into `release/booking-page` holds `dependabot.yml` and the corrected documents.
+    2. The owner adds the token in the portal.
+    3. The owner merges the release pull request into `main`, with a merge commit.
+    4. The owner turns on Dependabot security updates and grouped security updates.
+    5. A small pull request into `main` records check A and ticks this task.
   - Done when:
-    - The owner has added the token in the portal, before the merge.
+    - The owner has added the token in the portal, before the merge. A query that returns only the names of the settings shows it.
     - `release/booking-page` is merged into `main`, and the live site shows the full page.
     - `dependabot.yml` is on `main`, and Dependabot security updates are on.
-    - Check A is done again on the full app, and meets the speed that T6 settled.
-  - Verify: `gh run list --branch main --limit 1` shows that `deploy` passed, and `/api/week` answers 200
-  - Notes: Before the merge, run `/review-plan` again if the spec or plan has changed.
+    - The spec, the plan, the design and the README are true for the full app.
+    - Check A is done again on the full app, and meets the speed in spec 6.7. Nothing merges into `main` during the check.
+  - Verify:
+    - `gh run view <id> --json jobs` shows that the step "Deploy to Azure Static Web Apps" ran and passed.
+    - `/api/week` answers 200, and `POST /api/bookings` with the body `{}` answers 400. The bare version has no such call, and that body never reaches Picktime.
+  - Notes:
+    - Nobody except the owner books until T18 is ticked.
+    - Checkpoint: step 1 is pull request #27. `/review-plan` ran again on 30 December 2026. The next step is 2, the token.
 
 - [ ] **T18: Compare with Picktime, and make one real booking**
-  - Refs: spec 9; plan 5, 7.2 (checks C and D)
+  - Refs: spec 6.7 (Privacy), 9; plan 5, 7.2 (checks C and D)
   - Depends on: T17
   - Done when:
     - Check C shows no difference.
     - The owner has booked one hour, received its email, seen its log line, and cancelled it from the email.
-    - The log line holds no name, email, address or token.
+    - Picktime's real answer gave the outcome that the fake Picktime's answer gives in the tests.
+    - No table in Application Insights holds a name, an email, a visitor's address or the token, for the time of the booking.
   - Verify: the owner confirms each part of check D
   - Notes:
 
 - [ ] **T19: Try it on real phones, then share it**
-  - Refs: spec 6.7 (Phones, Browsers), 9; plan 7.2 (check E)
+  - Refs: spec 6.7 (Speed, Phones, Browsers), 9; plan 7.2 (check E)
   - Depends on: T18
   - Done when:
     - The owner and their friend have each booked from their own phone. One phone is an iPhone with Safari.
+    - One of them has timed a first visit and a normal visit on 4G.
     - One press of **Book** has booked 3 sessions on 3 different days.
     - Each hour shown as Booked is on Picktime, and its email arrived.
     - Each problem they found is fixed, or is a new task.
     - The README is true, and says how to run, deploy and look after the app.
+    - The owner has said who gets the link and when, and those people have it.
   - Verify: the owner confirms each item
   - Notes: These are real bookings. The owner and their friend choose hours that they want, or cancel them. If neither has an iPhone, the owner asks another archer.
 
 - [ ] **T20: Check the first month's cost**
-  - Refs: spec 6.7 (Cost), 9; plan 7.2 (check F), 8.1
+  - Refs: spec 6.7 (Cost), 9; plan 6 (Repository), 7.2 (check F), 8.1
   - Depends on: T19
   - Done when:
     - One month after T17, cost analysis shows £0 for the resource group.
-    - The API's use is compared with the estimate in plan 8.1.
+    - The API's use is compared with the estimate in plan 8.1. The number of calls and their times come from Application Insights.
+    - The size of the logs on the busiest day is compared with the daily cap in plan 8.1.
+    - The About box of the repository is correct. The owner has decided if it shows the site's address, which plan 6 keeps out today.
   - Verify: the owner reads the cost page
   - Notes:
