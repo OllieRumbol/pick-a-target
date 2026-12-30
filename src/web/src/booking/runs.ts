@@ -2,7 +2,7 @@
 // (the design, section 6).
 
 import type { HalfTargetName } from "@/services/weekApi";
-import { allHours, picksAt, type PickedHour } from "./hours";
+import { allHours, inTimeOrder, picksAt, type PickedHour } from "./hours";
 
 // Hours next to each other on one half-target. `to` is the end, so 17 to 20 is 3 hours.
 export type Run = {
@@ -15,14 +15,8 @@ export type Run = {
 // Joins the picks into runs, in time order.
 export function joinRuns(picks: PickedHour[]): Run[] {
     const runs: Run[] = [];
-    const inTimeOrder = [...picks].sort(
-        (a, b) =>
-            a.date.localeCompare(b.date) ||
-            a.hour - b.hour ||
-            a.target.localeCompare(b.target),
-    );
 
-    for (const { date, hour, target } of inTimeOrder) {
+    for (const { date, hour, target } of inTimeOrder(picks)) {
         const runBefore = runs.find(
             (run) =>
                 run.date === date && run.target === target && run.to === hour,

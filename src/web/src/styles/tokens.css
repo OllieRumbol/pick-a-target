@@ -52,6 +52,9 @@
     --mine-ink: #15171a;
     /* An error, and a busy hour. */
     --bad: light-dark(#c2202f, #ff8f99);
+    /* The results in the pop-up: booked, and no clear answer. */
+    --ok: light-dark(#146c37, #5fd08f);
+    --unsure: light-dark(#855000, #f2b84b);
     --act: var(--brand);
     --act-ink: #ffffff;
     /* The same blue for text and outlines. Lighter in dark mode, so that it can be read. */

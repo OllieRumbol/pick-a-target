@@ -1,13 +1,18 @@
 import { useId, type Ref } from "react";
+import type { RequiredDetail } from "@/booking/missingDetails";
 import type { Details } from "@/services/savedDetails";
 import { halfTargetNames, type HalfTargetName } from "@/services/weekApi";
 import layout from "@/styles/layout.module.css";
 import styles from "./YourDetails.module.css";
 
+export type FieldRefs = Record<RequiredDetail, Ref<HTMLInputElement>>;
+
 type YourDetailsProps = {
     details: Details;
     onChange: (details: Details) => void;
-    firstNameRef: Ref<HTMLInputElement>;
+    // The fields to mark, after Book was pressed without them.
+    missing: RequiredDetail[];
+    fieldRefs: FieldRefs;
 };
 
 // The most that the API accepts (spec section 6.2). The fields stop there.
@@ -17,7 +22,8 @@ const longestEmail = 254;
 export function YourDetails({
     details,
     onChange,
-    firstNameRef,
+    missing,
+    fieldRefs,
 }: YourDetailsProps) {
     const targetId = useId();
 
@@ -33,7 +39,8 @@ export function YourDetails({
                     onChange={(firstName) =>
                         onChange({ ...details, firstName })
                     }
-                    inputRef={firstNameRef}
+                    isMissing={missing.includes("firstName")}
+                    inputRef={fieldRefs.firstName}
                 />
                 <TextField
                     label="Last name"
@@ -42,6 +49,8 @@ export function YourDetails({
                     maxLength={longestName}
                     value={details.lastName}
                     onChange={(lastName) => onChange({ ...details, lastName })}
+                    isMissing={missing.includes("lastName")}
+                    inputRef={fieldRefs.lastName}
                 />
                 <TextField
                     className={styles.email}
@@ -51,6 +60,8 @@ export function YourDetails({
                     maxLength={longestEmail}
                     value={details.email}
                     onChange={(email) => onChange({ ...details, email })}
+                    isMissing={missing.includes("email")}
+                    inputRef={fieldRefs.email}
                 />
                 <div className={`${styles.field} ${styles.target}`}>
                     <label htmlFor={targetId}>Your target</label>
@@ -82,7 +93,8 @@ type TextFieldProps = {
     maxLength: number;
     value: string;
     onChange: (value: string) => void;
-    inputRef?: Ref<HTMLInputElement>;
+    isMissing: boolean;
+    inputRef: Ref<HTMLInputElement>;
 };
 
 function TextField({
@@ -93,6 +105,7 @@ function TextField({
     maxLength,
     value,
     onChange,
+    isMissing,
     inputRef,
 }: TextFieldProps) {
     const id = useId();
@@ -107,6 +120,7 @@ function TextField({
                 autoComplete={autoComplete}
                 maxLength={maxLength}
                 value={value}
+                aria-invalid={isMissing}
                 onChange={(event) => onChange(event.target.value)}
             />
         </div>

@@ -1,0 +1,111 @@
+.dialog {
+    width: min(420px, calc(100vw - 32px));
+    padding: 24px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 24px 64px rgb(0 0 0 / 0.3);
+}
+
+/* The pop-up has the keyboard while it books, but there is nothing to press. */
+.dialog:focus-visible {
+    outline: none;
+}
+
+.dialog::backdrop {
+    background: rgb(10 12 14 / 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.dialog h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    font: 600 26px/1.1 var(--head);
+}
+
+.tick {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--ok);
+    color: var(--bg);
+    font-size: 20px;
+}
+
+.dialog ul {
+    display: grid;
+    gap: 6px;
+    max-height: 50vh;
+    margin: 0 0 16px;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.dialog li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: var(--page);
+    font: 500 16px/1.2 var(--head);
+}
+
+.dialog li span:last-child {
+    color: var(--soft);
+    white-space: nowrap;
+}
+
+.dialog .booked span:last-child {
+    color: var(--ok);
+    font-weight: 600;
+}
+
+.dialog .failed {
+    border-color: var(--bad);
+}
+
+.dialog .failed span:last-child {
+    color: var(--bad);
+    font-weight: 600;
+}
+
+.dialog .notKnown {
+    border-color: var(--unsure);
+}
+
+.dialog .notKnown span:last-child {
+    color: var(--unsure);
+    font-weight: 600;
+}
+
+.notes p {
+    margin-bottom: 18px;
+    color: var(--soft);
+}
+
+.notes p + p {
+    margin-top: -8px;
+}
+
+.dialog > button {
+    width: 100%;
+}
+
+@media (max-width: 599px) {
+    .dialog {
+        padding: 20px 16px;
+    }
+
+    .dialog li {
+        padding: 11px 12px;
+    }
+}

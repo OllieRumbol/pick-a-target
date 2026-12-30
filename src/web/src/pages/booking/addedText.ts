@@ -2,7 +2,7 @@
 
 import type { AddedDay } from "@/booking/addHours";
 import type { HalfTargetName } from "@/services/weekApi";
-import { dayLabel, hourLabel, joinWords } from "./weekText";
+import { dayLabel, hourCount, hourLabel, joinWords } from "./weekText";
 
 // Such as "Added 2 hours. Sat 26: on 1a, as 2b is booked."
 export function addedText(
@@ -10,10 +10,7 @@ export function addedText(
     yourTarget: HalfTargetName,
 ): string {
     const hours = days.flatMap((day) => day.added).length;
-    const total =
-        hours === 0
-            ? "Nothing added."
-            : `Added ${hours} ${hours === 1 ? "hour" : "hours"}.`;
+    const total = hours === 0 ? "Nothing added." : `Added ${hourCount(hours)}.`;
     const notes = days.map((day) => dayNote(day, yourTarget));
 
     return [total, ...notes].filter((text) => text !== "").join(" ");

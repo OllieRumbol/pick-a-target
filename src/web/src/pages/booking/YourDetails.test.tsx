@@ -12,7 +12,8 @@ function EmptyDetails() {
         <YourDetails
             details={details}
             onChange={setDetails}
-            firstNameRef={null}
+            missing={[]}
+            fieldRefs={{ firstName: null, lastName: null, email: null }}
         />
     );
 }

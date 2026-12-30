@@ -39,6 +39,24 @@ describe("fetchWeek", () => {
         expect(await read()).toEqual({ days });
     });
 
+    it("names the days to read from Picktime itself", async () => {
+        const queries: string[] = [];
+        server.use(
+            http.get("/api/week", ({ request }) => {
+                queries.push(new URL(request.url).search);
+                return HttpResponse.json({ days: exampleWeek });
+            }),
+        );
+
+        await read();
+        await fetchWeek(new AbortController().signal, [
+            "2026-12-22",
+            "2026-12-24",
+        ]);
+
+        expect(queries).toEqual(["", "?fresh=2026-12-22,2026-12-24"]);
+    });
+
     it("fails when no day loaded", async () => {
         server.use(
             http.get("/api/week", () =>

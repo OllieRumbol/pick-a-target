@@ -1,6 +1,6 @@
 // The words that the picking rules share: an hour that is picked, and an hour that is free.
 
-import type { Day, HalfTargetName } from "@/services/weekApi";
+import type { Day, HalfTargetName, Week } from "@/services/weekApi";
 
 export type LoadedDay = Extract<Day, { loaded: true }>;
 
@@ -25,6 +25,15 @@ export function hasStarted(
 ): boolean {
     // Dates in this form sort in time order as text.
     return date < now.date || (date === now.date && hour <= now.hour);
+}
+
+export function inTimeOrder(picks: PickedHour[]): PickedHour[] {
+    return [...picks].sort(
+        (a, b) =>
+            a.date.localeCompare(b.date) ||
+            a.hour - b.hour ||
+            a.target.localeCompare(b.target),
+    );
 }
 
 export function picksAt(
@@ -52,4 +61,23 @@ export function isFree(
         !hasStarted(day.date, hour, now) &&
         !isPicked
     );
+}
+
+// The week with these hours booked.
+export function withBooked(week: Week, hours: PickedHour[]): Week {
+    const days = week.days.map((day) => {
+        if (!day.loaded) {
+            return day;
+        }
+
+        const free = { ...day.free };
+        for (const { date, hour, target } of hours) {
+            if (date === day.date) {
+                free[target] = free[target].filter((other) => other !== hour);
+            }
+        }
+        return { ...day, free };
+    });
+
+    return { days };
 }

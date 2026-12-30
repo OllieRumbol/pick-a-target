@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dayLabel, joinWords, longDayLabel, weekLabel } from "./weekText";
+import {
+    dayLabel,
+    dayMonthLabel,
+    hourCount,
+    joinWords,
+    longDayLabel,
+    weekLabel,
+} from "./weekText";
 
 describe("dayLabel", () => {
     it.each([
@@ -9,6 +16,23 @@ describe("dayLabel", () => {
         { date: "2027-03-28", label: "Sun 28" },
     ])("gives $label for $date", ({ date, label }) => {
         expect(dayLabel(date)).toBe(label);
+    });
+});
+
+describe("dayMonthLabel", () => {
+    it.each([
+        { date: "2026-12-22", label: "Tue 22 Dec" },
+        { date: "2027-01-03", label: "Sun 3 Jan" },
+        { date: "2027-03-28", label: "Sun 28 Mar" },
+    ])("gives $label for $date", ({ date, label }) => {
+        expect(dayMonthLabel(date)).toBe(label);
+    });
+});
+
+describe("hourCount", () => {
+    it("says one hour, and several hours", () => {
+        expect(hourCount(1)).toBe("1 hour");
+        expect(hourCount(6)).toBe("6 hours");
     });
 });
 
