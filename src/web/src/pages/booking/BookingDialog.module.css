@@ -13,6 +13,12 @@
     outline: none;
 }
 
+/* On a small screen the list gets smaller, so that the title and Done stay in view. */
+.dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
 .dialog::backdrop {
     background: rgb(10 12 14 / 0.55);
     backdrop-filter: blur(2px);
@@ -42,6 +48,8 @@
     display: grid;
     gap: 6px;
     max-height: 50vh;
+    /* One row. */
+    min-height: 43px;
     margin: 0 0 16px;
     padding: 0;
     overflow-y: auto;
@@ -90,6 +98,8 @@
 .notes p {
     margin-bottom: 18px;
     color: var(--soft);
+    /* A very long name. */
+    overflow-wrap: anywhere;
 }
 
 .notes p + p {

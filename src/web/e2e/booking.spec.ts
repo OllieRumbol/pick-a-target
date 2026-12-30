@@ -9,6 +9,7 @@ import { expect, test } from "./pageTest.ts";
 import {
     barStatus,
     comeBack,
+    readFocusedHour,
     themes,
     weekIsShown,
     widths,
@@ -281,6 +282,8 @@ test("a double press sends each hour once, and Esc does not stop the booking", a
     for (let press = 0; press < 3; press++) {
         await page.keyboard.press("Escape");
     }
+    // An older browser closes it all the same, and then it opens again.
+    await popUp(page).evaluate((dialog: HTMLDialogElement) => dialog.close());
 
     await expect(title(page)).toHaveText("Booking 3 hours");
     await expect(done(page)).toBeHidden();
@@ -461,6 +464,49 @@ test("a long list follows the hour that is booking, and the page stays", async (
     });
 });
 
+test("the end of a long list shows the hour that failed, on a small screen", async ({
+    page,
+}) => {
+    const api = await fakeApi(page);
+    Object.assign(api.answers, {
+        "2026-12-22 10 1a": { json: { outcome: "taken" } },
+        "2026-12-22 12 1a": { json: { outcome: "notBooked" } },
+        "2026-12-22 13 1a": { json: { outcome: "notKnown" } },
+    });
+    // A small phone, with the bars of its browser.
+    await page.setViewportSize({ width: 375, height: 553 });
+    await openPage(page);
+    await fillIn(page);
+    await add(page, ["Tue 22", "Wed 23"], "09:00", "17:00");
+
+    await book(page).click();
+
+    await expect(done(page)).toBeFocused();
+    await expect(
+        rows(page).filter({ hasText: "Taken" }).first(),
+    ).toBeInViewport({ ratio: 0.95 });
+    await expect(title(page)).toBeInViewport({ ratio: 1 });
+    await expect(done(page)).toBeInViewport({ ratio: 1 });
+});
+
+test("the end of a long list goes back to the top when all is booked", async ({
+    page,
+}) => {
+    await fakeApi(page);
+    // A phone on its side.
+    await page.setViewportSize({ width: 667, height: 375 });
+    await openPage(page);
+    await fillIn(page);
+    await add(page, ["Tue 22", "Wed 23"], "09:00", "17:00");
+
+    await book(page).click();
+
+    await expect(done(page)).toBeFocused();
+    await expect(rows(page).first()).toBeInViewport({ ratio: 0.95 });
+    await expect(title(page)).toBeInViewport({ ratio: 1 });
+    await expect(done(page)).toBeInViewport({ ratio: 1 });
+});
+
 const looks: Record<string, (page: Page) => Promise<void>> = {
     "missing details": async (page) => {
         await fakeApi(page);
@@ -501,7 +547,62 @@ const looks: Record<string, (page: Page) => Promise<void>> = {
         await book(page).click();
         await expect(title(page)).toHaveText("1 of 6 hours booked");
     },
+    "the longest name": async (page) => {
+        await fakeApi(page);
+        await openPage(page);
+        await fillIn(page, { ...robin, firstName: "m".repeat(50) });
+        await addSixHours(page);
+        await book(page).click();
+        await expect(done(page)).toBeVisible();
+    },
+    "picks that have gone": async (page) => {
+        await losePicks(page);
+    },
 };
+
+// 6 picks were booked by others and 2 have started. One pick is left.
+async function losePicks(page: Page) {
+    const api = await fakeApi(page);
+    await openPage(page);
+    await add(page, ["Sun 20"], "20:00", "22:00");
+    await add(page, ["Tue 22"], "07:00", "13:00");
+    await add(page, ["Sat 26"], "19:00", "20:00");
+    for (const hour of [7, 8, 9, 10, 11, 12]) {
+        api.booked.add(`2026-12-22 ${hour} 1a`);
+        api.booked.add(`2026-12-22 ${hour} 2b`);
+    }
+    await page.clock.setFixedTime(new Date("2026-12-20T21:05:00Z"));
+    await comeBack(page);
+    await expect(barStatus(page)).toHaveText(
+        /^6 hours have just been booked.* 2 hours have started/,
+    );
+}
+
+for (const width of [375, 600]) {
+    test(`the names of the picks that have gone do not cover the keyboard's hour at ${width} px`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width, height: 600 });
+        await losePicks(page);
+        const bookBar = await page.getByRole("contentinfo").elementHandle();
+        const heading = page.getByRole("button", { name: "Open Tue 22" });
+        const covered: (string | null)[] = [];
+
+        // Down the free hours of the week.
+        await page
+            .getByRole("button", { name: "Tuesday 22 December, 07:00, free" })
+            .focus();
+        for (let presses = 0; presses < 7 * 8; presses++) {
+            await page.keyboard.press("Tab");
+            const hour = await readFocusedHour(heading, bookBar);
+            if (hour.isCovered) {
+                covered.push(hour.name);
+            }
+        }
+
+        expect(covered).toEqual([]);
+    });
+}
 
 for (const colorScheme of themes) {
     test.describe(`in ${colorScheme} mode`, () => {

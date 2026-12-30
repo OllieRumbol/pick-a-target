@@ -48,6 +48,8 @@ export function BookBar({
                     }
                     role="status"
                     tabIndex={-1}
+                    // The page keeps more space for the bar (global.css).
+                    data-gone={goneMessage === "" ? undefined : true}
                 >
                     {goneMessage ||
                         problem ||

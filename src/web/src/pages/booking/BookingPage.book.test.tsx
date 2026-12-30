@@ -246,6 +246,25 @@ describe("booking the picks", () => {
         expect(popUp()).toHaveAttribute("closedby", "closerequest");
     });
 
+    it("opens again when an older browser closes it while it books", async () => {
+        const user = await openPage();
+        const bookings = holdBookings();
+        await pickHours(user, tuesday, "17:00", "18:00");
+        await user.click(bookButton());
+
+        act(() => (popUp() as HTMLDialogElement).close());
+
+        expect(popUp()).toHaveAttribute("open");
+        expect(chips()).toEqual(["Tue 22, 2a, 17:00 to 19:00"]);
+        await bookings.answer({ outcome: "booked" });
+        await bookings.answer({ outcome: "taken" });
+        await doneButton();
+        expect(rows()).toEqual([
+            "Tue 22 Dec, 2a, 17:00: Booked",
+            "Tue 22 Dec, 2a, 18:00: Taken",
+        ]);
+    });
+
     it("clears the picks with Done, and reads the booked days again", async () => {
         const user = await openPage();
         answerBookings();
@@ -323,6 +342,28 @@ describe("booking the picks", () => {
         await user.click(tryAgain);
 
         await waitFor(() => expect(reads).toEqual(["", "?fresh=2026-12-22"]));
+    });
+
+    it("asks for the days of both bookings when the first read failed", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        const user = await openPage();
+        answerBookings();
+        await pickHours(user, tuesday, "17:00");
+        await user.click(bookButton());
+        const done = await doneButton();
+        server.use(http.get("/api/week", () => HttpResponse.error()));
+        await user.click(done);
+        await screen.findByRole("button", { name: "Try again" });
+        answerWeek();
+
+        await pickHours(user, tuesday, "18:00");
+        await pickHours(user, "Thursday 24 December", "07:00");
+        await user.click(bookButton());
+        await user.click(await doneButton());
+
+        await waitFor(() =>
+            expect(reads).toEqual(["", "?fresh=2026-12-22,2026-12-24"]),
+        );
     });
 
     // Plan test 32.

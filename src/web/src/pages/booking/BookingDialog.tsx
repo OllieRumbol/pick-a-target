@@ -17,26 +17,24 @@ type BookingDialogProps = { booking: Booking; onDone: () => void };
 // books.
 export function BookingDialog({ booking, onDone }: BookingDialogProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
-    const currentRowRef = useRef<HTMLLIElement>(null);
+    const shownRowRef = useRef<HTMLLIElement>(null);
     const doneRef = useRef<HTMLButtonElement>(null);
     const titleId = useId();
     const isOver = hasEnded(booking);
-    const currentIndex = booking.hours.findIndex(
-        ({ status }) => status === "sending",
-    );
+    const shownIndex = isOver
+        ? firstToLookAt(booking)
+        : booking.hours.findIndex(({ status }) => status === "sending");
 
     useEffect(() => {
         const dialog = dialogRef.current;
         if (dialog !== null && !dialog.open) {
-            dialog.showModal();
-            // Else the browser goes to the list, which is only a place to scroll.
-            dialog.focus({ preventScroll: true });
+            openPopUp(dialog);
         }
     }, []);
 
     useEffect(() => {
-        currentRowRef.current?.scrollIntoView({ block: "nearest" });
-    }, [currentIndex]);
+        shownRowRef.current?.scrollIntoView({ block: "nearest" });
+    }, [shownIndex, isOver]);
 
     useEffect(() => {
         if (isOver) {
@@ -51,7 +49,7 @@ export function BookingDialog({ booking, onDone }: BookingDialogProps) {
             aria-labelledby={titleId}
             tabIndex={-1}
             // The attribute is needed because Chrome closes on a second Esc, whatever the event
-            // says. The event is for older browsers, which do not know the attribute.
+            // says. The two events are for older browsers, which do not know the attribute.
             closedby={isOver ? "closerequest" : "none"}
             onCancel={(event) => {
                 if (!isOver) {
@@ -59,7 +57,13 @@ export function BookingDialog({ booking, onDone }: BookingDialogProps) {
                 }
             }}
             // After Done, and after Esc.
-            onClose={onDone}
+            onClose={(event) => {
+                if (isOver) {
+                    onDone();
+                } else {
+                    openPopUp(event.currentTarget);
+                }
+            }}
         >
             <h2 id={titleId} aria-live="polite">
                 {isOver && isAllBooked(booking) && (
@@ -76,7 +80,7 @@ export function BookingDialog({ booking, onDone }: BookingDialogProps) {
                     return (
                         <li
                             key={label}
-                            ref={index === currentIndex ? currentRowRef : null}
+                            ref={index === shownIndex ? shownRowRef : null}
                             className={rowClass(status)}
                         >
                             <span>{label}</span>
@@ -102,6 +106,21 @@ export function BookingDialog({ booking, onDone }: BookingDialogProps) {
             )}
         </dialog>
     );
+}
+
+// The first hour that is not booked, because the archer may want to pick another one. The top
+// of the list when every hour is booked.
+function firstToLookAt({ hours }: Booking): number {
+    return Math.max(
+        0,
+        hours.findIndex(({ status }) => status !== "booked"),
+    );
+}
+
+function openPopUp(dialog: HTMLDialogElement) {
+    dialog.showModal();
+    // Else the browser goes to the list, which is only a place to scroll.
+    dialog.focus({ preventScroll: true });
 }
 
 function rowClass(status: HourStatus): string | undefined {

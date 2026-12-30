@@ -49,7 +49,10 @@ export function useWeek() {
                 // The other hours are still from the last read.
                 { updatedAt: dataUpdatedAt },
             );
-            freshDates.current = dates;
+            // With the days of an earlier booking, when no read of them has worked yet.
+            freshDates.current = [
+                ...new Set([...freshDates.current, ...dates]),
+            ];
             // Stops a read that is running, because it can have the old bookings.
             void refetch({ cancelRefetch: true });
         },
