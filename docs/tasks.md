@@ -2,7 +2,7 @@
 
 > **What this document is for:** It answers *what do we do next?* It splits the approved design into small, verifiable steps and tracks progress against them.
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
 "Test 5" means row 5 of the test table in plan 7.2. "Check A" means row A of the hand checks below it.
 
@@ -319,7 +319,7 @@ Goal: the owner and their friend book with it.
     - An open tab reads the week again when the owner comes back to it, and wakes the API. Close it before a timing check.
     - Evidence: pull requests #27, #28 and the one that ticks this task.
 
-- [ ] **T18: Compare with Picktime, and make one real booking**
+- [x] **T18: Compare with Picktime, and make one real booking**
   - Refs: spec 6.7 (Privacy), 9; plan 5, 7.2 (checks C and D)
   - Depends on: T17
   - Done when:
@@ -329,6 +329,10 @@ Goal: the owner and their friend book with it.
     - No table in Application Insights holds a name, an email, a visitor's address or the token, for the time of the booking.
   - Verify: the owner confirms each part of check D
   - Notes:
+    - Evidence: pull request #33.
+    - The owner booked three hours, not one: two to keep, and one to cancel.
+    - For T19: Picktime took 6 to 8 seconds for each hour, so three hours can take more than 20 seconds.
+    - For T20: a page load that the browser drops leaves rows in `AppExceptions`. They are not failures of the app.
 
 - [ ] **T19: Try it on real phones, then share it**
   - Refs: spec 6.7 (Speed, Phones, Browsers), 9; plan 7.2 (check E)
