@@ -2,7 +2,7 @@
 
 > **What this document is for:** It answers *what do we do next?* It splits the approved design into small, verifiable steps and tracks progress against them.
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
 "Test 5" means row 5 of the test table in plan 7.2. "Check A" means row A of the hand checks below it.
 
@@ -329,6 +329,7 @@ Goal: the owner and their friend book with it.
     - No table in Application Insights holds a name, an email, a visitor's address or the token, for the time of the booking.
   - Verify: the owner confirms each part of check D
   - Notes:
+    - Checkpoint: check C is done, with no difference. The next step is check D: the owner's booking. Then search the logs for its time.
 
 - [ ] **T19: Try it on real phones, then share it**
   - Refs: spec 6.7 (Speed, Phones, Browsers), 9; plan 7.2 (check E)
