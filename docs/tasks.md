@@ -329,7 +329,7 @@ Goal: the owner and their friend book with it.
     - No table in Application Insights holds a name, an email, a visitor's address or the token, for the time of the booking.
   - Verify: the owner confirms each part of check D
   - Notes:
-    - Checkpoint: check C is done, with no difference. The next step is check D: the owner's booking. Then search the logs for its time.
+    - Checkpoint: check C is done, with no difference. The owner booked three hours, and cancelled one of them from its email. The log and privacy checks passed. Still open: the owner has not said that they saw the log line.
 
 - [ ] **T19: Try it on real phones, then share it**
   - Refs: spec 6.7 (Speed, Phones, Browsers), 9; plan 7.2 (check E)
