@@ -348,7 +348,7 @@ Goal: the owner and their friend book with it.
   - Verify: the owner confirms each item
   - Notes:
     - These are real bookings. The owner and their friend choose hours that they want, or cancel them. If neither has an iPhone, the owner asks another archer.
-    - Checkpoint: the README now says how to deploy the app, keep it up to date and stop all booking. Check E is part done: the owner booked from their own phone (Android, Chrome, on 4G), the hour was booked on Picktime, its email arrived, and they cancelled it from the email. One press then booked 3 days in the week view, and 3 emails arrived. Still to do: the iPhone booking and the two timed visits. After check E, the owner says who gets the link and when, and the Status section of the README must then be true.
+    - Checkpoint: the README now says how to deploy the app, keep it up to date and stop all booking. Check E is part done: the owner booked from their own phone (Android, Chrome, on 4G), the hour was booked on Picktime, its email arrived, and they cancelled it from the email. One press then booked 3 days in the week view, and 3 emails arrived. On 4G, the first visit took just under 5 seconds and a normal visit under 4 seconds. Still to do: the iPhone booking. After check E, the owner says who gets the link and when, and the Status section of the README must then be true.
 
 - [ ] **T20: Check the first month's cost**
   - Refs: spec 6.7 (Cost), 9; plan 6 (Repository), 7.2 (check F), 8.1
